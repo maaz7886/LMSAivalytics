@@ -6,27 +6,29 @@ interface MetricCardProps {
   data: MetricCardData;
   onClick?: () => void;
   href?: string;
+  grouped?: boolean;
 }
 
-export const MetricCard: React.FC<MetricCardProps> = ({ data, onClick, href }) => {
+export const MetricCard: React.FC<MetricCardProps> = ({ data, onClick, href, grouped = false }) => {
   const renderIcon = () => {
+    const cls = 'w-4 h-4 text-muted shrink-0';
     switch (data.icon) {
       case 'book':
-        return <BookOpen className="w-4 h-4 text-[#3ECE92]" />;
+        return <BookOpen className={cls} />;
       case 'check-circle':
-        return <CheckCircle className="w-4 h-4 text-[#3ECE92]" />;
+        return <CheckCircle className={cls} />;
       case 'video':
-        return <Video className="w-4 h-4 text-[#3ECE92]" />;
+        return <Video className={cls} />;
       case 'ticket':
-        return <Ticket className="w-4 h-4 text-[#3ECE92]" />;
+        return <Ticket className={cls} />;
       case 'users':
-        return <Users className="w-4 h-4 text-[#3ECE92]" />;
+        return <Users className={cls} />;
       case 'trending-up':
-        return <TrendingUp className="w-4 h-4 text-[#3ECE92]" />;
+        return <TrendingUp className={cls} />;
       case 'alert-circle':
-        return <AlertCircle className="w-4 h-4 text-[#3ECE92]" />;
+        return <AlertCircle className={cls} />;
       default:
-        return <BookOpen className="w-4 h-4 text-[#3ECE92]" />;
+        return <BookOpen className={cls} />;
     }
   };
 
@@ -34,41 +36,38 @@ export const MetricCard: React.FC<MetricCardProps> = ({ data, onClick, href }) =
     switch (data.changeType) {
       case 'alert':
       case 'negative':
-        return 'text-[#e05252]';
+        return 'text-error';
       case 'neutral':
-        return 'text-gray-500';
+        return 'text-muted';
       case 'positive':
       default:
-        return 'text-[#10b981]';
+        return 'text-brand-mint-text';
     }
   };
 
   const content = (
     <div
       onClick={onClick}
-      className={`bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] card-hover flex flex-col justify-between h-full ${
-        href || onClick ? 'cursor-pointer hover:border-[#3ECE92]/60' : ''
-      }`}
+      className={`p-5 flex flex-col justify-between h-full transition-colors ${
+        grouped
+          ? 'bg-transparent hover:bg-paper/70'
+          : 'bg-surface rounded-[var(--radius-card)] border border-rule card-hover'
+      } ${href || onClick ? 'cursor-pointer' : ''}`}
     >
-      {/* Top row: Title and Icon */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-sm font-medium text-gray-700">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <span className="text-xs font-medium text-ink-2">
           {data.title}
         </span>
-        <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]/60">
-          {renderIcon()}
-        </div>
+        {renderIcon()}
       </div>
 
-      {/* Main value */}
-      <div className="mb-2">
-        <span className="text-3xl font-bold tracking-tight text-[#111614]">
+      <div className="mb-1.5">
+        <span className="text-3xl font-semibold tracking-tight text-ink num">
           {data.value}
         </span>
       </div>
 
-      {/* Bottom change status */}
-      <div className="flex items-center text-xs font-medium">
+      <div className="text-xs font-medium">
         <span className={getSubtextColor()}>
           {data.changeText}
         </span>
@@ -77,7 +76,11 @@ export const MetricCard: React.FC<MetricCardProps> = ({ data, onClick, href }) =
   );
 
   if (href) {
-    return <Link href={href} className="block h-full">{content}</Link>;
+    return (
+      <Link href={href} className="block h-full">
+        {content}
+      </Link>
+    );
   }
 
   return content;

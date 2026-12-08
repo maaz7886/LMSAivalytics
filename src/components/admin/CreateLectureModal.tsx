@@ -73,97 +73,101 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+    <div
+      className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface rounded-[var(--radius-card)] max-w-xl w-full p-6 sm:p-7 shadow-lg max-h-[92dvh] overflow-y-auto space-y-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between pb-4 border-b border-rule">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]">
-              <Video className="w-5 h-5 text-[#059669]" />
-            </div>
+            <Video className="w-5 h-5 text-brand-mint-text shrink-0" />
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Launch Live Lecture</h3>
-              <p className="text-xs text-gray-500">
-                Pasting meet link broadcasts live stream & alerts all learners.
+              <h3 className="text-lg font-semibold text-ink">Launch live lecture</h3>
+              <p className="text-xs text-muted">
+                Broadcasting a meeting link alerts enrolled learners immediately.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-lg font-bold p-1 rounded-lg"
+            className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Lecture Title */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Lecture Title / Topic Name
+            <label htmlFor="lecture-title-input" className="block text-xs font-medium text-ink-2 mb-1">
+              Lecture title
             </label>
             <input
               type="text"
               required
               id="lecture-title-input"
-              placeholder="e.g. Session 3: Neural Architectures & Transformer Scaling"
+              placeholder="Session 3: Neural Architectures & Transformer Scaling"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+              className="w-full h-10 text-sm px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
             />
           </div>
 
-          {/* Course & Instructor */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">Course</label>
+              <label htmlFor="lecture-course-select" className="block text-xs font-medium text-ink-2 mb-1">
+                Course
+              </label>
               <select
                 id="lecture-course-select"
                 value={course}
                 onChange={(e) => setCourse(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] bg-white"
+                className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
               >
                 <option value="AI-Native Project Management">AI-Native Project Management (AINPM-101)</option>
                 <option value="Module 1: AI Foundations">Module 1: AI Foundations</option>
-                <option value="Module 2: AI Agents & Orchestration">Module 2: AI Agents & Orchestration</option>
+                <option value="Module 2: AI Agents & Orchestration">Module 2: AI Agents &amp; Orchestration</option>
                 <option value="Module 3: AI-Native Project Management">Module 3: AI-Native Project Management</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">
-                Faculty / Instructor
+              <label htmlFor="lecture-instructor-input" className="block text-xs font-medium text-ink-2 mb-1">
+                Instructor
               </label>
               <div className="relative">
-                <User className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <User className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   required
                   id="lecture-instructor-input"
                   value={instructor}
                   onChange={(e) => setInstructor(e.target.value)}
-                  className="w-full text-xs p-2.5 pl-8 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                  className="w-full h-9 text-xs pl-8 pr-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                 />
               </div>
             </div>
           </div>
 
-          {/* Meeting Link (Google Meet) */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-gray-700">
-                Google Meet Link (or Conference URL)
+              <label htmlFor="lecture-meeting-url-input" className="block text-xs font-medium text-ink-2">
+                Google Meet or conference URL
               </label>
               <button
                 type="button"
                 onClick={() => setMeetingUrl(TEST_GMEET_URL)}
-                className="text-[11px] font-semibold text-[#059669] hover:underline"
+                className="text-xs font-medium text-brand-mint-text hover:underline cursor-pointer"
               >
-                Insert Test GMeet
+                Insert test link
               </button>
             </div>
             <div className="relative">
-              <LinkIcon className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <LinkIcon className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="url"
                 required
@@ -171,54 +175,53 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
                 placeholder="https://meet.google.com/xxx-yyyy-zzz"
                 value={meetingUrl}
                 onChange={(e) => setMeetingUrl(e.target.value)}
-                className="w-full text-xs sm:text-sm p-3 pl-9 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] font-mono text-gray-800"
+                className="w-full h-10 text-xs sm:text-sm pl-9 pr-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface font-mono text-ink field-input"
               />
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">
-              Active test link:{' '}
-              <span className="font-mono text-gray-600 font-semibold">{TEST_GMEET_URL}</span>
+            <p className="text-[11px] text-muted mt-1">
+              Test link:{' '}
+              <span className="font-mono text-ink-2 font-medium">{TEST_GMEET_URL}</span>
             </p>
           </div>
 
-          {/* Timing Mode: Live Now vs Scheduled */}
-          <div className="bg-[#f8faf9] p-3.5 rounded-2xl border border-gray-200 space-y-3">
-            <label className="block text-xs font-semibold text-gray-800">
-              Classroom Timing Mode:
-            </label>
+          <div className="bg-paper p-3.5 rounded-[var(--radius-control)] border border-rule space-y-3">
+            <span className="block text-xs font-semibold text-ink">
+              Timing mode
+            </span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 id="btn-live-now-toggle"
                 onClick={() => setIsLiveNow(true)}
-                className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
+                className={`h-9 px-3 rounded-[var(--radius-control)] border text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                   isLiveNow
-                    ? 'bg-[#121614] text-white border-[#121614] shadow-xs'
-                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                    ? 'bg-brand-dark text-brand-dark-ink border-brand-dark'
+                    : 'bg-surface text-ink-2 border-rule-2 hover:bg-paper-3'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-[#3ECE92] animate-ping" />
-                <span>Start Live Now</span>
+                <Radio className={`w-3.5 h-3.5 ${isLiveNow ? 'text-brand-mint' : 'text-muted'}`} />
+                <span>Start live now</span>
               </button>
 
               <button
                 type="button"
                 id="btn-schedule-later-toggle"
                 onClick={() => setIsLiveNow(false)}
-                className={`p-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
+                className={`h-9 px-3 rounded-[var(--radius-control)] border text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                   !isLiveNow
-                    ? 'bg-[#121614] text-white border-[#121614] shadow-xs'
-                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                    ? 'bg-brand-dark text-brand-dark-ink border-brand-dark'
+                    : 'bg-surface text-ink-2 border-rule-2 hover:bg-paper-3'
                 }`}
               >
-                <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                <span>Schedule for Later</span>
+                <Calendar className={`w-3.5 h-3.5 ${!isLiveNow ? 'text-brand-mint' : 'text-muted'}`} />
+                <span>Schedule later</span>
               </button>
             </div>
 
             {!isLiveNow && (
-              <div className="pt-2 animate-in fade-in duration-150">
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">
-                  Scheduled Start Date & Time
+              <div className="pt-1">
+                <label htmlFor="lecture-scheduled-time-input" className="block text-xs font-medium text-ink-2 mb-1">
+                  Scheduled date &amp; time
                 </label>
                 <input
                   type="datetime-local"
@@ -226,19 +229,18 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
                   id="lecture-scheduled-time-input"
                   value={scheduledDate}
                   onChange={(e) => setScheduledDate(e.target.value)}
-                  className="w-full text-xs p-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#3ECE92]"
+                  className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                 />
               </div>
             )}
           </div>
 
-          {/* Duration & Expiration Selection */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold text-gray-700">
-                Session Duration & Expiration Window
-              </label>
-              <span className="text-[11px] font-mono text-[#059669] font-bold">
+              <span className="block text-xs font-medium text-ink-2">
+                Session duration &amp; expiration
+              </span>
+              <span className="text-xs text-brand-mint-text font-semibold num">
                 {durationMinutes} minutes
               </span>
             </div>
@@ -249,10 +251,10 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
                   type="button"
                   key={mins}
                   onClick={() => setDurationMinutes(mins)}
-                  className={`py-2 px-2 text-xs font-semibold rounded-xl border text-center transition-all ${
+                  className={`h-9 px-2 text-xs font-semibold rounded-[var(--radius-control)] border text-center transition-colors cursor-pointer num ${
                     durationMinutes === mins
-                      ? 'bg-[#3ECE92] text-[#111614] border-[#3ECE92] shadow-xs'
-                      : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                      ? 'bg-brand-mint text-brand-dark border-brand-mint'
+                      : 'bg-paper text-ink-2 border-rule-2 hover:bg-paper-3'
                   }`}
                 >
                   {mins}m
@@ -260,34 +262,31 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
               ))}
             </div>
 
-            <div className="mt-2 text-[11px] text-gray-500 bg-amber-50/70 p-2.5 rounded-xl border border-amber-200/70 flex items-start gap-2">
-              <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="mt-2.5 text-xs text-ink-2 bg-warning-soft p-3 rounded-[var(--radius-control)] border border-warning/25 flex items-start gap-2">
+              <Clock className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
               <span>
-                <strong>Expiration lifecycle:</strong> Session will stay marked as{' '}
-                <span className="text-[#059669] font-semibold">Live Now</span> for {durationMinutes}{' '}
-                minutes. Once elapsed, its status automatically transitions to{' '}
-                <span className="text-gray-700 font-semibold">Closed / Recording Available</span>.
+                Session stays marked as <strong className="text-brand-mint-text">Live now</strong> for {durationMinutes}{' '}
+                minutes, then transitions to <strong className="text-ink">Closed</strong>.
               </span>
             </div>
           </div>
 
-          {/* Submit CTA */}
-          <div className="pt-3 flex gap-3">
+          <div className="pt-2 flex gap-3">
             <button
               type="submit"
               disabled={isSubmitting}
               id="submit-create-lecture-btn"
-              className="flex-1 bg-[#121614] hover:bg-black text-white font-semibold py-3 rounded-2xl text-xs transition-all shadow-md flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+              className="flex-1 h-10 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-semibold px-4 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Send className="w-4 h-4 text-[#3ECE92]" />
+              <Send className="w-3.5 h-3.5 text-brand-mint" />
               <span>
-                {isLiveNow ? 'Broadcast & Launch Live Classroom' : 'Schedule & Broadcast Lecture'}
+                {isLiveNow ? 'Broadcast & launch live' : 'Schedule & broadcast'}
               </span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-3 border border-gray-200 text-gray-700 rounded-2xl text-xs hover:bg-gray-50 font-medium"
+              className="h-10 px-5 border border-rule-2 text-ink-2 rounded-[var(--radius-control)] text-xs hover:bg-paper-3 font-medium transition-colors cursor-pointer"
             >
               Cancel
             </button>

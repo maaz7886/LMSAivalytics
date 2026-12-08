@@ -18,39 +18,33 @@ export const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({
   const yTicks = [12, 9, 6, 3, 0];
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] card-hover">
-      {/* Chart Header */}
+    <div className="bg-surface rounded-[var(--radius-card)] p-5 sm:p-6 border border-rule">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-sm font-semibold text-gray-800">
+        <h3 className="text-sm font-semibold text-ink">
           Sessions attended by month
         </h3>
-        <span className="text-xs font-mono text-gray-400 font-medium">
+        <span className="text-xs font-mono text-muted font-medium num">
           {year}
         </span>
       </div>
 
-      {/* Chart Container */}
       <div className="relative h-56 w-full flex">
-        {/* Y Axis ticks */}
-        <div className="w-6 flex flex-col justify-between text-[11px] font-mono text-gray-400 pb-6 pr-2 select-none text-right">
+        <div className="w-6 flex flex-col justify-between text-[11px] font-mono text-muted pb-6 pr-2 select-none text-right num">
           {yTicks.map((tick) => (
             <span key={tick}>{tick}</span>
           ))}
         </div>
 
-        {/* Main Chart Canvas with grid lines and bars */}
         <div className="flex-1 relative flex flex-col justify-between pb-6">
-          {/* Horizontal grid lines */}
           <div className="absolute inset-0 flex flex-col justify-between pb-6 pointer-events-none">
             {yTicks.map((tick) => (
               <div
                 key={tick}
-                className="w-full border-b border-gray-100"
+                className="w-full border-b border-rule"
               />
             ))}
           </div>
 
-          {/* Bars container */}
           <div className="relative z-10 h-full flex items-end justify-between gap-1.5 sm:gap-3 px-1 sm:px-2">
             {data.map((item, idx) => {
               const heightPercent = Math.min(100, (item.count / maxValue) * 100);
@@ -63,27 +57,24 @@ export const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({
                   onMouseEnter={() => setHoveredIdx(idx)}
                   onMouseLeave={() => setHoveredIdx(null)}
                 >
-                  {/* Tooltip */}
                   {isHovered && (
-                    <div className="absolute -top-9 z-20 bg-[#121614] text-white text-[11px] font-medium py-1 px-2.5 rounded-lg shadow-lg whitespace-nowrap animate-in fade-in duration-150">
-                      {item.month}: <span className="text-[#3ECE92] font-semibold">{item.count}</span> sessions
+                    <div className="absolute -top-9 z-20 bg-brand-dark text-brand-dark-ink text-[11px] font-medium py-1 px-2.5 rounded-[8px] shadow-md whitespace-nowrap">
+                      {item.month}: <span className="text-brand-mint font-semibold num">{item.count}</span> sessions
                     </div>
                   )}
 
-                  {/* Bar */}
                   <div
-                    className={`w-full max-w-[18px] sm:max-w-[22px] rounded-t-md transition-all duration-300 ${
+                    className={`w-full max-w-[18px] sm:max-w-[22px] rounded-t-[4px] transition-colors ${
                       isHovered
-                        ? 'bg-[#2ec584] scale-y-[1.02]'
-                        : 'bg-[#6fe3b1] hover:bg-[#3ece92]'
+                        ? 'bg-brand-mint-hover'
+                        : 'bg-brand-mint/75 hover:bg-brand-mint'
                     }`}
                     style={{ height: `${heightPercent}%` }}
                   />
 
-                  {/* Month Label */}
                   <span
-                    className={`text-[10px] sm:text-[11px] mt-2 transition-colors select-none ${
-                      isHovered ? 'text-gray-900 font-semibold' : 'text-gray-400'
+                    className={`text-[11px] mt-2 transition-colors select-none ${
+                      isHovered ? 'text-ink font-semibold' : 'text-muted'
                     }`}
                   >
                     {item.shortMonth}

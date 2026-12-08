@@ -8,25 +8,18 @@ import { MiniStatCard } from '@/components/dashboard/MiniStatCard';
 import { WeeklyActivityChart } from '@/components/dashboard/WeeklyActivityChart';
 import { RecentSessionsTable } from '@/components/dashboard/RecentSessionsTable';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
-import {
-  mockMetricCards,
-  mockWeeklyActivity,
-  mockRecentSessions,
-} from '@/data/mockData';
 import { useAuth } from '@/context/AuthContext';
 import { useAttendance } from '@/context/AttendanceContext';
 import { useCourses } from '@/context/CourseContext';
 import { useSupportTickets } from '@/context/SupportTicketContext';
 import { parseDbTimestamp } from '@/lib/dateUtils';
 import Link from 'next/link';
-import { Calendar, ChevronDown, FileCheck, ArrowRight, Video, Clock, User, ExternalLink } from 'lucide-react';
+import { Calendar, ChevronDown, ArrowRight, Video, Clock, User, ExternalLink } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user, role, isLoading } = useAuth();
   const { getStudentAttendance, sessions, activeLiveSession } = useAttendance();
   const {
-    courses,
-    activeCourse,
     courseProgress,
     completedLessonsCount,
     modules,
@@ -52,18 +45,15 @@ export default function DashboardPage() {
   const firstName = user?.name ? user.name.split(' ')[0] : 'Learner';
   const isAdmin = role === 'admin' || user?.role === 'admin';
 
-  // Dynamic live attendance calculation for the student
   const studentEmail = user?.email || '';
   const studentAttendance = getStudentAttendance(studentEmail);
 
-  // Dynamic user support ticket statistics
   const userActiveTickets = myOpenTicketsCount + myUnderReviewCount;
   const userTicketsResolvedPercentage =
     myTotalTicketsCount > 0
       ? Math.round((myCompletedCount / myTotalTicketsCount) * 100)
       : 0;
 
-  // Real-time completed module certifications
   const completedModulesCount = useMemo(() => {
     return modules.filter(
       (m) => m.submodules.length > 0 && m.submodules.every((s) => isLessonCompleted(s.id))
@@ -72,7 +62,6 @@ export default function DashboardPage() {
   const totalModulesCount = modules.length || 3;
   const certPercentage = Math.round((completedModulesCount / totalModulesCount) * 100);
 
-  // Fully dynamic metrics calculated from live user data
   const dynamicMetricCards = useMemo(() => {
     const upcomingCount = sessions.filter((s) => s.status === 'Upcoming').length;
     const liveNowCount = activeLiveSession ? 1 : 0;
@@ -83,7 +72,7 @@ export default function DashboardPage() {
         id: 'courses_enrolled',
         title: 'Courses enrolled',
         value: 1,
-        changeText: '1 Program enrolled',
+        changeText: '1 program active',
         changeType: 'positive' as const,
         icon: 'book' as const,
       },
@@ -94,7 +83,7 @@ export default function DashboardPage() {
         changeText:
           studentAttendance.attendedSessions === 0
             ? '0 sessions attended'
-            : `${studentAttendance.attendedSessions} of ${studentAttendance.totalSessions} sessions attended`,
+            : `${studentAttendance.attendedSessions} of ${studentAttendance.totalSessions} attended`,
         changeType: studentAttendance.attendedSessions > 0 ? ('positive' as const) : ('neutral' as const),
         icon: 'check-circle' as const,
       },
@@ -104,7 +93,7 @@ export default function DashboardPage() {
         value: totalActiveSessions,
         changeText:
           activeLiveSession
-            ? '● Live session in progress'
+            ? 'Live session in progress'
             : totalActiveSessions === 0
             ? '0 upcoming sessions'
             : `${totalActiveSessions} upcoming session${totalActiveSessions === 1 ? '' : 's'}`,
@@ -119,9 +108,9 @@ export default function DashboardPage() {
           myTotalTicketsCount === 0
             ? '0 tickets filed'
             : myCompletedCount > 0
-            ? `✓ ${myCompletedCount} resolved • ${userActiveTickets} open`
+            ? `${myCompletedCount} resolved, ${userActiveTickets} open`
             : userActiveTickets > 0
-            ? `⏱ ${userActiveTickets} open`
+            ? `${userActiveTickets} open`
             : 'All resolved',
         changeType: userActiveTickets > 0 ? ('alert' as const) : ('positive' as const),
         icon: 'ticket' as const,
@@ -137,7 +126,6 @@ export default function DashboardPage() {
     userActiveTickets,
   ]);
 
-  // Dynamic weekly activity hours
   const dynamicWeeklyActivity = useMemo(() => {
     if (completedLessonsCount === 0) {
       return [
@@ -167,10 +155,10 @@ export default function DashboardPage() {
   if (isLoading) {
     return (
       <AppShell>
-        <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex items-center justify-center min-h-[60dvh]">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-3 border-brand-mint border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs text-gray-500 font-medium">Loading AIvalytics workspace…</p>
+            <div className="w-7 h-7 border-2 border-brand-mint border-t-transparent rounded-full motion-safe:animate-spin" />
+            <p className="text-xs text-muted font-medium">Loading AIvalytics workspace…</p>
           </div>
         </div>
       </AppShell>
@@ -183,41 +171,42 @@ export default function DashboardPage() {
         <AdminDashboard />
       ) : (
         <div className="space-y-6 max-w-7xl mx-auto pb-10">
-          {/* Welcome Greeting & Date Range Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-dark">
-                Good to see you, {firstName}
+          {/* Workspace Header & Date Range Control */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1 border-b border-rule">
+            <div className="pb-3">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+                Learning overview
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Here&apos;s how your learning is tracking this month.
+              <p className="text-xs sm:text-sm text-muted mt-1">
+                Welcome back, {firstName}. Track your live sessions, attendance, and milestone deliverables.
               </p>
             </div>
 
-            {/* Date Range Selector */}
-            <div className="relative self-start sm:self-center">
+            <div className="relative self-start sm:self-center pb-3">
               <button
+                type="button"
                 onClick={() => setShowDatePicker(!showDatePicker)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-medium text-gray-600 bg-white border border-border-subtle hover:bg-gray-50 shadow-xs transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                <span>{selectedRange}</span>
-                <ChevronDown className="w-3 h-3 text-gray-400" />
+                <Calendar className="w-3.5 h-3.5 text-muted" />
+                <span className="num">{selectedRange}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-muted" />
               </button>
 
               {showDatePicker && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-1.5 z-30 animate-in fade-in duration-100 motion-reduce:animate-none">
+                <div className="absolute right-0 mt-1.5 w-56 bg-surface rounded-[var(--radius-card)] shadow-lg border border-rule-2 p-1.5 z-30">
                   {dateRanges.map((range) => (
                     <button
                       key={range}
+                      type="button"
                       onClick={() => {
                         setSelectedRange(range);
                         setShowDatePicker(false);
                       }}
-                      className={`w-full text-left px-3 py-2 text-xs rounded-lg font-mono transition-colors ${
+                      className={`w-full text-left px-3 py-2 text-xs rounded-[6px] transition-colors cursor-pointer num ${
                         selectedRange === range
                           ? 'bg-brand-mint-light text-brand-mint-text font-semibold'
-                          : 'text-gray-700 hover:bg-gray-50'
+                          : 'text-ink-2 hover:bg-paper-3'
                       }`}
                     >
                       {range}
@@ -228,116 +217,76 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Dynamic Live Classroom Happening Now Banner */}
+          {/* Live Classroom Strip (only when a live session is active) */}
           {activeLiveSession && (
             <div
               id="live-lecture-dashboard-card"
-              className="bg-gradient-to-r from-brand-dark via-brand-dark-soft to-brand-dark text-white rounded-3xl p-6 sm:p-7 border border-brand-mint/40 shadow-xl shadow-brand-mint/10 relative overflow-hidden animate-in fade-in slide-in-from-top-3 duration-300 motion-reduce:animate-none"
+              className="bg-brand-dark text-brand-dark-ink rounded-[var(--radius-card)] p-5 sm:p-6 border-l-4 border-brand-mint flex flex-col md:flex-row items-start md:items-center justify-between gap-5"
             >
-              <div className="absolute top-0 right-0 w-64 h-64 bg-brand-mint/10 rounded-full blur-3xl pointer-events-none" />
-              <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-mint text-brand-dark shadow-xs">
-                      <span className="w-2 h-2 rounded-full bg-brand-dark animate-ping motion-reduce:animate-none" />
-                      <span>Live classroom in session</span>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark">
+                    Live classroom
+                  </span>
+                  <span className="text-xs text-brand-dark-ink/75 font-medium">
+                    {activeLiveSession.course}
+                  </span>
+                  {activeLiveSession.expiresAt && (
+                    <span
+                      suppressHydrationWarning
+                      className="text-xs text-brand-mint font-medium num"
+                    >
+                      Ends in {Math.max(1, Math.round((parseDbTimestamp(activeLiveSession.expiresAt) - Date.now()) / 60000))}m
                     </span>
-                    <span className="text-xs font-mono text-gray-300 bg-white/10 px-2.5 py-0.5 rounded-full">
-                      {activeLiveSession.course}
-                    </span>
-                    {activeLiveSession.expiresAt && (
-                      <span
-                        suppressHydrationWarning
-                        className="text-xs font-mono text-brand-mint font-semibold bg-brand-mint/15 px-2.5 py-0.5 rounded-full"
-                      >
-                        Ends in {Math.max(1, Math.round((parseDbTimestamp(activeLiveSession.expiresAt) - Date.now()) / 60000))}m
-                      </span>
-                    )}
-                  </div>
-
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    {activeLiveSession.title}
-                  </h2>
-
-                  <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-                    Faculty {activeLiveSession.instructor || 'Instructor'} is hosting this interactive classroom on Google Meet. Click Join Live to enter the live session.
-                  </p>
-
-                  <div className="flex items-center gap-4 text-xs text-gray-400 font-mono pt-1">
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-brand-mint" />
-                      {activeLiveSession.time} ({activeLiveSession.duration || '60 mins'})
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-brand-mint" />
-                      {activeLiveSession.instructor || 'Prof. Marcus Vance'}
-                    </span>
-                  </div>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <button
-                    onClick={() => {
-                      const meetUrl = activeLiveSession.meetingUrl || 'https://meet.google.com/jye-igap-skb';
-                      window.open(meetUrl, '_blank', 'noopener,noreferrer');
-                    }}
-                    id="student-dashboard-join-live-btn"
-                    className="bg-brand-mint hover:bg-brand-mint-hover text-brand-dark font-bold px-6 py-3.5 rounded-2xl text-xs sm:text-sm transition-transform duration-200 flex items-center gap-2.5 shadow-lg shadow-brand-mint/25 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                  >
-                    <Video className="w-4 h-4 fill-current" />
-                    <span>Join Live Google Meet</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-70" />
-                  </button>
+                <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-brand-dark-ink">
+                  {activeLiveSession.title}
+                </h2>
+
+                <div className="flex items-center gap-5 text-xs text-brand-dark-ink/70 flex-wrap">
+                  <span className="flex items-center gap-1.5 num">
+                    <Clock className="w-3.5 h-3.5 text-brand-mint" />
+                    {activeLiveSession.time} ({activeLiveSession.duration || '60 mins'})
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-brand-mint" />
+                    {activeLiveSession.instructor || 'Prof. Marcus Vance'}
+                  </span>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const meetUrl = activeLiveSession.meetingUrl || 'https://meet.google.com/jye-igap-skb';
+                  window.open(meetUrl, '_blank', 'noopener,noreferrer');
+                }}
+                id="student-dashboard-join-live-btn"
+                className="h-10 bg-brand-mint hover:bg-brand-mint-hover text-brand-dark font-semibold px-5 rounded-[var(--radius-control)] text-xs sm:text-sm transition-colors flex items-center gap-2 shrink-0 cursor-pointer whitespace-nowrap"
+              >
+                <Video className="w-4 h-4" />
+                <span>Join Google Meet</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-75" />
+              </button>
             </div>
           )}
 
-          {/* Active Assessments & Project Submissions Callout Banner for Learners */}
-          <div className="bg-gradient-to-r from-brand-dark to-brand-dark-soft text-white rounded-2xl p-5 border border-gray-800 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-brand-mint/15 border border-brand-mint/30 flex items-center justify-center shrink-0">
-                <FileCheck className="w-5 h-5 text-brand-mint" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold bg-brand-mint text-brand-dark px-2.5 py-0.5 rounded-full">
-                    Assessments & Projects
-                  </span>
-                  <span className="text-xs text-gray-400">AI-Native Program</span>
-                </div>
-                <h3 className="text-sm font-bold text-white mt-1">
-                  Guided Project Deliverables & Milestone Quizzes
-                </h3>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Submit module deliverables (PDF, PPT, DOC, images, demo links) for faculty review and complete timed quizzes.
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/assessments"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover shadow-xs transition-colors shrink-0 self-start sm:self-center"
-            >
-              <span>View Assessments</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* 1. Metric Cards Grid (4 in a row) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {/* Unified KPI Ledger Strip */}
+          <div className="bg-surface rounded-[var(--radius-card)] border border-rule grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule overflow-hidden">
             {dynamicMetricCards.map((card) => (
               <MetricCard
                 key={card.id}
                 data={card}
+                grouped
                 href={card.id === 'support_tickets' ? '/support' : undefined}
               />
             ))}
           </div>
 
-          {/* 2. Stack-based Attendance & Academic Progress Metrics */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
-            {/* Student Lecture Attendance & Reflection Stack Card (Span 2 cols on lg) */}
+          {/* Main Workspace Grid: Attendance Stack + Milestones Rail */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
             <div className="lg:col-span-2">
               <StudentAttendanceStackCard
                 sessions={sessions}
@@ -345,71 +294,90 @@ export default function DashboardPage() {
               />
             </div>
 
-            {/* Academic Milestone & Progress Stat Cards Column (Span 1 col on lg) */}
-            <div className="flex flex-col gap-2.5 sm:gap-2.5">
-              {/* 1. Certificate issued */}
-              <MiniStatCard
-                title="Certificates issued"
-                subtitle={
-                  completedModulesCount === 0
-                    ? '0 of 3 certifications earned'
-                    : `${completedModulesCount} of 3 certifications earned`
-                }
-                percentage={certPercentage}
-                icon="award"
-                href="/profile"
-              />
+            <div className="space-y-4">
+              {/* Academic Progress Rail */}
+              <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
+                <div className="px-4 py-3 border-b border-rule">
+                  <h3 className="text-sm font-semibold text-ink">Academic progress</h3>
+                </div>
+                <div className="divide-y divide-rule">
+                  <MiniStatCard
+                    grouped
+                    title="Certificates issued"
+                    subtitle={
+                      completedModulesCount === 0
+                        ? '0 of 3 certifications earned'
+                        : `${completedModulesCount} of 3 certifications earned`
+                    }
+                    percentage={certPercentage}
+                    icon="award"
+                    href="/profile"
+                  />
+                  <MiniStatCard
+                    grouped
+                    title="Course completion"
+                    subtitle={
+                      courseProgress === 0
+                        ? '0% completed, 100% remaining'
+                        : `${courseProgress}% completed, ${100 - courseProgress}% remaining`
+                    }
+                    percentage={courseProgress}
+                    icon="book"
+                    href="/courses"
+                  />
+                  <MiniStatCard
+                    grouped
+                    title="Live attendance"
+                    subtitle={
+                      studentAttendance.totalSessions === 0
+                        ? '0 sessions recorded'
+                        : `${studentAttendance.attendedSessions} of ${studentAttendance.totalSessions} attended`
+                    }
+                    percentage={studentAttendance.percentage}
+                    icon="video"
+                    href="/attendance"
+                  />
+                  <MiniStatCard
+                    grouped
+                    title="Tickets resolved"
+                    subtitle={
+                      myTotalTicketsCount === 0
+                        ? '0 of 0 closed'
+                        : `${myCompletedCount} of ${myTotalTicketsCount} closed, ${userActiveTickets} open`
+                    }
+                    percentage={userTicketsResolvedPercentage}
+                    icon="ticket"
+                    href="/support"
+                  />
+                </div>
+              </div>
 
-              {/* 2. Course completion (In between) */}
-              <MiniStatCard
-                title="Course completion"
-                subtitle={
-                  courseProgress === 0
-                    ? '0% completed • 100% remaining'
-                    : `${courseProgress}% completed • ${100 - courseProgress}% remaining`
-                }
-                percentage={courseProgress}
-                icon="book"
-                href="/courses"
-              />
-
-              {/* 3. Live attendance (In between) */}
-              <MiniStatCard
-                title="Live attendance"
-                subtitle={
-                  studentAttendance.totalSessions === 0
-                    ? '0 sessions recorded'
-                    : `${studentAttendance.attendedSessions} of ${studentAttendance.totalSessions} sessions attended`
-                }
-                percentage={studentAttendance.percentage}
-                icon="video"
-                href="/attendance"
-              />
-
-              {/* 4. Ticket resolve */}
-              <MiniStatCard
-                title="Tickets resolved"
-                subtitle={
-                  myTotalTicketsCount === 0
-                    ? '0 of 0 closed • 0 open'
-                    : `${myCompletedCount} of ${myTotalTicketsCount} closed • ${userActiveTickets} open`
-                }
-                percentage={userTicketsResolvedPercentage}
-                icon="ticket"
-                href="/support"
-              />
+              {/* Quiet Assessments & Deliverables Strip */}
+              <div className="bg-paper-3 rounded-[var(--radius-card)] border border-rule p-4 flex flex-col gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-ink">
+                    Project deliverables &amp; quizzes
+                  </h3>
+                  <p className="text-xs text-ink-2 mt-1 leading-relaxed">
+                    Submit module deliverables and take timed milestone quizzes for faculty review.
+                  </p>
+                </div>
+                <Link
+                  href="/assessments"
+                  className="inline-flex items-center justify-between h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink bg-brand-dark hover:bg-brand-dark-soft transition-colors whitespace-nowrap"
+                >
+                  <span>Open assessments</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-brand-mint" />
+                </Link>
+              </div>
             </div>
           </div>
 
-          {/* 4. Weekly Learning Activity Chart */}
-          <div>
-            <WeeklyActivityChart data={dynamicWeeklyActivity} />
-          </div>
+          {/* Weekly Learning Activity Chart */}
+          <WeeklyActivityChart data={dynamicWeeklyActivity} />
 
-          {/* 5. Recent Sessions Table */}
-          <div>
-            <RecentSessionsTable sessions={sessions} />
-          </div>
+          {/* Recent Sessions Table */}
+          <RecentSessionsTable sessions={sessions} />
         </div>
       )}
     </AppShell>

@@ -1,0 +1,133 @@
+@theme static {
+  /* Type scale (app screen 1.2 ratio, fixed) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+
+  /* Motion easings */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Brand & surface palette (preserved AIvalytics mint + charcoal system in OKLCH) */
+  --color-paper: oklch(98.3% 0.0025 165);
+  --color-paper-2: oklch(99.7% 0.0015 165);
+  --color-paper-3: oklch(95.8% 0.005 165);
+  --color-canvas: var(--color-paper);
+  --color-surface: var(--color-paper-2);
+  --color-surface-muted: var(--color-paper-3);
+
+  --color-ink: oklch(19.5% 0.0074 164);
+  --color-ink-2: oklch(43.5% 0.014 165);
+  --color-muted: oklch(53.5% 0.012 165);
+
+  --color-rule: oklch(92.4% 0.006 165);
+  --color-rule-2: oklch(85.5% 0.009 165);
+  --color-border-subtle: var(--color-rule);
+
+  --color-accent: oklch(76.1% 0.1497 161.1);
+  --color-accent-hover: oklch(71.4% 0.1454 160.1);
+  --color-accent-soft: oklch(96.7% 0.0214 163.1);
+  --color-accent-text: oklch(50.8% 0.1049 165.6);
+  --color-accent-ink: oklch(19.5% 0.0074 164);
+  --color-focus: oklch(68% 0.145 161);
+
+  /* Preserved brand aliases */
+  --color-brand-mint: var(--color-accent);
+  --color-brand-mint-hover: var(--color-accent-hover);
+  --color-brand-mint-light: var(--color-accent-soft);
+  --color-brand-mint-text: var(--color-accent-text);
+  --color-brand-dark: oklch(19.5% 0.0074 164);
+  --color-brand-dark-soft: oklch(24.6% 0.0149 166.3);
+  --color-brand-dark-ink: oklch(96.5% 0.004 165);
+
+  /* Semantic status palette */
+  --color-success: oklch(50.8% 0.1049 165.6);
+  --color-success-soft: oklch(96.7% 0.0214 163.1);
+  --color-warning: oklch(55% 0.145 72);
+  --color-warning-soft: oklch(96.5% 0.024 84);
+  --color-error: oklch(52% 0.19 27);
+  --color-error-soft: oklch(96.2% 0.018 24);
+  --color-info: oklch(50% 0.12 245);
+  --color-info-soft: oklch(96.2% 0.016 245);
+
+  /* Typography */
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-outlier: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Geometry */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --tracking-display: -0.02em;
+}
+
+:root {
+  /* Legacy compatibility vars */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --surface: var(--color-paper-2);
+  --border-light: var(--color-rule);
+  --brand-mint: var(--color-accent);
+  --brand-mint-hover: var(--color-accent-hover);
+  --brand-mint-light: var(--color-accent-soft);
+  --brand-mint-text: var(--color-accent-text);
+  --sidebar-active: var(--color-brand-dark);
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Motion durations */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Layout */
+  --container: 1400px;
+  --gutter: 32px;
+  --gap-columns: 24px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --gap-columns: 16px;
+  }
+}

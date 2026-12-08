@@ -5,41 +5,50 @@ interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
   showText?: boolean;
+  tone?: 'dark' | 'light';
 }
 
 export const Logo: React.FC<LogoProps> = ({
   className = '',
   size = 'md',
   showText = true,
+  tone = 'dark',
 }) => {
   const iconDimensions = {
     sm: 'w-6 h-6 rounded-md',
-    md: 'w-8 h-8 rounded-lg',
-    lg: 'w-10 h-10 rounded-xl',
+    md: 'w-8 h-8 rounded-[8px]',
+    lg: 'w-10 h-10 rounded-[10px]',
   }[size];
 
   const textSizes = {
-    sm: 'text-base font-bold tracking-tight',
-    md: 'text-lg font-bold tracking-tight',
-    lg: 'text-2xl font-bold tracking-tight',
+    sm: 'text-base font-semibold tracking-tight',
+    md: 'text-lg font-semibold tracking-tight',
+    lg: 'text-2xl font-semibold tracking-tight',
   }[size];
 
   return (
     <Link
       href="/"
       className={`inline-flex items-center gap-2.5 group select-none ${className}`}
+      aria-label="AIvalytics home"
     >
       <div
-        className={`${iconDimensions} flex items-center justify-center transition-transform group-hover:scale-105 overflow-hidden`}
+        className={`${iconDimensions} flex items-center justify-center transition-transform duration-150 group-hover:scale-[1.03] overflow-hidden shrink-0`}
       >
         <img
           src="/icon.png"
-          alt="AIvalytics Logo"
+          alt="AIvalytics logo"
+          width={40}
+          height={40}
           className="w-full h-full object-contain"
         />
       </div>
       {showText && (
-        <span className={`${textSizes} text-[#111614] font-sans font-semibold tracking-[-0.02em]`}>
+        <span
+          className={`${textSizes} font-sans tracking-[-0.02em] ${
+            tone === 'light' ? 'text-brand-dark-ink' : 'text-ink'
+          }`}
+        >
           AIvalytics
         </span>
       )}

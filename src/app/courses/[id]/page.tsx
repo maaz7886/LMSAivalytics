@@ -1,27 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { useCourses } from '@/context/CourseContext';
 import { getVideoEmbedInfo } from '@/lib/videoUtils';
 import {
   ArrowLeft,
-  Play,
-  Pause,
   CheckCircle,
   Circle,
   FileText,
   Download,
-  MessageSquare,
-  Clock,
-  Sparkles,
-  Share2,
   Check,
-  Award,
-  Layers,
   Send,
-  BookOpen,
   Video,
   Edit2,
   ExternalLink,
@@ -46,14 +37,10 @@ export default function CourseDetailPage() {
   const [activeLessonId, setActiveLessonId] = useState<string>(
     initialLessonParam || allSubmodules[0]?.id || 'sub_1_1'
   );
-  const [isPlaying, setIsPlaying] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'notes' | 'resources' | 'discussion'>('overview');
-
-  // Question form state
   const [questionText, setQuestionText] = useState('');
   const [qaFeedback, setQaFeedback] = useState<string | null>(null);
 
-  // Sync with search param if changed
   useEffect(() => {
     const lessonParam = searchParams.get('lesson');
     if (lessonParam) {
@@ -76,7 +63,6 @@ export default function CourseDetailPage() {
   );
 
   const videoEmbedInfo = getVideoEmbedInfo(currentLesson?.videoUrl);
-
   const isCompleted = currentLesson ? isLessonCompleted(currentLesson.id) : false;
 
   const handleToggleComplete = () => {
@@ -88,7 +74,7 @@ export default function CourseDetailPage() {
   const handleSendQuestion = (e: React.FormEvent) => {
     e.preventDefault();
     if (!questionText.trim()) return;
-    setQaFeedback('Your question was transmitted to Admin Faculty. You will receive an answer in your notification center.');
+    setQaFeedback('Your question was submitted to faculty. Check your notifications for replies.');
     setQuestionText('');
     setTimeout(() => setQaFeedback(null), 5000);
   };
@@ -96,79 +82,77 @@ export default function CourseDetailPage() {
   return (
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
-        {/* Navigation & Breadcrumb */}
-        <div className="flex items-center justify-between">
+        {/* Navigation & Progress */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <button
+            type="button"
             onClick={() => router.push('/courses')}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-gray-900 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-ink-2 hover:text-ink transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Curriculum Hub</span>
+            <span>Back to curriculum</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-md bg-[#e8f8f0] text-[#059669]">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-[6px] bg-brand-mint-light text-brand-mint-text">
               {activeCourse.code}
             </span>
-            <span className="text-xs font-mono text-gray-500">
+            <span className="text-xs text-muted num">
               {courseProgress}% completed
             </span>
           </div>
         </div>
 
         {/* Course Title Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-[#059669] font-bold">
+            <div className="flex items-center gap-2 text-xs font-medium text-brand-mint-text flex-wrap">
               <span>Module {currentParentModule?.moduleNumber || 1}: {currentParentModule?.title}</span>
-              <span>•</span>
-              <span>Part {currentLesson?.subpartCode}</span>
+              <span className="text-muted">Part {currentLesson?.subpartCode}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-semibold text-ink mt-1">
               {currentLesson?.title}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
-              Instructor: <span className="font-semibold text-gray-800">{activeCourse.instructor}</span> ({activeCourse.instructorRole})
+            <p className="text-xs sm:text-sm text-muted mt-1">
+              Instructor: <span className="font-medium text-ink">{activeCourse.instructor}</span> ({activeCourse.instructorRole})
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleToggleComplete}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs ${
-                isCompleted
-                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300'
-                  : 'bg-[#121614] text-white hover:bg-black'
-              }`}
-            >
-              {isCompleted ? (
-                <>
-                  <Check className="w-4 h-4 stroke-[3]" />
-                  <span>Completed</span>
-                </>
-              ) : (
-                <>
-                  <Circle className="w-4 h-4" />
-                  <span>Mark Complete</span>
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleToggleComplete}
+            className={`inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              isCompleted
+                ? 'bg-brand-mint-light text-brand-mint-text hover:bg-brand-mint/20 border border-brand-mint/30'
+                : 'bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft'
+            }`}
+          >
+            {isCompleted ? (
+              <>
+                <Check className="w-4 h-4 stroke-[2.5]" />
+                <span>Completed</span>
+              </>
+            ) : (
+              <>
+                <Circle className="w-4 h-4" />
+                <span>Mark complete</span>
+              </>
+            )}
+          </button>
         </div>
 
         {/* Classroom Grid: Video Player + Curriculum Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main Video & Content Viewer (2 Cols) */}
           <div className="lg:col-span-2 space-y-4">
-            {/* High-Res Video Player / Embedded Stream */}
-            <div className="space-y-2">
-              <div className="bg-[#121614] rounded-2xl aspect-video w-full overflow-hidden relative shadow-xl border border-gray-800 text-white flex flex-col justify-between">
+            <div className="space-y-2.5">
+              <div className="bg-brand-dark rounded-[var(--radius-card)] aspect-video w-full overflow-hidden relative border border-rule text-brand-dark-ink flex flex-col justify-between">
                 {videoEmbedInfo.isValid ? (
                   videoEmbedInfo.provider === 'direct' ? (
                     <video
                       key={videoEmbedInfo.embedUrl}
                       src={videoEmbedInfo.embedUrl}
                       controls
+                      preload="metadata"
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -185,79 +169,76 @@ export default function CourseDetailPage() {
                   )
                 ) : (
                   <div className="p-6 h-full flex flex-col justify-between">
-                    {/* Top Video Header */}
-                    <div className="flex items-center justify-between text-xs text-gray-300">
-                      <span className="bg-black/60 px-3 py-1 rounded-full backdrop-blur-xs font-medium border border-white/10">
+                    <div className="flex items-center justify-between text-xs text-brand-dark-ink/80 gap-3">
+                      <span className="bg-brand-dark-soft px-3 py-1 rounded-full font-medium truncate">
                         Part {currentLesson?.subpartCode}: {currentLesson?.title}
                       </span>
-                      <span className="bg-[#3ECE92]/20 text-[#3ECE92] border border-[#3ECE92]/30 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider font-mono">
+                      <span className="bg-brand-mint/20 text-brand-mint px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 num">
                         {currentLesson?.duration || '45m'}
                       </span>
                     </div>
 
-                    {/* Center Notice */}
                     <div className="flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3 my-auto">
-                      <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#3ECE92] shadow-inner">
-                        <Video className="w-7 h-7" />
+                      <div className="w-12 h-12 rounded-[var(--radius-card)] bg-brand-dark-soft flex items-center justify-center text-brand-mint">
+                        <Video className="w-6 h-6" />
                       </div>
                       <div className="space-y-1">
-                        <h3 className="text-sm sm:text-base font-bold text-white">
-                          Lecture Stream In Production
+                        <h3 className="text-base font-semibold text-brand-dark-ink">
+                          Lecture stream in production
                         </h3>
-                        <p className="text-xs text-gray-400 leading-relaxed">
-                          This syllabus unit does not have an active YouTube stream linked yet. Faculty can update the Video URL in the Curriculum Manager.
+                        <p className="text-xs text-brand-dark-ink/70 leading-relaxed">
+                          This syllabus unit does not have a video stream linked yet. Faculty can add a video URL in the curriculum manager.
                         </p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => router.push('/courses')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all active:scale-95"
+                        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark-soft hover:bg-brand-mint/20 text-brand-dark-ink border border-brand-dark-ink/20 transition-colors cursor-pointer"
                       >
-                        <Edit2 className="w-3.5 h-3.5 text-[#3ECE92]" />
-                        <span>Curriculum Editor</span>
+                        <Edit2 className="w-3.5 h-3.5 text-brand-mint" />
+                        <span>Curriculum editor</span>
                       </button>
                     </div>
 
-                    {/* Bottom Controls Bar */}
-                    <div className="flex items-center justify-between text-xs text-gray-400 font-mono">
-                      <span>Module {currentParentModule?.moduleNumber || 1} • {currentLesson?.duration || '45m'}</span>
+                    <div className="flex items-center justify-between text-xs text-brand-dark-ink/70">
+                      <span className="num">Module {currentParentModule?.moduleNumber || 1}, {currentLesson?.duration || '45m'}</span>
                       <button
+                        type="button"
                         onClick={handleToggleComplete}
-                        className={`text-xs px-2.5 py-1 rounded-md transition-colors ${
+                        className={`text-xs px-3 py-1 rounded-[6px] transition-colors cursor-pointer ${
                           isCompleted
-                            ? 'bg-[#3ECE92] text-[#111614] font-semibold'
-                            : 'bg-white/10 hover:bg-white/20 text-white'
+                            ? 'bg-brand-mint text-brand-dark font-semibold'
+                            : 'bg-brand-dark-soft hover:bg-brand-mint/20 text-brand-dark-ink'
                         }`}
                       >
-                        {isCompleted ? '✓ Completed' : 'Mark Complete'}
+                        {isCompleted ? 'Completed' : 'Mark complete'}
                       </button>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Video Meta & Actions Bar */}
               {videoEmbedInfo.isValid && (
-                <div className="bg-white rounded-xl border border-[#eaedf0] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                      <Video className="w-3 h-3 text-rose-600" />
+                <div className="bg-surface rounded-[var(--radius-control)] border border-rule px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint-light text-brand-mint-text">
+                      <Video className="w-3.5 h-3.5" />
                       {videoEmbedInfo.provider === 'youtube'
-                        ? 'YouTube Embedded HD'
-                        : videoEmbedInfo.provider.toUpperCase()}
+                        ? 'YouTube HD'
+                        : videoEmbedInfo.provider}
                     </span>
-                    <span className="text-gray-500 font-mono text-[11px] hidden sm:inline">
-                      • {currentLesson?.duration || '45m'}
+                    <span className="text-muted text-xs hidden sm:inline num">
+                      {currentLesson?.duration || '45m'}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     {videoEmbedInfo.videoId && videoEmbedInfo.provider === 'youtube' && (
                       <a
                         href={`https://www.youtube.com/watch?v=${videoEmbedInfo.videoId}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-gray-500 hover:text-gray-800 transition-colors"
-                        title="Watch directly on YouTube"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 hover:text-ink transition-colors"
                       >
                         <span>Open in YouTube</span>
                         <ExternalLink className="w-3 h-3" />
@@ -265,22 +246,23 @@ export default function CourseDetailPage() {
                     )}
 
                     <button
+                      type="button"
                       onClick={handleToggleComplete}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold transition-colors cursor-pointer ${
                         isCompleted
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-[#121614] text-white hover:bg-black'
+                          ? 'bg-brand-mint-light text-brand-mint-text border border-brand-mint/30'
+                          : 'bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft'
                       }`}
                     >
                       {isCompleted ? (
                         <>
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                          <Check className="w-3.5 h-3.5" />
                           <span>Completed</span>
                         </>
                       ) : (
                         <>
                           <Circle className="w-3.5 h-3.5" />
-                          <span>Mark Complete</span>
+                          <span>Mark complete</span>
                         </>
                       )}
                     </button>
@@ -289,53 +271,51 @@ export default function CourseDetailPage() {
               )}
             </div>
 
-            {/* Content Tabs (Overview, Notes, Resources, Q&A) */}
-            <div className="bg-white rounded-2xl border border-[#eaedf0] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-              {/* Tab Navigation */}
-              <div className="flex border-b border-gray-100 gap-6 text-xs sm:text-sm font-semibold mb-5">
+            {/* Content Tabs */}
+            <div className="bg-surface rounded-[var(--radius-card)] border border-rule p-6">
+              <div className="flex border-b border-rule gap-6 text-xs sm:text-sm font-medium mb-5 overflow-x-auto">
                 {[
-                  { id: 'overview', label: 'Lesson Overview' },
-                  { id: 'notes', label: 'Lecture Notes & SOPs' },
-                  { id: 'resources', label: 'Downloads & Frameworks' },
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'notes', label: 'Lecture notes' },
+                  { id: 'resources', label: 'Downloads' },
                   { id: 'discussion', label: 'Faculty Q&A' },
                 ].map((tab) => (
                   <button
                     key={tab.id}
+                    type="button"
                     onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                    className={`pb-3 transition-colors relative ${
+                    className={`pb-3 transition-colors relative cursor-pointer whitespace-nowrap ${
                       activeTab === tab.id
-                        ? 'text-[#059669]'
-                        : 'text-gray-500 hover:text-gray-800'
+                        ? 'text-brand-mint-text font-semibold'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     {tab.label}
                     {activeTab === tab.id && (
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#059669] rounded-full" />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-mint-text rounded-full" />
                     )}
                   </button>
                 ))}
               </div>
 
-              {/* Tab 1: Overview */}
               {activeTab === 'overview' && (
-                <div className="space-y-4 text-xs sm:text-sm text-gray-600 leading-relaxed">
-                  <div className="space-y-2">
-                    <h3 className="font-bold text-gray-900 text-sm">
-                      About this Syllabus Unit
+                <div className="space-y-4 text-xs sm:text-sm text-ink-2 leading-relaxed">
+                  <div className="space-y-1.5">
+                    <h3 className="font-semibold text-ink text-sm">
+                      About this syllabus unit
                     </h3>
                     <p>{currentLesson?.description}</p>
                   </div>
 
-                  {/* Core Takeaways */}
                   {currentLesson?.takeaways && currentLesson.takeaways.length > 0 && (
-                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 space-y-2">
-                      <h4 className="font-bold text-gray-900 text-xs uppercase font-mono tracking-wider">
-                        Key Framework Takeaways & Outcomes
+                    <div className="p-4 bg-paper rounded-[var(--radius-control)] border border-rule space-y-2">
+                      <h4 className="font-semibold text-ink text-xs">
+                        Key framework takeaways
                       </h4>
                       <ul className="space-y-1.5">
                         {currentLesson.takeaways.map((takeaway, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-xs text-gray-700">
-                            <Check className="w-3.5 h-3.5 text-[#059669] shrink-0 mt-0.5" />
+                          <li key={idx} className="flex items-start gap-2 text-xs text-ink-2">
+                            <Check className="w-3.5 h-3.5 text-brand-mint-text shrink-0 mt-0.5" />
                             <span>{takeaway}</span>
                           </li>
                         ))}
@@ -343,21 +323,18 @@ export default function CourseDetailPage() {
                     </div>
                   )}
 
-                  {/* Quote Banner from Brochure */}
-                  <div className="p-4 rounded-xl bg-gradient-to-r from-[#e8f8f0] to-[#f0fbf6] border border-[#d1f4e2] text-[#065f46] text-xs font-medium italic">
-                    &ldquo;Great AI systems are built on great context—not great prompts. You don&rsquo;t just learn how execution works. You build and run it.&rdquo;
+                  <div className="p-4 rounded-[var(--radius-control)] bg-brand-mint-light border border-brand-mint/25 text-brand-mint-text text-xs font-medium italic">
+                    &ldquo;Great AI systems are built on great context, not great prompts. You don&rsquo;t just learn how execution works. You build and run it.&rdquo;
                   </div>
                 </div>
               )}
 
-              {/* Tab 2: Notes */}
               {activeTab === 'notes' && (
-                <div className="space-y-4 text-xs sm:text-sm text-gray-700 leading-relaxed font-mono">
-                  <div className="p-4 bg-gray-900 text-gray-100 rounded-xl border border-gray-800 space-y-2 overflow-x-auto">
-                    <div className="text-[11px] text-[#3ECE92] uppercase font-bold tracking-wider">
-                      Execution Blueprint & Standard Operating Procedure
-                    </div>
-                    <pre className="text-xs text-gray-300 font-mono whitespace-pre-wrap">
+                <div className="p-4 bg-brand-dark text-brand-dark-ink rounded-[var(--radius-control)] space-y-2 overflow-x-auto">
+                  <div className="text-xs text-brand-mint font-semibold">
+                    Execution blueprint &amp; standard operating procedure
+                  </div>
+                  <pre className="text-xs text-brand-dark-ink/85 font-mono whitespace-pre-wrap">
 {`# AI-Native Architecture: ${currentLesson?.title}
 # Module: ${currentParentModule?.title}
 
@@ -369,34 +346,30 @@ export default function CourseDetailPage() {
    - System prompts must isolate role boundaries and tool permissions.
    - Guardrails prevent hallucination escape vectors and enforce schema validation.
    - Continuous evaluation telemetry benchmarks performance against shadow human runs.`}
-                    </pre>
-                  </div>
+                  </pre>
                 </div>
               )}
 
-              {/* Tab 3: Downloads & Materials */}
               {activeTab === 'resources' && (
                 <div className="space-y-3">
                   {currentLesson?.resources && currentLesson.resources.length > 0 ? (
                     currentLesson.resources.map((res, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between p-3.5 rounded-xl border border-[#eaedf0] hover:bg-gray-50 transition-colors"
+                        className="flex items-center justify-between p-3.5 rounded-[var(--radius-control)] border border-rule hover:bg-paper transition-colors gap-3"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600">
-                            <FileText className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-semibold text-gray-800">{res.name}</p>
-                            <p className="text-[10px] text-gray-400 font-mono">{res.size || '2.4 MB'} • Downloadable Artifact</p>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <FileText className="w-4 h-4 text-muted shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-ink truncate">{res.name}</p>
+                            <p className="text-xs text-muted num">{res.size || '2.4 MB'} downloadable artifact</p>
                           </div>
                         </div>
 
                         <a
                           href={res.url}
                           download
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 transition-colors"
+                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors shrink-0 whitespace-nowrap"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Download</span>
@@ -404,19 +377,18 @@ export default function CourseDetailPage() {
                       </div>
                     ))
                   ) : (
-                    <div className="p-6 text-center text-gray-400 text-xs">
+                    <div className="p-6 text-center text-muted text-xs">
                       All core frameworks are integrated in the overview.
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Tab 4: Faculty Q&A */}
               {activeTab === 'discussion' && (
                 <div className="space-y-4">
                   {qaFeedback && (
-                    <div className="p-3 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-medium border border-emerald-200 flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="p-3 bg-brand-mint-light text-brand-mint-text rounded-[var(--radius-control)] text-xs font-medium border border-brand-mint/30 flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 shrink-0" />
                       <span>{qaFeedback}</span>
                     </div>
                   )}
@@ -426,16 +398,16 @@ export default function CourseDetailPage() {
                       rows={3}
                       value={questionText}
                       onChange={(e) => setQuestionText(e.target.value)}
-                      placeholder="Ask Admin Faculty a question about this lesson or framework..."
-                      className="w-full text-xs p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                      placeholder="Ask faculty a question about this lesson or framework…"
+                      className="w-full text-xs p-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
                     />
                     <div className="flex justify-end">
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#121614] hover:bg-black shadow-xs transition-all"
+                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink bg-brand-dark hover:bg-brand-dark-soft transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Submit Question</span>
+                        <Send className="w-3.5 h-3.5 text-brand-mint" />
+                        <span>Submit question</span>
                       </button>
                     </div>
                   </form>
@@ -444,31 +416,30 @@ export default function CourseDetailPage() {
             </div>
           </div>
 
-          {/* Curriculum Sidebar (1 Col) */}
+          {/* Curriculum Sidebar */}
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl border border-[#eaedf0] p-5 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div className="bg-surface rounded-[var(--radius-card)] border border-rule p-5">
+              <div className="flex items-center justify-between pb-3 border-b border-rule">
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900">Program Syllabus</h3>
-                  <p className="text-[11px] text-gray-400 font-mono">
+                  <h3 className="font-semibold text-sm text-ink">Program syllabus</h3>
+                  <p className="text-xs text-muted num">
                     {completedLessonsCount} / {totalLessons} units complete
                   </p>
                 </div>
-                <span className="text-xs font-mono font-bold text-[#059669] bg-[#e8f8f0] px-2.5 py-1 rounded-md">
+                <span className="text-xs font-mono font-semibold text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-full num">
                   {courseProgress}%
                 </span>
               </div>
 
-              {/* Module Accordions */}
               <div className="mt-4 space-y-4 max-h-[640px] overflow-y-auto pr-1">
                 {modules.map((mod) => (
                   <div key={mod.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-mono font-bold text-gray-700 bg-gray-50 px-2.5 py-1.5 rounded-lg border border-gray-100">
-                      <span>Module {mod.moduleNumber}: {mod.title}</span>
-                      <span className="text-[10px] text-gray-400">{mod.weeks}</span>
+                    <div className="flex items-center justify-between text-xs font-semibold text-ink-2 bg-paper px-2.5 py-1.5 rounded-[6px] border border-rule gap-2">
+                      <span className="truncate">Module {mod.moduleNumber}: {mod.title}</span>
+                      <span className="text-[11px] text-muted shrink-0">{mod.weeks}</span>
                     </div>
 
-                    <div className="space-y-1 pl-1">
+                    <div className="space-y-1">
                       {mod.submodules.map((lesson) => {
                         const isActive = lesson.id === activeLessonId;
                         const isDone = isLessonCompleted(lesson.id);
@@ -476,27 +447,28 @@ export default function CourseDetailPage() {
                         return (
                           <button
                             key={lesson.id}
+                            type="button"
                             onClick={() => {
                               setActiveLessonId(lesson.id);
                               router.replace(`/courses/${activeCourse.id}?lesson=${lesson.id}`);
                             }}
-                            className={`w-full text-left p-2.5 rounded-xl text-xs transition-all flex items-center justify-between gap-2 ${
+                            className={`w-full text-left p-2.5 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                               isActive
-                                ? 'bg-[#121614] text-white shadow-sm font-semibold'
-                                : 'hover:bg-gray-50 text-gray-700'
+                                ? 'bg-brand-dark text-brand-dark-ink font-semibold'
+                                : 'hover:bg-paper text-ink-2'
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
                               {isDone ? (
                                 <CheckCircle
                                   className={`w-3.5 h-3.5 shrink-0 ${
-                                    isActive ? 'text-[#3ECE92]' : 'text-emerald-600'
+                                    isActive ? 'text-brand-mint' : 'text-brand-mint-text'
                                   }`}
                                 />
                               ) : (
                                 <Circle
                                   className={`w-3.5 h-3.5 shrink-0 ${
-                                    isActive ? 'text-gray-400' : 'text-gray-300'
+                                    isActive ? 'text-brand-dark-ink/60' : 'text-muted'
                                   }`}
                                 />
                               )}
@@ -505,11 +477,7 @@ export default function CourseDetailPage() {
                               </span>
                             </div>
 
-                            <span
-                              className={`text-[10px] font-mono shrink-0 ${
-                                isActive ? 'text-gray-400' : 'text-gray-400'
-                              }`}
-                            >
+                            <span className="text-[11px] font-mono text-muted shrink-0 num">
                               {lesson.duration}
                             </span>
                           </button>

@@ -73,7 +73,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['dashboard', 'home', 'overview', 'metrics', 'sessions', 'attendance', 'student'],
       icon: LayoutDashboard,
       badge: 'Learner',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['learner'],
     },
@@ -86,7 +86,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['assessments', 'projects', 'submissions', 'homework', 'deliverables', 'milestones', 'upload'],
       icon: FileCheck,
       badge: 'Deliverables',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['learner'],
     },
@@ -99,7 +99,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['quiz', 'quizzes', 'tests', 'knowledge checks', 'exam', 'multiple choice', 'scores'],
       icon: Award,
       badge: 'Quizzes',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeColor: 'bg-warning-soft text-warning border-warning/25',
       recommended: true,
       allowedRoles: ['learner'],
     },
@@ -112,7 +112,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['support', 'help', 'tickets', 'issues', 'assistance', 'inquiry', 'helpdesk', 'resolution'],
       icon: Ticket,
       badge: 'Help Desk',
-      badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['learner'],
     },
@@ -125,7 +125,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['profile', 'account', 'student id', 'bio', 'credentials', 'certifications', 'settings'],
       icon: User,
       badge: 'Profile',
-      badgeColor: 'bg-gray-100 text-gray-700 border-gray-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: false,
       allowedRoles: ['learner'],
     },
@@ -138,7 +138,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['attendance', 'reflections', 'present', 'absent', 'sessions', 'lecture notes', 'reflection stack'],
       icon: CheckCircle2,
       badge: 'Attendance',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: false,
       allowedRoles: ['learner'],
     },
@@ -151,7 +151,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['new ticket', 'create ticket', 'raise ticket', 'contact faculty', 'help', 'report issue', 'bug'],
       icon: Ticket,
       badge: 'Action',
-      badgeColor: 'bg-[#121614] text-white border-transparent',
+      badgeColor: 'bg-brand-dark text-brand-dark-ink border-transparent',
       recommended: true,
       allowedRoles: ['learner'],
     },
@@ -164,7 +164,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['take quiz', 'start test', 'test', 'exam', 'quiz'],
       icon: Award,
       badge: 'Action',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeColor: 'bg-warning-soft text-warning border-warning/25',
       recommended: false,
       allowedRoles: ['learner'],
     },
@@ -177,7 +177,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['module 1', 'foundations', 'tokens', 'reasoning', 'sop', 'prompting', 'ctid'],
       icon: FolderKanban,
       badge: 'Module 1',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['learner'],
     },
@@ -190,7 +190,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['1.1', 'sop blueprint', 'context engineering', 'ctid', 'co-star', 'deliverable', 'blueprint'],
       icon: FileCheck,
       badge: 'Deliverable',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeColor: 'bg-warning-soft text-warning border-warning/25',
       recommended: false,
       allowedRoles: ['learner'],
     },
@@ -203,7 +203,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['1.2', 'agent architecture', 'system prompts', 'json output', 'deliverable', 'single agent'],
       icon: FileCheck,
       badge: 'Deliverable',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeColor: 'bg-warning-soft text-warning border-warning/25',
       recommended: false,
       allowedRoles: ['learner'],
     },
@@ -216,7 +216,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['quiz 1', 'knowledge check', 'ai foundations quiz', 'test', 'exam'],
       icon: Award,
       badge: 'Timed Quiz',
-      badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
+      badgeColor: 'bg-error-soft text-error border-error/25',
       recommended: false,
       allowedRoles: ['learner'],
     },
@@ -233,7 +233,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['dashboard', 'admin', 'faculty', 'overview', 'governance', 'institution', 'management'],
       icon: LayoutDashboard,
       badge: 'Admin Console',
-      badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -246,7 +246,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['attendance', 'roster', 'students', 'mark attendance', 'cohort', 'present', 'absent', 'late', 'sessions'],
       icon: UserCheck,
       badge: 'Admin Console',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -259,7 +259,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['enrollment', 'students', 'admissions', 'csv', 'import', 'roster', 'cohort directory', 'users'],
       icon: Users,
       badge: 'Admin Roster',
-      badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -272,7 +272,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['assessments', 'grading', 'review', 'submissions', 'faculty audit', 'rubric', 'evaluation', 'review desk'],
       icon: FileCheck,
       badge: 'Admin Review',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeColor: 'bg-warning-soft text-warning border-warning/25',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -285,7 +285,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['support', 'tickets', 'resolution', 'helpdesk', 'under review', 'faculty remarks', 'closed', 'console'],
       icon: Ticket,
       badge: 'Resolution Desk',
-      badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
+      badgeColor: 'bg-error-soft text-error border-error/25',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -298,7 +298,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['schedule lecture', 'new session', 'google meet', 'create class', 'live lecture', 'calendar'],
       icon: Video,
       badge: 'Admin Action',
-      badgeColor: 'bg-[#121614] text-white border-transparent',
+      badgeColor: 'bg-brand-dark text-brand-dark-ink border-transparent',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -311,7 +311,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['import students', 'csv upload', 'bulk admission', 'roster upload', 'enrollment'],
       icon: UserPlus,
       badge: 'Admin Action',
-      badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -324,7 +324,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['quiz upload', 'csv questions', 'question bank', 'new quiz', 'create test'],
       icon: Award,
       badge: 'Admin Action',
-      badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeColor: 'bg-warning-soft text-warning border-warning/25',
       recommended: false,
       allowedRoles: ['admin'],
     },
@@ -337,7 +337,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['broadcast', 'announcement', 'bulletin', 'notify students', 'alert', 'message'],
       icon: BellRing,
       badge: 'Admin Action',
-      badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['admin'],
     },
@@ -356,7 +356,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['courses', 'curriculum', 'classes', 'syllabus', 'modules', 'study', 'lessons'],
       icon: BookOpen,
       badge: 'Academic',
-      badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -371,7 +371,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['performance', 'grades', 'progress', 'analytics', 'completion', 'activity', 'hours'],
       icon: BarChart2,
       badge: 'Analytics',
-      badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -384,7 +384,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['events', 'seminars', 'calendar', 'schedule', 'webinars', 'live', 'office hours', 'classes'],
       icon: Calendar,
       badge: 'Live',
-      badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
+      badgeColor: 'bg-error-soft text-error border-error/25',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -397,7 +397,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['ainpm-101', 'ai-native', 'project management', 'flagship', 'course', 'program', 'executive'],
       icon: BookOpen,
       badge: 'Course',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -410,7 +410,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['ai foundations', 'module 1', 'ctid', 'co-star', 'sop engineering', 'tokens', 'prompts'],
       icon: Sparkles,
       badge: 'Module',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -423,7 +423,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['ai agents', 'orchestration', 'module 2', 'n8n', 'rag', 'multi-agent', 'webhooks'],
       icon: Sparkles,
       badge: 'Module',
-      badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -436,7 +436,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['tiered autonomy', 'module 3', 'wbs', 'shadow mode', 'gtm execution', 'pm architect'],
       icon: Sparkles,
       badge: 'Module',
-      badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+      badgeColor: 'bg-paper-3 text-ink-2 border-rule',
       recommended: true,
       allowedRoles: ['learner', 'admin'],
     },
@@ -449,7 +449,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['neural', 'optimization', 'transformers', 'session 4', 'deep neural', 'gradient', 'attention'],
       icon: Sparkles,
       badge: 'Lecture',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: false,
       allowedRoles: ['learner', 'admin'],
     },
@@ -462,7 +462,7 @@ export const GlobalSearchBar: React.FC = () => {
       keywords: ['join live', 'live class', 'meet', 'gmeet', 'webinar', 'stream', 'call'],
       icon: Calendar,
       badge: 'Action',
-      badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      badgeColor: 'bg-brand-mint-light text-brand-mint-text border-brand-mint/25',
       recommended: false,
       allowedRoles: ['learner', 'admin'],
     },
@@ -574,14 +574,14 @@ export const GlobalSearchBar: React.FC = () => {
     <div ref={containerRef} className="relative w-full">
       {/* Search Input Box */}
       <div className="relative w-full flex items-center">
-        <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
           placeholder={
             currentRole === 'admin'
-              ? 'Search admin portal, rosters, tools... (⌘K)'
-              : 'Search pages, courses, actions... (⌘K)'
+              ? 'Search admin portal, rosters, tools… (⌘K)'
+              : 'Search pages, courses, actions… (⌘K)'
           }
           value={query}
           onFocus={() => setIsOpen(true)}
@@ -590,7 +590,7 @@ export const GlobalSearchBar: React.FC = () => {
             if (!isOpen) setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full bg-[#f1f3f2] hover:bg-[#ebedec] focus:bg-white text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 rounded-xl pl-9.5 pr-14 py-2 border border-transparent focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 transition-all outline-none"
+          className="w-full h-9 bg-paper-3 hover:bg-rule/60 focus:bg-surface text-xs sm:text-sm text-ink placeholder:text-muted rounded-[var(--radius-control)] pl-9 pr-14 border border-transparent focus:border-rule-2 field-input transition-colors"
           aria-label="Global navigation and site search"
         />
 
@@ -603,13 +603,14 @@ export const GlobalSearchBar: React.FC = () => {
                 setQuery('');
                 inputRef.current?.focus();
               }}
-              className="p-1 text-gray-400 hover:text-gray-600 rounded-lg transition-colors cursor-pointer"
+              className="p-1 text-muted hover:text-ink rounded-[6px] transition-colors cursor-pointer"
               title="Clear search"
+              aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-gray-400 bg-white border border-gray-200 rounded-md shadow-2xs pointer-events-none">
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-mono font-medium text-muted bg-surface border border-rule rounded-[4px] pointer-events-none">
               <span className="text-xs">⌘</span>K
             </kbd>
           )}
@@ -618,34 +619,33 @@ export const GlobalSearchBar: React.FC = () => {
 
       {/* Autocomplete & Recommendations Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-full min-w-[320px] sm:min-w-[480px] md:min-w-[520px] max-w-xl bg-white/98 backdrop-blur-md rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-[#eaedf0] z-50 overflow-hidden animate-in fade-in zoom-in-98 duration-150">
+        <div className="absolute top-full left-0 mt-2 w-full min-w-[300px] sm:min-w-[460px] md:min-w-[520px] max-w-xl bg-surface rounded-[var(--radius-card)] shadow-md border border-rule-2 z-50 overflow-hidden">
           {/* Header ribbon */}
-          <div className="px-4 py-2.5 bg-[#fbfcfb] border-b border-[#eaedf0] flex items-center justify-between text-xs text-gray-500">
+          <div className="px-4 py-2.5 bg-paper border-b border-rule flex items-center justify-between text-xs text-muted">
             <div className="flex items-center gap-1.5 font-medium">
               {!query.trim() ? (
                 <>
-                  <Compass className="w-3.5 h-3.5 text-[#059669]" />
-                  <span className="text-gray-700 font-semibold">
-                    {currentRole === 'admin' ? 'Faculty Tools & Management' : 'Recommended & Quick Navigation'}
+                  <Compass className="w-3.5 h-3.5 text-brand-mint-text" />
+                  <span className="text-ink-2 font-semibold">
+                    {currentRole === 'admin' ? 'Faculty Tools & Management' : 'Quick Navigation'}
                   </span>
                 </>
               ) : (
                 <>
-                  <Zap className="w-3.5 h-3.5 text-[#059669]" />
+                  <Zap className="w-3.5 h-3.5 text-brand-mint-text" />
                   <span>
                     Search Results ({displayedItems.length})
                   </span>
                 </>
               )}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-mono text-gray-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-              <span>{currentRole === 'admin' ? 'Faculty Admin' : 'Student'}</span>
-            </div>
+            <span className="text-[11px] font-medium text-muted">
+              {currentRole === 'admin' ? 'Faculty Admin' : 'Learner'}
+            </span>
           </div>
 
           {/* Items List */}
-          <div ref={listRef} className="max-h-[360px] overflow-y-auto p-2 space-y-1 divide-y divide-gray-50">
+          <div ref={listRef} className="max-h-[360px] overflow-y-auto p-2 space-y-1">
             {displayedItems.length > 0 ? (
               displayedItems.map((item, idx) => {
                 const Icon = item.icon;
@@ -657,53 +657,50 @@ export const GlobalSearchBar: React.FC = () => {
                     type="button"
                     onClick={() => handleSelect(item)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    className={`w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-3 cursor-pointer group ${
+                    className={`w-full text-left p-2.5 rounded-[var(--radius-control)] transition-colors flex items-start gap-3 cursor-pointer group ${
                       isSelected
-                        ? 'bg-[#eef8f3] text-gray-900 border border-[#cbe8d8]'
-                        : 'hover:bg-gray-50 text-gray-700 border border-transparent'
+                        ? 'bg-brand-mint-light text-ink border border-brand-mint/30'
+                        : 'hover:bg-paper text-ink-2 border border-transparent'
                     }`}
                   >
-                    {/* Item Icon */}
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors mt-0.5 ${
+                      className={`w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 transition-colors mt-0.5 ${
                         isSelected
-                          ? 'bg-white text-[#059669] shadow-2xs'
-                          : 'bg-[#f4f6f5] text-gray-600 group-hover:bg-white group-hover:text-gray-900'
+                          ? 'bg-surface text-brand-mint-text'
+                          : 'bg-paper-3 text-muted group-hover:bg-surface group-hover:text-ink'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                     </div>
 
-                    {/* Title & Description */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-sm font-semibold truncate text-gray-900">
+                        <span className="text-xs sm:text-sm font-semibold truncate text-ink">
                           {item.title}
                         </span>
                         {item.badge && (
                           <span
-                            className={`text-[10px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
-                              item.badgeColor || 'bg-gray-100 text-gray-600 border-gray-200'
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${
+                              item.badgeColor || 'bg-paper-3 text-ink-2 border-rule'
                             }`}
                           >
                             {item.badge}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                      <p className="text-[11px] text-muted truncate mt-0.5">
                         {item.description}
                       </p>
                     </div>
 
-                    {/* Arrow / Routing indicator */}
-                    <div className="shrink-0 flex items-center self-center text-gray-400 group-hover:text-[#059669] transition-colors pl-2">
+                    <div className="shrink-0 flex items-center self-center text-muted group-hover:text-brand-mint-text transition-colors pl-2">
                       {isSelected ? (
-                        <div className="flex items-center gap-1 text-[11px] font-mono text-[#059669] bg-white px-1.5 py-0.5 rounded border border-[#d1f4e2]">
+                        <div className="flex items-center gap-1 text-[11px] font-mono text-brand-mint-text bg-surface px-1.5 py-0.5 rounded border border-brand-mint/30">
                           <span>Enter</span>
                           <CornerDownLeft className="w-3 h-3" />
                         </div>
                       ) : (
-                        <ArrowRight className="w-4 h-4 opacity-40 group-hover:opacity-100 transition-opacity" />
+                        <ArrowRight className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
                       )}
                     </div>
                   </button>
@@ -711,11 +708,11 @@ export const GlobalSearchBar: React.FC = () => {
               })
             ) : (
               <div className="py-8 px-4 text-center">
-                <Search className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-sm font-medium text-gray-800">
+                <Search className="w-7 h-7 text-muted mx-auto mb-2 opacity-60" />
+                <p className="text-sm font-medium text-ink">
                   No matching results for &ldquo;{query}&rdquo;
                 </p>
-                <p className="text-xs text-gray-400 mt-1 max-w-xs mx-auto">
+                <p className="text-xs text-muted mt-1 max-w-xs mx-auto">
                   {currentRole === 'admin'
                     ? 'Try searching for rosters, enrollment, grading, or broadcasts.'
                     : 'Try searching for courses, assignments, quizzes, or support.'}
@@ -725,23 +722,23 @@ export const GlobalSearchBar: React.FC = () => {
           </div>
 
           {/* Footer Guide */}
-          <div className="bg-[#f8faf9] px-4 py-2 border-t border-[#eaedf0] flex items-center justify-between text-[11px] text-gray-500">
+          <div className="bg-paper px-4 py-2 border-t border-rule flex items-center justify-between text-[11px] text-muted">
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">↑</kbd>
-                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">↓</kbd>
+                <kbd className="px-1.5 py-0.5 bg-surface border border-rule rounded text-[11px] font-mono">↑</kbd>
+                <kbd className="px-1.5 py-0.5 bg-surface border border-rule rounded text-[11px] font-mono">↓</kbd>
                 <span>Navigate</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">↵</kbd>
-                <span>Route</span>
+                <kbd className="px-1.5 py-0.5 bg-surface border border-rule rounded text-[11px] font-mono">↵</kbd>
+                <span>Open</span>
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono">Esc</kbd>
+                <kbd className="px-1.5 py-0.5 bg-surface border border-rule rounded text-[11px] font-mono">Esc</kbd>
                 <span>Close</span>
               </span>
             </div>
-            <span className="font-medium text-gray-400 hidden sm:inline">AIvalytics Access Control</span>
+            <span className="font-medium text-muted hidden sm:inline">Role-scoped navigation</span>
           </div>
         </div>
       )}

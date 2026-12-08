@@ -2,17 +2,8 @@
 
 import React from 'react';
 import { AppShell } from '@/components/layout/AppShell';
-import { mockCertificates, mockCourses } from '@/data/mockData';
-import {
-  Award,
-  Download,
-  TrendingUp,
-  CheckCircle,
-  FileCheck,
-  Calendar,
-  Sparkles,
-  BarChart2,
-} from 'lucide-react';
+import { mockCertificates } from '@/data/mockData';
+import { Award, Download, CheckCircle } from 'lucide-react';
 
 export default function PerformancePage() {
   const grades = [
@@ -25,82 +16,80 @@ export default function PerformancePage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111614]">
-              Performance & Credentials
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+              Performance &amp; Credentials
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
-              Review academic records, evaluation breakdowns, and verified completion credentials.
+            <p className="text-xs sm:text-sm text-muted mt-1">
+              Academic records, evaluation breakdowns, and verified completion credentials.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#e8f8f0] text-[#059669] flex items-center gap-1.5">
-              <CheckCircle className="w-3.5 h-3.5 text-[#059669]" />
-              <span>Academic Standing: Distinction</span>
-            </span>
-          </div>
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-mint-light text-brand-mint-text inline-flex items-center gap-1.5 self-start sm:self-center">
+            <CheckCircle className="w-3.5 h-3.5" />
+            <span>Academic standing: Distinction</span>
+          </span>
         </div>
 
-        {/* Top 3 Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-            <span className="text-xs font-medium text-gray-400">Average Quiz Score</span>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-gray-900">91.0%</span>
-              <span className="text-xs font-semibold text-[#059669]">↑ Top 5%</span>
+        {/* Summary KPI Strip */}
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-rule overflow-hidden">
+          <div className="p-5">
+            <span className="text-xs font-medium text-ink-2">Average quiz score</span>
+            <div className="mt-2 flex items-baseline gap-2.5">
+              <span className="text-3xl font-semibold text-ink font-mono num">91.0%</span>
+              <span className="text-xs font-semibold text-brand-mint-text">Top 5%</span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">Across 14 assessed milestone quizzes</p>
+            <p className="text-xs text-muted mt-1">Across 14 assessed milestone quizzes</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-            <span className="text-xs font-medium text-gray-400">Live Seminar Attendance</span>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-gray-900">82.0%</span>
-              <span className="text-xs font-semibold text-[#059669]">Consistent</span>
+          <div className="p-5">
+            <span className="text-xs font-medium text-ink-2">Live seminar attendance</span>
+            <div className="mt-2 flex items-baseline gap-2.5">
+              <span className="text-3xl font-semibold text-ink font-mono num">82.0%</span>
+              <span className="text-xs font-semibold text-brand-mint-text">Consistent</span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">Target is minimum 75% for honors</p>
+            <p className="text-xs text-muted mt-1">Minimum 75% required for honors</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
-            <span className="text-xs font-medium text-gray-400">Program Certificates</span>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-gray-900">1 / 3</span>
-              <span className="text-xs font-semibold text-[#059669]">33% Completed</span>
+          <div className="p-5">
+            <span className="text-xs font-medium text-ink-2">Program certificates</span>
+            <div className="mt-2 flex items-baseline gap-2.5">
+              <span className="text-3xl font-semibold text-ink font-mono num">1 / 3</span>
+              <span className="text-xs font-semibold text-brand-mint-text num">33% completed</span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-1">2 programs currently in active study</p>
+            <p className="text-xs text-muted mt-1">2 programs currently in active study</p>
           </div>
         </div>
 
         {/* Course Grades Breakdown */}
-        <div className="bg-white rounded-2xl border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] overflow-hidden">
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-gray-900">
-              Grade & Evaluation Breakdown
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
+          <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
+            <h3 className="text-base font-semibold text-ink">
+              Grade &amp; evaluation breakdown
             </h3>
-            <span className="text-xs text-gray-400 font-mono">Term: Fall 2026</span>
+            <span className="text-xs text-muted font-medium">Term: Fall 2026</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-[11px] font-semibold text-gray-400 uppercase tracking-wider bg-[#fafbfb]/60">
+                <tr className="border-b border-rule text-xs font-medium text-muted bg-paper">
                   <th className="py-3 px-6">Course</th>
                   <th className="py-3 px-6">Quizzes</th>
                   <th className="py-3 px-6">Assignments</th>
-                  <th className="py-3 px-6">Term Exam</th>
-                  <th className="py-3 px-6 text-right">Overall Grade</th>
+                  <th className="py-3 px-6">Term exam</th>
+                  <th className="py-3 px-6 text-right">Overall grade</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-rule">
                 {grades.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="py-4 px-6 font-semibold text-gray-900">{item.course}</td>
-                    <td className="py-4 px-6 font-mono text-gray-700">{item.quiz}</td>
-                    <td className="py-4 px-6 font-mono text-gray-700">{item.assignment}</td>
-                    <td className="py-4 px-6 font-mono text-gray-500">{item.exam}</td>
-                    <td className="py-4 px-6 font-mono font-bold text-right text-[#059669]">
+                  <tr key={idx} className="hover:bg-paper/70 transition-colors">
+                    <td className="py-3.5 px-6 font-semibold text-ink">{item.course}</td>
+                    <td className="py-3.5 px-6 font-mono text-ink-2 num">{item.quiz}</td>
+                    <td className="py-3.5 px-6 font-mono text-ink-2 num">{item.assignment}</td>
+                    <td className="py-3.5 px-6 font-mono text-muted num">{item.exam}</td>
+                    <td className="py-3.5 px-6 font-mono font-semibold text-right text-brand-mint-text num">
                       {item.overall}
                     </td>
                   </tr>
@@ -111,59 +100,60 @@ export default function PerformancePage() {
         </div>
 
         {/* Certificates & Verified Badges */}
-        <div className="bg-white rounded-2xl border border-[#eaedf0] p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900">
-                Issued Certificates & Verification
+              <h3 className="text-base font-semibold text-ink">
+                Issued certificates &amp; verification
               </h3>
-              <p className="text-xs text-gray-400 mt-0.5">
-                Official encrypted digital credentials issued by AIvalytics Faculty.
+              <p className="text-xs text-muted mt-0.5">
+                Official digital credentials issued by AIvalytics Faculty.
               </p>
             </div>
-            <Award className="w-5 h-5 text-[#3ECE92]" />
+            <Award className="w-5 h-5 text-brand-mint-text" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
             {mockCertificates.map((cert) => (
               <div
                 key={cert.id}
-                className="p-5 rounded-2xl border border-gray-100 bg-[#f8faf9] flex flex-col justify-between"
+                className="p-5 rounded-[var(--radius-control)] border border-rule bg-paper flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between mb-2.5 gap-2">
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                         cert.status === 'Issued'
-                          ? 'bg-[#e8f8f0] text-[#059669]'
-                          : 'bg-gray-200 text-gray-600'
+                          ? 'bg-brand-mint-light text-brand-mint-text'
+                          : 'bg-paper-3 text-muted'
                       }`}
                     >
                       {cert.status}
                     </span>
-                    <span className="text-[11px] font-mono text-gray-400">{cert.grade}</span>
+                    <span className="text-xs font-mono text-muted num">{cert.grade}</span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-gray-900 leading-snug">
+                  <h4 className="text-sm font-semibold text-ink leading-snug">
                     {cert.title}
                   </h4>
-                  <p className="text-[11px] font-mono text-gray-400 mt-1">
+                  <p className="text-xs font-mono text-muted mt-1 num">
                     ID: {cert.credentialId}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-gray-200/60 flex items-center justify-between">
-                  <span className="text-[11px] text-gray-400">{cert.issueDate}</span>
+                <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between">
+                  <span className="text-xs text-muted">{cert.issueDate}</span>
                   {cert.status === 'Issued' ? (
                     <button
+                      type="button"
                       onClick={() => alert('Downloading official PDF certificate: ' + cert.credentialId)}
-                      className="text-xs font-semibold text-[#059669] hover:underline flex items-center gap-1"
+                      className="text-xs font-semibold text-brand-mint-text hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>
                     </button>
                   ) : (
-                    <span className="text-[11px] text-gray-400 italic">In progress</span>
+                    <span className="text-xs text-muted">In progress</span>
                   )}
                 </div>
               </div>

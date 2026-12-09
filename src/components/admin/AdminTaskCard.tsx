@@ -70,20 +70,20 @@ export const AdminTaskCard: React.FC<AdminTaskCardProps> = ({
   return (
     <div className="bg-surface rounded-[var(--radius-card)] border border-rule flex flex-col justify-between overflow-hidden">
       <div>
-        <div className="px-5 py-4 border-b border-rule flex items-center justify-between gap-3">
+        <div className="px-5 py-4 forest-nano border-b border-brand-dark-border text-brand-dark-ink flex items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-ink">Task management</h3>
-            <p className="text-xs text-muted mt-0.5">Faculty workflow and administrative duties</p>
+            <h3 className="text-base font-semibold text-brand-dark-ink">Task management</h3>
+            <p className="text-xs text-brand-dark-ink/70 mt-0.5">Faculty workflow and administrative duties</p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-brand-mint-light text-brand-mint-text num">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-mint text-brand-dark num">
               {pendingCount} pending
             </span>
             <button
               type="button"
               onClick={() => setShowAddForm(!showAddForm)}
-              className="inline-flex items-center gap-1 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold frosted-glass-dark text-brand-dark-ink hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
             >
               {showAddForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-brand-mint" />}
               <span>{showAddForm ? 'Cancel' : 'New task'}</span>

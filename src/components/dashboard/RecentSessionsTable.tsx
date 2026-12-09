@@ -15,13 +15,13 @@ export const RecentSessionsTable: React.FC<RecentSessionsTableProps> = ({ sessio
   return (
     <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
-        <h3 className="text-base font-semibold text-ink">
+      <div className="px-6 py-4 forest-nano border-b border-brand-dark-border text-brand-dark-ink flex items-center justify-between">
+        <h3 className="text-base font-semibold text-brand-dark-ink">
           Recent sessions
         </h3>
         <button
           type="button"
-          className="p-1.5 rounded-[8px] text-muted hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
+          className="p-1.5 rounded-[8px] text-brand-dark-ink/75 hover:text-brand-mint hover:bg-brand-dark-soft transition-colors cursor-pointer"
           title="Session records"
           aria-label="Session records"
         >

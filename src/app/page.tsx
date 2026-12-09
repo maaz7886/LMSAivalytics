@@ -59,8 +59,10 @@ export default function DashboardPage() {
       (m) => m.submodules.length > 0 && m.submodules.every((s) => isLessonCompleted(s.id))
     ).length;
   }, [modules, isLessonCompleted]);
-  const totalModulesCount = modules.length || 3;
-  const certPercentage = Math.round((completedModulesCount / totalModulesCount) * 100);
+  const totalCertificatesCount = Math.max(4, modules.length + 1);
+  const earnedCertificatesCount =
+    completedModulesCount + (modules.length > 0 && completedModulesCount >= modules.length ? 1 : 0);
+  const certPercentage = Math.round((earnedCertificatesCount / totalCertificatesCount) * 100);
 
   const dynamicMetricCards = useMemo(() => {
     const upcomingCount = sessions.filter((s) => s.status === 'Upcoming').length;
@@ -172,29 +174,29 @@ export default function DashboardPage() {
       ) : (
         <div className="space-y-6 max-w-7xl mx-auto pb-10">
           {/* Workspace Header & Date Range Control */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1 border-b border-rule">
-            <div className="pb-3">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+          <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
                 Learning overview
               </h1>
-              <p className="text-xs sm:text-sm text-muted mt-1">
+              <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
                 Welcome back, {firstName}. Track your live sessions, attendance, and milestone deliverables.
               </p>
             </div>
 
-            <div className="relative self-start sm:self-center pb-3">
+            <div className="relative self-start sm:self-center">
               <button
                 type="button"
                 onClick={() => setShowDatePicker(!showDatePicker)}
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-medium text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-3.5 h-3.5 text-muted" />
+                <Calendar className="w-3.5 h-3.5 text-brand-mint" />
                 <span className="num">{selectedRange}</span>
-                <ChevronDown className="w-3.5 h-3.5 text-muted" />
+                <ChevronDown className="w-3.5 h-3.5 text-brand-dark-ink/70" />
               </button>
 
               {showDatePicker && (
-                <div className="absolute right-0 mt-1.5 w-56 bg-surface rounded-[var(--radius-card)] shadow-lg border border-rule-2 p-1.5 z-30">
+                <div className="absolute right-0 mt-1.5 w-56 frosted-glass text-ink rounded-[var(--radius-card)] shadow-lg p-1.5 z-20">
                   {dateRanges.map((range) => (
                     <button
                       key={range}
@@ -221,7 +223,7 @@ export default function DashboardPage() {
           {activeLiveSession && (
             <div
               id="live-lecture-dashboard-card"
-              className="bg-brand-dark text-brand-dark-ink rounded-[var(--radius-card)] p-5 sm:p-6 border-l-4 border-brand-mint flex flex-col md:flex-row items-start md:items-center justify-between gap-5"
+              className="forest-nano text-brand-dark-ink rounded-[var(--radius-card)] p-5 sm:p-6 border border-brand-dark-border border-l-4 border-l-brand-mint flex flex-col md:flex-row items-start md:items-center justify-between gap-5"
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -297,17 +299,17 @@ export default function DashboardPage() {
             <div className="space-y-4">
               {/* Academic Progress Rail */}
               <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
-                <div className="px-4 py-3 border-b border-rule">
-                  <h3 className="text-sm font-semibold text-ink">Academic progress</h3>
+                <div className="px-4 py-3 forest-nano border-b border-brand-dark-border">
+                  <h3 className="text-sm font-semibold text-brand-dark-ink">Academic progress</h3>
                 </div>
                 <div className="divide-y divide-rule">
                   <MiniStatCard
                     grouped
                     title="Certificates issued"
                     subtitle={
-                      completedModulesCount === 0
-                        ? '0 of 3 certifications earned'
-                        : `${completedModulesCount} of 3 certifications earned`
+                      earnedCertificatesCount === 0
+                        ? `0 of ${totalCertificatesCount} certifications earned`
+                        : `${earnedCertificatesCount} of ${totalCertificatesCount} certifications earned`
                     }
                     percentage={certPercentage}
                     icon="award"
@@ -353,7 +355,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Quiet Assessments & Deliverables Strip */}
-              <div className="bg-paper-3 rounded-[var(--radius-card)] border border-rule p-4 flex flex-col gap-3">
+              <div className="frosted-glass rounded-[var(--radius-card)] p-4 flex flex-col gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-ink">
                     Project deliverables &amp; quizzes
@@ -364,7 +366,7 @@ export default function DashboardPage() {
                 </div>
                 <Link
                   href="/assessments"
-                  className="inline-flex items-center justify-between h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink bg-brand-dark hover:bg-brand-dark-soft transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-between h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink forest-nano border border-brand-dark-border hover:opacity-95 transition-opacity whitespace-nowrap"
                 >
                   <span>Open assessments</span>
                   <ArrowRight className="w-3.5 h-3.5 text-brand-mint" />

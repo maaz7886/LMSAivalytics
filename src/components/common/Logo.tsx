@@ -33,10 +33,14 @@ export const Logo: React.FC<LogoProps> = ({
       aria-label="AIvalytics home"
     >
       <div
-        className={`${iconDimensions} flex items-center justify-center transition-transform duration-150 group-hover:scale-[1.03] overflow-hidden shrink-0`}
+        className={`${iconDimensions} flex items-center justify-center transition-transform duration-150 group-hover:scale-[1.03] overflow-hidden shrink-0 ${
+          tone === 'light'
+            ? 'frosted-glass-dark p-1'
+            : ''
+        }`}
       >
         <img
-          src="/icon.png"
+          src={tone === 'light' ? '/logo-mark.png?v=3' : '/icon.png?v=3'}
           alt="AIvalytics logo"
           width={40}
           height={40}

@@ -132,26 +132,26 @@ export default function EnrollmentPage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-16">
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-brand-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg border border-brand-mint/30 flex items-center gap-3">
+          <div className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg flex items-center gap-3">
             <CheckCircle2 className="w-4 h-4 text-brand-mint shrink-0" />
             <span className="text-xs font-medium">{toastMessage}</span>
           </div>
         )}
 
         {/* Header & Action Bar */}
-        <div className="pb-4 border-b border-rule flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-mint-light text-brand-mint-text">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark">
                 <Users className="w-3.5 h-3.5" />
                 Cohort enrollment &amp; admissions
               </span>
-              <span className="text-xs text-muted">Fall 2026 term</span>
+              <span className="text-xs text-brand-dark-ink/70">Fall 2026 term</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               Student Enrollment &amp; Cohort Directory
             </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1 max-w-2xl">
               Manage admitted students, bulk enroll learners via CSV, and maintain cohort rosters.
             </p>
           </div>
@@ -160,10 +160,10 @@ export default function EnrollmentPage() {
             <button
               onClick={exportStudentsToCsv}
               type="button"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
               title="Download current roster as CSV"
             >
-              <Download className="w-3.5 h-3.5 text-muted" />
+              <Download className="w-3.5 h-3.5 text-brand-mint" />
               <span>Export CSV</span>
             </button>
 

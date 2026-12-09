@@ -229,7 +229,7 @@ export const AdminCurriculumView: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 bg-brand-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+          className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
         >
           <div className="w-6 h-6 rounded-full bg-brand-mint/20 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
@@ -239,19 +239,19 @@ export const AdminCurriculumView: React.FC = () => {
       )}
 
       {/* Program Header & Action Bar */}
-      <div className="bg-surface rounded-[var(--radius-card)] p-6 border border-rule flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="forest-nano rounded-[var(--radius-card)] p-6 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-mono font-semibold bg-brand-mint-light text-brand-mint-text border border-brand-mint/25">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-mono font-semibold bg-brand-mint text-brand-dark">
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
               Flagship Curriculum / {activeCourse.code}
             </span>
-            <span className="text-xs text-muted font-mono">3 Professional Certifications</span>
+            <span className="text-xs text-brand-dark-ink/70 font-mono">4 Professional Certifications</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-dark-ink">
             {activeCourse.title}
           </h1>
-          <p className="text-xs sm:text-sm text-ink-2 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1 max-w-2xl">
             {activeCourse.description}
           </p>
         </div>
@@ -261,10 +261,10 @@ export const AdminCurriculumView: React.FC = () => {
           <Link
             href={`/courses/${activeCourse.id}`}
             id="admin-launch-classroom-btn"
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-ink bg-paper-2 hover:bg-paper-3 border border-rule transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors"
             title="Preview Learner Classroom & Video Player"
           >
-            <Play className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
+            <Play className="w-3.5 h-3.5 text-brand-mint" aria-hidden="true" />
             <span>Classroom View</span>
           </Link>
 
@@ -272,9 +272,9 @@ export const AdminCurriculumView: React.FC = () => {
             type="button"
             onClick={() => setIsAddModuleModalOpen(true)}
             id="admin-add-module-btn"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark-ink bg-brand-dark hover:bg-brand-dark-soft transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-brand-mint" aria-hidden="true" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Add Module</span>
           </button>
         </div>

@@ -196,7 +196,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 bg-brand-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+          className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
         >
           <div className="w-6 h-6 rounded-full bg-brand-mint/20 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
@@ -206,15 +206,15 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
       )}
 
       {/* Admin Top Action Header */}
-      <div className="bg-surface rounded-[var(--radius-card)] p-6 border border-rule flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="forest-nano rounded-[var(--radius-card)] p-6 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint-light text-brand-mint-text">
+          <span className="px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark">
             Faculty Review &amp; Curriculum Desk
           </span>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink mt-1.5">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-brand-dark-ink mt-1.5">
             Project Submissions &amp; Assessment Management
           </h2>
-          <p className="text-xs text-ink-2 mt-0.5">
+          <p className="text-xs text-brand-dark-ink/75 mt-0.5">
             Review student deliverables, provide qualitative feedback remarks, and configure submission subparts.
           </p>
         </div>
@@ -234,9 +234,9 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsAddModuleModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-surface border border-rule hover:bg-paper-2 transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors"
           >
-            <FolderKanban className="w-4 h-4 text-muted" aria-hidden="true" />
+            <FolderKanban className="w-4 h-4 text-brand-mint" aria-hidden="true" />
             <span>New Module</span>
           </button>
         </div>

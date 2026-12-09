@@ -88,34 +88,34 @@ export default function AssessmentsPage() {
         )}
 
         {/* Header & Section Switcher */}
-        <div className="pb-4 border-b border-rule flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-mint-light text-brand-mint-text">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark">
                 <FileCheck className="w-3.5 h-3.5" />
                 AI-Native Project Management
               </span>
-              <span className="text-xs text-muted">3 certifications</span>
+              <span className="text-xs text-brand-dark-ink/70">4 certifications</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               {isAdmin ? 'Assessment & Review Desk' : 'Assessments & Deliverables'}
             </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               {isAdmin
                 ? 'Configure module subparts, inspect deliverables, and grade learner submissions.'
                 : 'Submit guided project deliverables across 3 modules and complete timed milestone quizzes.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-paper-3 rounded-[var(--radius-control)] self-start md:self-center shrink-0">
+          <div className="flex items-center gap-1 p-1 frosted-glass-dark rounded-[var(--radius-control)] self-start md:self-center shrink-0">
             <button
               type="button"
               onClick={() => setActiveSection('projects')}
               id="tab-guided-projects"
               className={`flex items-center gap-2 h-8 px-3 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeSection === 'projects'
-                  ? 'bg-surface text-ink'
-                  : 'text-ink-2 hover:text-ink'
+                  ? 'bg-brand-mint text-brand-dark'
+                  : 'text-brand-dark-ink/80 hover:text-brand-dark-ink'
               }`}
             >
               <FolderKanban className="w-3.5 h-3.5 text-brand-mint-text" />

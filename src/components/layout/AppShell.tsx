@@ -30,8 +30,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     return (
       <div className="min-h-dvh bg-paper flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-[8px] bg-brand-mint flex items-center justify-center">
-            <div className="w-2.5 h-2.5 bg-brand-dark rounded-[2px]" />
+          <div className="w-9 h-9 rounded-[8px] forest-nano p-1.5 border border-brand-dark-border flex items-center justify-center">
+            <img
+              src="/logo-mark.png?v=3"
+              alt="AIvalytics logo"
+              width={36}
+              height={36}
+              className="w-full h-full object-contain"
+            />
           </div>
           <span className="text-xs font-medium text-muted">Authenticating…</span>
         </div>
@@ -89,7 +95,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-rule px-2 py-1.5 flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 forest-nano border-t border-brand-dark-border text-brand-dark-ink px-2 py-1.5 flex items-center justify-around"
       >
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
@@ -99,10 +105,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               key={tab.name}
               href={tab.href}
               className={`flex flex-col items-center gap-0.5 py-1.5 px-2.5 rounded-[8px] text-[11px] font-medium transition-colors whitespace-nowrap ${
-                isActive ? 'text-brand-mint-text font-semibold' : 'text-muted hover:text-ink'
+                isActive ? 'text-brand-mint font-semibold' : 'text-brand-dark-ink/70 hover:text-brand-dark-ink'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-brand-mint-text' : 'text-muted'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-brand-mint' : 'text-brand-dark-ink/70'}`} />
               <span>{tab.name}</span>
             </Link>
           );

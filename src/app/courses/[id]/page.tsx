@@ -104,17 +104,17 @@ export default function CourseDetailPage() {
         </div>
 
         {/* Course Title Header */}
-        <div className="pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-brand-mint-text flex-wrap">
+            <div className="flex items-center gap-2 text-xs font-medium text-brand-mint flex-wrap">
               <span>Module {currentParentModule?.moduleNumber || 1}: {currentParentModule?.title}</span>
-              <span className="text-muted">Part {currentLesson?.subpartCode}</span>
+              <span className="text-brand-dark-ink/60">Part {currentLesson?.subpartCode}</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-ink mt-1">
+            <h1 className="text-xl sm:text-2xl font-semibold text-brand-dark-ink mt-1">
               {currentLesson?.title}
             </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
-              Instructor: <span className="font-medium text-ink">{activeCourse.instructor}</span> ({activeCourse.instructorRole})
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
+              Instructor: <span className="font-medium text-brand-dark-ink">{activeCourse.instructor}</span> ({activeCourse.instructorRole})
             </p>
           </div>
 
@@ -123,8 +123,8 @@ export default function CourseDetailPage() {
             onClick={handleToggleComplete}
             className={`inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               isCompleted
-                ? 'bg-brand-mint-light text-brand-mint-text hover:bg-brand-mint/20 border border-brand-mint/30'
-                : 'bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft'
+                ? 'bg-brand-mint text-brand-dark hover:bg-brand-mint-hover'
+                : 'frosted-glass-dark text-brand-dark-ink hover:border-brand-mint/45'
             }`}
           >
             {isCompleted ? (

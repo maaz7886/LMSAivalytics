@@ -297,4 +297,16 @@ export const mockCertificates: CertificateItem[] = [
     description: 'End-to-end execution of AI-native GTM project plans, Work Breakdown Structures (WBS) for autonomous agent teams, and organizational AI risk governance.',
     skills: ['Autonomous GTM', 'WBS for Agent Teams', 'Tiered Autonomy', 'AI Quality Validation', 'Executive Leadership'],
   },
+  {
+    id: 'cert_4',
+    title: 'Enterprise AI Production & Capstone Honors Certified',
+    issueDate: 'Target: Dec 2026',
+    credentialId: 'AIV-2026-HON-PENDING',
+    status: 'Pending',
+    grade: 'Full Program Honors Pending',
+    program: 'AI-Native Project Management Program',
+    issuer: 'AIvalytics Executive Senate & Industry Board',
+    description: 'Comprehensive mastery certification awarded upon completing all core modules, live production deployments, and final executive capstone defense.',
+    skills: ['Production AI Systems', 'LLM Evaluation', 'Cross-Module Architecture', 'Executive Delivery', 'AI Governance'],
+  },
 ];

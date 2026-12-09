@@ -91,6 +91,7 @@ export default function ProfilePage() {
       modules[2] &&
       modules[2].submodules.length > 0 &&
       modules[2].submodules.every((s) => isLessonCompleted(s.id));
+    const allCoreCompleted = Boolean(mod1Completed && mod2Completed && mod3Completed);
 
     const studentSuffix = user?.id ? user.id.slice(0, 4).toUpperCase() : 'STD';
 
@@ -140,6 +141,21 @@ export default function ProfilePage() {
           'Execution leadership, Tiered Autonomy Framework, Narrow-First Playbook, LLM-as-a-Judge validation, and live defense of production AI-native project.',
         skills: ['Tiered Autonomy', 'Narrow-First Playbook', 'LLM-as-a-Judge', 'Delivery Governance', 'GTM Execution'],
       },
+      {
+        id: 'cert_4',
+        title: 'Enterprise AI Production & Capstone Honors Certified',
+        issueDate: allCoreCompleted ? 'Recently Issued' : 'Target: Graduation',
+        credentialId: allCoreCompleted
+          ? `AIV-CERT-2026-HON-${studentSuffix}`
+          : 'AIV-CERT-2026-HON-PENDING',
+        status: allCoreCompleted ? 'Issued' : 'Pending',
+        grade: allCoreCompleted ? '100% (Honors)' : 'In Progress',
+        program: 'AI-Native Project Management Program',
+        issuer: 'AIvalytics Senate & Curriculum Board',
+        description:
+          'Full-program distinction awarded upon completing all executive curriculum modules, integrated agent workflows, and final production defense.',
+        skills: ['Production AI Systems', 'End-to-End Delivery', 'Multi-Agent Ops', 'Quality Governance', 'Capstone Honors'],
+      },
     ];
   }, [modules, isLessonCompleted, user]);
 
@@ -158,26 +174,26 @@ export default function ProfilePage() {
     <AppShell>
       <div className="space-y-8 max-w-7xl mx-auto pb-16">
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-brand-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg border border-brand-mint/30 flex items-center gap-3">
+          <div className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg flex items-center gap-3">
             <CheckCircle2 className="w-4 h-4 text-brand-mint shrink-0" />
             <span className="text-xs font-medium">{toastMessage}</span>
           </div>
         )}
 
         {/* Header & Breadcrumb */}
-        <div className="pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs text-muted mb-1">
-              <Link href="/" className="hover:text-ink transition-colors">
+            <div className="flex items-center gap-2 text-xs text-brand-dark-ink/70 mb-1">
+              <Link href="/" className="hover:text-brand-mint transition-colors">
                 Dashboard
               </Link>
               <span>/</span>
-              <span className="text-ink font-medium">Profile &amp; credentials</span>
+              <span className="text-brand-mint font-medium">Profile &amp; credentials</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               {isAdmin ? 'Faculty Administrator Profile' : 'Student Profile & Academic Standing'}
             </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               {isAdmin
                 ? 'Manage institutional faculty credentials and administrator account details.'
                 : 'Manage your academic record, enrolled syllabus, and verified certifications.'}
@@ -188,9 +204,9 @@ export default function ProfilePage() {
             <button
               onClick={handleShareProfile}
               type="button"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Share2 className="w-3.5 h-3.5 text-muted" />
+              <Share2 className="w-3.5 h-3.5 text-brand-mint" />
               <span>Share profile</span>
             </button>
 
@@ -519,7 +535,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredCertificates.map((cert) => {
               const isIssued = cert.status === 'Issued';
 

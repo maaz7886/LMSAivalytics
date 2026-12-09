@@ -32,10 +32,10 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
   return (
     <div className="bg-surface rounded-[var(--radius-card)] border border-rule flex flex-col justify-between overflow-hidden">
       <div>
-        <div className="px-5 py-4 border-b border-rule flex items-center justify-between gap-3">
+        <div className="px-5 py-4 forest-nano border-b border-brand-dark-border text-brand-dark-ink flex items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-ink">Upcoming events</h3>
-            <p className="text-xs text-muted mt-0.5">Scheduled seminars, exams, and reviews</p>
+            <h3 className="text-base font-semibold text-brand-dark-ink">Upcoming events</h3>
+            <p className="text-xs text-brand-dark-ink/70 mt-0.5">Scheduled seminars, exams, and reviews</p>
           </div>
 
           {onOpenCreateModal ? (
@@ -43,7 +43,7 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
               type="button"
               onClick={onOpenCreateModal}
               id="admin-events-schedule-btn"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold frosted-glass-dark text-brand-dark-ink hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
               title="Launch Live Lecture"
             >
               <Plus className="w-3.5 h-3.5 text-brand-mint" />
@@ -52,7 +52,7 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
           ) : (
             <Link
               href="/attendance?action=schedule"
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold frosted-glass-dark text-brand-dark-ink hover:border-brand-mint/45 transition-colors whitespace-nowrap"
               title="Schedule new session on Attendance page"
             >
               <Plus className="w-3.5 h-3.5 text-brand-mint" />

@@ -65,23 +65,23 @@ export default function EventsPage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {/* Header */}
-        <div className="pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               Live Sessions &amp; Academic Events
             </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               Join interactive seminars, faculty office hours, and review archived recordings.
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-center">
             {liveSessions.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-soft text-error text-xs font-semibold num">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error text-surface text-xs font-semibold num">
                 {liveSessions.length} live now
               </span>
             )}
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-mint-light text-brand-mint-text num">
+            <span className="text-xs font-semibold px-3 py-1 rounded-full frosted-glass-dark text-brand-mint num">
               {sessions.length} sessions
             </span>
           </div>
@@ -90,8 +90,8 @@ export default function EventsPage() {
         {/* Featured Session Strip */}
         {featured && (
           <div
-            className={`rounded-[var(--radius-card)] p-6 sm:p-7 bg-brand-dark text-brand-dark-ink border-l-4 ${
-              featured.status === 'In Progress' ? 'border-error' : 'border-brand-mint'
+            className={`rounded-[var(--radius-card)] p-6 sm:p-7 forest-nano text-brand-dark-ink border border-brand-dark-border border-l-4 ${
+              featured.status === 'In Progress' ? 'border-l-error' : 'border-l-brand-mint'
             }`}
           >
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -157,7 +157,7 @@ export default function EventsPage() {
                   <button
                     type="button"
                     onClick={() => setSessionToDelete(featured)}
-                    className="h-10 px-4 rounded-[var(--radius-control)] bg-brand-dark-soft hover:bg-error/20 border border-brand-dark-ink/20 text-brand-dark-ink hover:text-surface transition-colors flex items-center gap-2 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+                    className="h-10 px-4 rounded-[var(--radius-control)] frosted-glass-dark hover:bg-error/25 text-brand-dark-ink hover:text-surface transition-colors flex items-center gap-2 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
                     title="Delete session"
                   >
                     <Trash2 className="w-4 h-4" />

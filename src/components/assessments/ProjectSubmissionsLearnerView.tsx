@@ -171,7 +171,7 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
       )}
 
       {/* Flagship Program Overview Strip */}
-      <div className="bg-brand-dark text-brand-dark-ink rounded-[var(--radius-card)] p-6 sm:p-8 border-l-4 border-brand-mint">
+      <div className="forest-nano text-brand-dark-ink rounded-[var(--radius-card)] p-6 sm:p-8 border border-brand-dark-border border-l-4 border-l-brand-mint">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-2.5 flex-wrap">
@@ -179,7 +179,7 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
                 Executive Curriculum
               </span>
               <span className="text-xs text-brand-dark-ink/70 font-mono">
-                3 Months / 3 Certifications / Live Guided Projects
+                3 Months / 4 Certifications / Live Guided Projects
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-dark-ink">
@@ -191,7 +191,7 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
           </div>
 
           {/* Overall Completion Gauge */}
-          <div className="bg-brand-dark-soft border border-brand-dark-ink/15 rounded-[var(--radius-card)] p-4 sm:p-5 flex items-center gap-4 shrink-0">
+          <div className="frosted-glass-dark rounded-[var(--radius-card)] p-4 sm:p-5 flex items-center gap-4 shrink-0">
             <div className="w-14 h-14 rounded-[var(--radius-control)] bg-brand-mint/15 border border-brand-mint/30 flex items-center justify-center font-mono font-bold text-xl text-brand-mint num">
               {progressPercent}%
             </div>

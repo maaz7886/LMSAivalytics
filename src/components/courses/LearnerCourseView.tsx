@@ -40,17 +40,17 @@ export const LearnerCourseView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Program Overview Banner */}
-      <div className="bg-brand-dark text-brand-dark-ink rounded-[var(--radius-card)] p-6 sm:p-8 border-l-4 border-brand-mint">
+      <div className="forest-nano text-brand-dark-ink rounded-[var(--radius-card)] p-6 sm:p-8 border border-brand-dark-border border-l-4 border-l-brand-mint">
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark font-mono">
               {activeCourse.code}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-dark-soft text-brand-dark-ink/85">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium frosted-glass-dark text-brand-dark-ink/85">
               3-month executive curriculum
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-dark-soft text-brand-mint">
-              3 certifications
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium frosted-glass-dark text-brand-mint">
+              4 certifications
             </span>
           </div>
 
@@ -63,7 +63,7 @@ export const LearnerCourseView: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-brand-dark-soft border border-brand-dark-ink/15 rounded-[var(--radius-control)] p-4 sm:p-5 max-w-3xl space-y-3">
+          <div className="frosted-glass-dark rounded-[var(--radius-control)] p-4 sm:p-5 max-w-3xl space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 font-medium text-brand-dark-ink">
                 <span>Program progress</span>
@@ -109,7 +109,7 @@ export const LearnerCourseView: React.FC = () => {
           <div>
             <h2 className="text-lg font-semibold text-ink">Curriculum syllabus &amp; modules</h2>
             <p className="text-xs text-muted">
-              Master the execution stack across 3 core certifications
+              Master the execution stack across 4 core certifications
             </p>
           </div>
           <span className="text-xs font-medium text-brand-mint-text bg-brand-mint-light px-3 py-1 rounded-full num whitespace-nowrap">
@@ -263,9 +263,9 @@ export const LearnerCourseView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule">
           <div className="p-5 space-y-1.5">
             <Award className="w-4 h-4 text-brand-mint-text" />
-            <h4 className="text-xs font-semibold text-ink">3 professional certifications</h4>
+            <h4 className="text-xs font-semibold text-ink">4 professional certifications</h4>
             <p className="text-xs text-muted leading-relaxed">
-              Earn verified proof-of-work in AI Foundations, Multi-Agent Systems, and AI-Native PM.
+              Earn verified proof-of-work in AI Foundations, Multi-Agent Systems, AI-Native PM, and Capstone Honors.
             </p>
           </div>
 

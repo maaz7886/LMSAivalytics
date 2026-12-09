@@ -43,7 +43,7 @@ export default function LoginPage() {
     <div className="min-h-dvh bg-paper flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-12 bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
         {/* Left Brand Context Column */}
-        <div className="md:col-span-5 bg-brand-dark text-brand-dark-ink p-8 sm:p-10 flex flex-col justify-between gap-8">
+        <div className="md:col-span-5 forest-nano text-brand-dark-ink p-8 sm:p-10 flex flex-col justify-between gap-8">
           <div>
             <Logo size="md" tone="light" />
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink mt-8 leading-snug">
@@ -54,8 +54,8 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="pt-6 border-t border-brand-dark-ink/15 space-y-2 text-xs text-brand-dark-ink/70">
-            <p className="font-medium text-brand-mint">Faculty-invited enrollment</p>
+          <div className="p-4 rounded-[var(--radius-control)] frosted-glass-dark space-y-1.5 text-xs text-brand-dark-ink/75">
+            <p className="font-semibold text-brand-mint">Faculty-invited enrollment</p>
             <p className="leading-relaxed">
               Credentials are issued by your program coordinator once cohort registration is confirmed.
             </p>

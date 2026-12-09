@@ -416,7 +416,7 @@ export const initialCurriculumModules: CurriculumModule[] = [
         takeaways: [
           'Final program defense and executive presentation',
           'Demonstrating working software and autonomous agents',
-          'Evaluation against the 3 Professional Certification standards',
+          'Evaluation against the 4 Professional Certification standards',
         ],
         resources: [
           { name: 'Final_Capstone_Evaluation_Rubric.pdf', url: '#', size: '1.9 MB' },

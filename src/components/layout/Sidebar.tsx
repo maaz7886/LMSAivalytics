@@ -137,7 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       aria-label="Primary navigation"
-      className={`bg-paper border-r border-rule h-dvh sticky top-0 flex flex-col justify-between py-5 z-30 select-none ${
+      className={`forest-nano border-r border-brand-dark-border text-brand-dark-ink h-dvh sticky top-0 flex flex-col justify-between py-5 z-40 select-none ${
         collapsed ? 'w-[74px] px-2.5' : 'w-60 px-3.5'
       }`}
     >
@@ -148,13 +148,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             collapsed ? 'justify-center flex-col gap-3 px-1' : 'justify-between px-2'
           }`}
         >
-          <Logo size="md" showText={!collapsed} />
+          <Logo size="md" showText={!collapsed} tone="light" />
 
           {!isMobileDrawer && (
             <button
               type="button"
               onClick={toggleSidebar}
-              className={`p-1.5 rounded-[8px] text-muted hover:text-ink hover:bg-paper-3 transition-colors hidden lg:flex items-center justify-center cursor-pointer ${
+              className={`p-1.5 rounded-[8px] text-brand-dark-ink/70 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors hidden lg:flex items-center justify-center cursor-pointer ${
                 collapsed ? 'w-8 h-8' : ''
               }`}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -172,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-[8px] text-muted hover:text-ink hover:bg-paper-3 transition-colors"
+              className="lg:hidden p-1.5 rounded-[8px] text-brand-dark-ink/70 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors"
               aria-label="Close navigation"
             >
               <X className="w-5 h-5" />
@@ -196,23 +196,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     aria-current={isActive ? 'page' : undefined}
                     className={`w-10 h-10 rounded-[8px] flex items-center justify-center relative transition-colors ${
                       isActive
-                        ? 'bg-brand-dark text-brand-dark-ink'
-                        : 'text-ink-2 hover:text-ink hover:bg-paper-3'
+                        ? 'bg-brand-mint text-brand-dark'
+                        : 'text-brand-dark-ink/75 hover:text-brand-dark-ink hover:bg-brand-dark-soft'
                     }`}
                   >
                     <Icon
                       className={`w-[18px] h-[18px] ${
-                        isActive ? 'text-brand-mint' : 'text-muted group-hover:text-ink'
+                        isActive ? 'text-brand-dark' : 'text-brand-dark-ink/75 group-hover:text-brand-dark-ink'
                       }`}
                     />
                     {item.count !== undefined && !isActive && (
-                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-brand-mint text-brand-dark text-[11px] font-semibold rounded-full flex items-center justify-center border border-paper num">
+                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-brand-mint text-brand-dark text-[11px] font-semibold rounded-full flex items-center justify-center border border-brand-dark num">
                         {item.count}
                       </span>
                     )}
                   </Link>
 
-                  <div className="absolute left-full ml-2.5 px-2.5 py-1.5 bg-brand-dark text-brand-dark-ink text-xs font-medium rounded-[8px] shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 flex items-center gap-2 top-1/2 -translate-y-1/2">
+                  <div className="absolute left-full ml-2.5 px-2.5 py-1.5 frosted-glass-dark text-brand-dark-ink text-xs font-medium rounded-[8px] shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 flex items-center gap-2 top-1/2 -translate-y-1/2">
                     <span>{item.name}</span>
                     {item.count !== undefined && (
                       <span className="text-[11px] bg-brand-mint text-brand-dark px-1.5 py-0.5 rounded-full font-semibold num">
@@ -232,14 +232,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`flex items-center justify-between px-3 py-2.5 rounded-[8px] text-sm transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-brand-dark text-brand-dark-ink font-medium'
-                    : 'text-ink-2 hover:text-ink hover:bg-paper-3 font-medium'
+                    ? 'bg-brand-mint text-brand-dark font-semibold'
+                    : 'text-brand-dark-ink/80 hover:text-brand-dark-ink hover:bg-brand-dark-soft font-medium'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      isActive ? 'text-brand-mint' : 'text-muted'
+                      isActive ? 'text-brand-dark' : 'text-brand-mint/85'
                     }`}
                   />
                   <span className="truncate">{item.name}</span>
@@ -249,8 +249,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span
                     className={`px-2 py-0.5 text-[11px] font-semibold rounded-full num shrink-0 ${
                       isActive
-                        ? 'bg-brand-mint text-brand-dark'
-                        : 'bg-brand-mint-light text-brand-mint-text'
+                        ? 'bg-brand-dark text-brand-mint'
+                        : 'bg-brand-mint text-brand-dark'
                     }`}
                   >
                     {item.count}
@@ -263,28 +263,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Bottom Profile & Sign Out */}
-      <div className={`pt-4 border-t border-rule ${collapsed ? 'px-0.5' : 'px-0.5'}`}>
+      <div className={`pt-4 border-t border-brand-dark-border/60 ${collapsed ? 'px-0.5' : 'px-0.5'}`}>
         {!collapsed && (
           <Link
             href="/profile"
             onClick={onCloseMobile}
-            className="flex items-center gap-2.5 p-2 rounded-[8px] hover:bg-paper-3 transition-colors mb-2 group"
+            className="flex items-center gap-2.5 p-2 rounded-[8px] hover:bg-brand-dark-soft transition-colors mb-2 group"
             title={isAdmin ? 'View Faculty Profile' : 'View Learner Profile'}
           >
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
                 isAdmin
-                  ? 'bg-brand-dark text-brand-mint'
+                  ? 'bg-brand-dark-soft text-brand-mint border border-brand-mint/35'
                   : 'bg-brand-mint text-brand-dark'
               }`}
             >
               {user?.initials || (isAdmin ? 'AF' : 'AM')}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-ink truncate group-hover:text-brand-mint-text transition-colors">
+              <p className="text-xs font-semibold text-brand-dark-ink truncate group-hover:text-brand-mint transition-colors">
                 {user?.name || (isAdmin ? 'Admin Faculty' : 'Learner')}
               </p>
-              <p className="text-[11px] text-muted truncate">
+              <p className="text-[11px] text-brand-dark-ink/65 truncate">
                 {isAdmin ? 'Faculty Administrator' : 'Learner Profile'}
               </p>
             </div>
@@ -297,11 +297,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => signOut()}
               aria-label="Log out"
-              className="w-10 h-10 rounded-[8px] flex items-center justify-center text-ink-2 hover:text-error hover:bg-error-soft transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-[8px] flex items-center justify-center text-brand-dark-ink/75 hover:text-error-soft hover:bg-brand-dark-soft transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>
-            <div className="absolute left-full ml-2.5 px-2.5 py-1.5 bg-brand-dark text-brand-dark-ink text-xs font-medium rounded-[8px] shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 top-1/2 -translate-y-1/2">
+            <div className="absolute left-full ml-2.5 px-2.5 py-1.5 frosted-glass-dark text-brand-dark-ink text-xs font-medium rounded-[8px] shadow-lg whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50 top-1/2 -translate-y-1/2">
               Log out
             </div>
           </div>
@@ -309,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => signOut()}
-            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-[8px] text-sm font-medium text-ink-2 hover:text-error hover:bg-error-soft transition-colors cursor-pointer"
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-[8px] text-sm font-medium text-brand-dark-ink/80 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Log out</span>

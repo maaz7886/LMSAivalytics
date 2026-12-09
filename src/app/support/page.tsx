@@ -224,25 +224,21 @@ export default function SupportPage() {
           </div>
         )}
 
-        <div className="pb-4 border-b border-rule flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                  isAdmin
-                    ? 'bg-brand-dark text-brand-mint'
-                    : 'bg-brand-mint-light text-brand-mint-text'
-                }`}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark"
               >
                 {isAdmin ? <Shield className="w-3.5 h-3.5" /> : <Ticket className="w-3.5 h-3.5" />}
                 {isAdmin ? 'Faculty helpdesk' : 'Learner support'}
               </span>
-              <span className="text-xs text-muted">Live sync</span>
+              <span className="text-xs text-brand-dark-ink/70">Live sync</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               {isAdmin ? 'Faculty Resolution Center' : 'Support & Help Desk'}
             </h1>
-            <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 max-w-2xl leading-relaxed">
               {isAdmin
                 ? 'Review learner queries, update investigation status, provide faculty guidance, and track satisfaction ratings.'
                 : 'Submit academic queries, resolve access issues, or report technical problems with faculty tracking.'}
@@ -255,18 +251,18 @@ export default function SupportPage() {
               onClick={() => refreshTickets()}
               title="Refresh tickets"
               aria-label="Refresh tickets"
-              className="h-9 px-3 rounded-[var(--radius-control)] border border-rule-2 hover:bg-paper-3 text-ink-2 transition-colors cursor-pointer"
+              className="h-9 px-3 rounded-[var(--radius-control)] frosted-glass-dark hover:border-brand-mint/45 text-brand-dark-ink transition-colors cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin text-brand-mint-text' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin text-brand-mint' : ''}`} />
             </button>
 
             <button
               type="button"
               id="create-new-ticket-btn"
               onClick={() => setShowNewModal(true)}
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark hover:bg-brand-mint-hover transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Plus className="w-4 h-4 text-brand-mint" />
+              <Plus className="w-4 h-4" />
               <span>Create ticket</span>
             </button>
           </div>

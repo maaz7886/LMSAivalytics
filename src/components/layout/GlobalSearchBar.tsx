@@ -391,7 +391,7 @@ export const GlobalSearchBar: React.FC = () => {
     {
       id: 'course_flagship',
       title: 'AI-Native Project Management (AINPM-101)',
-      description: '3-Month Executive Program • Learn. Build. Execute. • 3 Certifications',
+      description: '3-Month Executive Program • Learn. Build. Execute. • 4 Certifications',
       category: 'Courses',
       href: '/courses',
       keywords: ['ainpm-101', 'ai-native', 'project management', 'flagship', 'course', 'program', 'executive'],
@@ -574,7 +574,7 @@ export const GlobalSearchBar: React.FC = () => {
     <div ref={containerRef} className="relative w-full">
       {/* Search Input Box */}
       <div className="relative w-full flex items-center">
-        <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-4 h-4 text-brand-dark-ink/65 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
         <input
           ref={inputRef}
           type="text"
@@ -590,12 +590,12 @@ export const GlobalSearchBar: React.FC = () => {
             if (!isOpen) setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full h-9 bg-paper-3 hover:bg-rule/60 focus:bg-surface text-xs sm:text-sm text-ink placeholder:text-muted rounded-[var(--radius-control)] pl-9 pr-14 border border-transparent focus:border-rule-2 field-input transition-colors"
+          className="w-full h-9 frosted-glass-dark text-xs sm:text-sm text-brand-dark-ink placeholder:text-brand-dark-ink/60 rounded-[var(--radius-control)] pl-9 pr-14 field-input transition-colors"
           aria-label="Global navigation and site search"
         />
 
         {/* Right side controls: Clear or ⌘K badge */}
-        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 z-10">
           {query ? (
             <button
               type="button"
@@ -603,14 +603,14 @@ export const GlobalSearchBar: React.FC = () => {
                 setQuery('');
                 inputRef.current?.focus();
               }}
-              className="p-1 text-muted hover:text-ink rounded-[6px] transition-colors cursor-pointer"
+              className="p-1 text-brand-dark-ink/70 hover:text-brand-dark-ink rounded-[6px] transition-colors cursor-pointer"
               title="Clear search"
               aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-mono font-medium text-muted bg-surface border border-rule rounded-[4px] pointer-events-none">
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-mono font-medium text-brand-dark-ink/75 bg-brand-dark border border-brand-dark-border rounded-[4px] pointer-events-none">
               <span className="text-xs">⌘</span>K
             </kbd>
           )}
@@ -619,7 +619,7 @@ export const GlobalSearchBar: React.FC = () => {
 
       {/* Autocomplete & Recommendations Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-full min-w-[300px] sm:min-w-[460px] md:min-w-[520px] max-w-xl bg-surface rounded-[var(--radius-card)] shadow-md border border-rule-2 z-50 overflow-hidden">
+        <div className="absolute top-full left-0 mt-2 w-full min-w-[300px] sm:min-w-[460px] md:min-w-[520px] max-w-xl frosted-glass text-ink rounded-[var(--radius-card)] shadow-md z-50 overflow-hidden">
           {/* Header ribbon */}
           <div className="px-4 py-2.5 bg-paper border-b border-rule flex items-center justify-between text-xs text-muted">
             <div className="flex items-center gap-1.5 font-medium">

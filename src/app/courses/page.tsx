@@ -19,18 +19,18 @@ export default function CoursesPage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {isAdmin && (
-          <div className="bg-surface rounded-[var(--radius-card)] px-5 py-3.5 border border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="frosted-glass rounded-[var(--radius-card)] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint-light text-brand-mint-text">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold frosted-mint text-brand-mint-text">
                 <Sliders className="w-3.5 h-3.5" />
                 Admin console
               </span>
-              <span className="text-xs text-muted num">
+              <span className="text-xs text-ink-2 num">
                 {modules.length} modules, {totalLessons} units
               </span>
             </div>
 
-            <div className="flex items-center gap-1 bg-paper-3 p-1 rounded-[var(--radius-control)] self-start sm:self-auto">
+            <div className="flex items-center gap-1 bg-surface/80 p-1 rounded-[var(--radius-control)] border border-rule self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => setAdminViewMode('builder')}

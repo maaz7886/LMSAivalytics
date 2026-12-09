@@ -397,11 +397,11 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
 
       <div>
         {/* Header Bar */}
-        <div className="px-5 py-4 border-b border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-rule bg-paper-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5">
               <h3 className="text-base font-semibold text-ink">Events &amp; attendance</h3>
-              <span className="text-xs font-semibold bg-brand-mint-light text-brand-mint-text px-2.5 py-0.5 rounded-full num">
+              <span className="text-xs font-semibold frosted-mint text-brand-mint-text px-2.5 py-0.5 rounded-full num">
                 {studentStats.percentage}% attended
               </span>
             </div>

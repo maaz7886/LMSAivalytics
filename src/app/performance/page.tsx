@@ -6,6 +6,12 @@ import { mockCertificates } from '@/data/mockData';
 import { Award, Download, CheckCircle } from 'lucide-react';
 
 export default function PerformancePage() {
+  const totalCertificatesCount = mockCertificates.length;
+  const issuedCertificatesCount = mockCertificates.filter((c) => c.status === 'Issued').length;
+  const certificateCompletionPercent =
+    totalCertificatesCount > 0 ? Math.round((issuedCertificatesCount / totalCertificatesCount) * 100) : 0;
+  const pendingCertificatesCount = totalCertificatesCount - issuedCertificatesCount;
+
   const grades = [
     { course: 'Module 1: AI Foundations', quiz: '96%', assignment: '94%', exam: '96%', overall: '95.3%' },
     { course: 'Module 2: AI Agents & Orchestration', quiz: '88%', assignment: '85%', exam: 'Active', overall: '86.5%' },
@@ -16,17 +22,17 @@ export default function PerformancePage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {/* Header */}
-        <div className="pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               Performance &amp; Credentials
             </h1>
-            <p className="text-xs sm:text-sm text-muted mt-1">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               Academic records, evaluation breakdowns, and verified completion credentials.
             </p>
           </div>
 
-          <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-mint-light text-brand-mint-text inline-flex items-center gap-1.5 self-start sm:self-center">
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-mint text-brand-dark inline-flex items-center gap-1.5 self-start sm:self-center">
             <CheckCircle className="w-3.5 h-3.5" />
             <span>Academic standing: Distinction</span>
           </span>
@@ -55,10 +61,16 @@ export default function PerformancePage() {
           <div className="p-5">
             <span className="text-xs font-medium text-ink-2">Program certificates</span>
             <div className="mt-2 flex items-baseline gap-2.5">
-              <span className="text-3xl font-semibold text-ink font-mono num">1 / 3</span>
-              <span className="text-xs font-semibold text-brand-mint-text num">33% completed</span>
+              <span className="text-3xl font-semibold text-ink font-mono num">
+                {issuedCertificatesCount} / {totalCertificatesCount}
+              </span>
+              <span className="text-xs font-semibold text-brand-mint-text num">
+                {certificateCompletionPercent}% completed
+              </span>
             </div>
-            <p className="text-xs text-muted mt-1">2 programs currently in active study</p>
+            <p className="text-xs text-muted mt-1">
+              {pendingCertificatesCount} certifications currently in active study
+            </p>
           </div>
         </div>
 
@@ -113,7 +125,7 @@ export default function PerformancePage() {
             <Award className="w-5 h-5 text-brand-mint-text" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
             {mockCertificates.map((cert) => (
               <div
                 key={cert.id}

@@ -135,13 +135,13 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Header & Global Action Toolbar */}
-      <div className="pb-4 border-b border-rule flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
             Institutional Control Center
           </h1>
-          <p className="text-xs sm:text-sm text-muted mt-1">
-            Term: Fall 2026. Signed in as <span className="font-medium text-ink">{adminName}</span>.
+          <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
+            Term: Fall 2026. Signed in as <span className="font-medium text-brand-mint">{adminName}</span>.
           </p>
         </div>
 
@@ -150,7 +150,7 @@ export const AdminDashboard: React.FC = () => {
             type="button"
             onClick={() => setIsLectureModalOpen(true)}
             id="admin-create-lecture-btn"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink bg-brand-dark hover:bg-brand-dark-soft transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
             title="Launch and broadcast new live Google Meet classroom"
           >
             <Video className="w-3.5 h-3.5 text-brand-mint" />
@@ -170,10 +170,10 @@ export const AdminDashboard: React.FC = () => {
           <Link
             href="/enrollment"
             id="admin-enrollment-btn"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-medium text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors whitespace-nowrap"
             title="View Student Enrollment & Cohort Directory"
           >
-            <UserPlus className="w-3.5 h-3.5 text-muted" />
+            <UserPlus className="w-3.5 h-3.5 text-brand-mint" />
             <span>Enrollment</span>
           </Link>
 
@@ -181,15 +181,15 @@ export const AdminDashboard: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowDatePicker(!showDatePicker)}
-              className="inline-flex items-center gap-2 h-9 px-3 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 h-9 px-3 rounded-[var(--radius-control)] text-xs font-medium text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Calendar className="w-3.5 h-3.5 text-muted" />
+              <Calendar className="w-3.5 h-3.5 text-brand-mint" />
               <span className="hidden sm:inline num">{selectedRange}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-muted" />
+              <ChevronDown className="w-3.5 h-3.5 text-brand-dark-ink/70" />
             </button>
 
             {showDatePicker && (
-              <div className="absolute right-0 mt-1.5 w-56 bg-surface rounded-[var(--radius-card)] shadow-lg border border-rule-2 p-1.5 z-30">
+              <div className="absolute right-0 mt-1.5 w-56 frosted-glass text-ink rounded-[var(--radius-card)] shadow-lg p-1.5 z-20">
                 {dateRanges.map((range) => (
                   <button
                     key={range}

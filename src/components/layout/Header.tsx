@@ -33,13 +33,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
   const [showNotifications, setShowNotifications] = useState(false);
 
   return (
-    <header className="sticky top-0 z-20 bg-surface border-b border-rule px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 forest-nano border-b border-brand-dark-border text-brand-dark-ink px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
       {/* Mobile Hamburger & Search Bar */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md">
         <button
           type="button"
           onClick={onOpenMobile}
-          className="lg:hidden p-2 rounded-[8px] text-ink-2 hover:bg-paper-3 transition-colors cursor-pointer"
+          className="lg:hidden p-2 rounded-[8px] text-brand-dark-ink/80 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer"
           aria-label="Open mobile navigation"
         >
           <Menu className="w-5 h-5" />
@@ -55,21 +55,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
           <button
             type="button"
             onClick={() => setShowNotifications(!showNotifications)}
-            className="relative p-2 rounded-full text-ink-2 hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
+            className="relative p-2 rounded-full text-brand-dark-ink/80 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer"
             aria-label="Notifications"
             aria-expanded={showNotifications}
             title={`${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
           >
             <Bell className="w-[18px] h-[18px]" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-error text-surface text-[11px] font-semibold rounded-full flex items-center justify-center ring-2 ring-surface num">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-error text-surface text-[11px] font-semibold rounded-full flex items-center justify-center ring-2 ring-brand-dark num">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface rounded-[var(--radius-card)] shadow-lg border border-rule-2 py-3 z-50">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 frosted-glass rounded-[var(--radius-card)] shadow-lg py-3 z-50 text-ink">
               <div className="px-4 pb-2.5 border-b border-rule flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-sm text-ink">Notifications</span>
@@ -198,7 +198,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
 
         {/* Real-time Floating Broadcast Alert Banner */}
         {activeAlert && (
-          <div className="fixed top-16 right-4 sm:right-6 z-50 max-w-sm w-full bg-brand-dark text-brand-dark-ink p-4 rounded-[var(--radius-card)] shadow-lg flex items-start gap-3">
+          <div className="fixed top-16 right-4 sm:right-6 z-50 max-w-sm w-full frosted-glass-dark text-brand-dark-ink p-4 rounded-[var(--radius-card)] shadow-lg flex items-start gap-3">
             <div className="w-8 h-8 rounded-[8px] bg-brand-mint/15 flex items-center justify-center shrink-0 mt-0.5">
               <BellRing className="w-4 h-4 text-brand-mint" />
             </div>
@@ -255,13 +255,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
         {/* User Profile Avatar Link */}
         <Link
           href="/profile"
-          className="flex items-center gap-2.5 p-1 sm:pr-3 rounded-full hover:bg-paper-3 transition-colors group"
+          className="flex items-center gap-2.5 p-1 sm:pr-3 rounded-full hover:bg-brand-dark-soft transition-colors group"
           title="View My Profile"
         >
           <div className="w-8 h-8 rounded-full bg-brand-mint text-brand-dark flex items-center justify-center font-semibold text-xs group-hover:scale-[1.03] transition-transform">
             {user?.initials || 'LM'}
           </div>
-          <span className="text-sm font-medium text-ink hidden sm:inline-block group-hover:text-brand-mint-text transition-colors">
+          <span className="text-sm font-medium text-brand-dark-ink hidden sm:inline-block group-hover:text-brand-mint transition-colors">
             {user?.name || 'Profile'}
           </span>
         </Link>
@@ -270,7 +270,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
         <button
           type="button"
           onClick={() => signOut()}
-          className="p-2 text-muted hover:text-error hover:bg-error-soft rounded-[8px] transition-colors cursor-pointer"
+          className="p-2 text-brand-dark-ink/75 hover:text-brand-dark-ink hover:bg-brand-dark-soft rounded-[8px] transition-colors cursor-pointer"
           title="Log out"
           aria-label="Log out"
         >

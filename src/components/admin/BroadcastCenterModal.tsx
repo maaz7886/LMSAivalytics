@@ -113,91 +113,95 @@ export const BroadcastCenterModal: React.FC<BroadcastCenterModalProps> = ({
   const getPriorityStyle = (p: BroadcastNotification['priority']) => {
     switch (p) {
       case 'Urgent':
-        return 'bg-red-50 text-red-600 border border-red-200';
+        return 'bg-error-soft text-error border border-error/25';
       case 'Important':
-        return 'bg-amber-50 text-amber-700 border border-amber-200';
+        return 'bg-warning-soft text-warning border border-warning/25';
       case 'Normal':
       default:
-        return 'bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]';
+        return 'bg-brand-mint-light text-brand-mint-text border border-brand-mint/25';
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-        {/* Top Modal Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]/60">
-              <BellRing className="w-5 h-5 text-[#3ECE92]" />
-            </div>
+    <div
+      className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface rounded-[var(--radius-card)] max-w-2xl w-full p-6 sm:p-7 shadow-lg max-h-[90dvh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between pb-4 border-b border-rule">
+          <div className="flex items-center gap-2.5">
+            <BellRing className="w-5 h-5 text-brand-mint-text shrink-0" />
             <div>
-              <h2 className="text-lg font-bold text-gray-900">Broadcast Announcement Center</h2>
-              <p className="text-xs text-gray-400">Push notifications to all students or target specific cohorts</p>
+              <h2 className="text-lg font-semibold text-ink">Broadcast announcements</h2>
+              <p className="text-xs text-muted">Push notifications to all learners or specific cohorts</p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-2 mt-4 border-b border-gray-100 pb-2">
+        <div className="flex items-center gap-2 mt-4 border-b border-rule pb-2">
           <button
+            type="button"
             onClick={() => setActiveTab('compose')}
-            className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+            className={`h-8 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'compose'
-                ? 'bg-[#121614] text-white shadow-xs'
-                : 'text-gray-600 hover:bg-gray-100'
+                ? 'bg-brand-dark text-brand-dark-ink'
+                : 'text-ink-2 hover:bg-paper-3'
             }`}
           >
-            Compose & Push
+            Compose &amp; push
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('history')}
-            className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+            className={`h-8 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'history'
-                ? 'bg-[#121614] text-white shadow-xs'
-                : 'text-gray-600 hover:bg-gray-100'
+                ? 'bg-brand-dark text-brand-dark-ink'
+                : 'text-ink-2 hover:bg-paper-3'
             }`}
           >
-            <span>Broadcast History</span>
-            <span className="text-[10px] bg-gray-200 px-1.5 py-0.2 rounded-full font-mono">
+            <span>History</span>
+            <span className="text-[11px] bg-paper-3 text-ink-2 px-1.5 py-0.5 rounded-full font-mono num">
               {broadcasts.length}
             </span>
           </button>
         </div>
 
-        {/* COMPOSE TAB */}
         {activeTab === 'compose' && (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {sentSuccess ? (
-              <div className="p-8 text-center bg-[#e8f8f0] rounded-2xl border border-[#d1f4e2] animate-in zoom-in-95">
-                <CheckCircle2 className="w-12 h-12 text-[#059669] mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-gray-900">Notification Pushed Successfully!</h4>
-                <p className="text-xs text-gray-600 mt-1">
-                  Dispatched to student portal and mobile notification queues.
+              <div className="p-8 text-center bg-brand-mint-light rounded-[var(--radius-card)] border border-brand-mint/30">
+                <CheckCircle2 className="w-10 h-10 text-brand-mint-text mx-auto mb-2" />
+                <h4 className="text-sm font-semibold text-ink">Notification dispatched</h4>
+                <p className="text-xs text-ink-2 mt-1">
+                  Delivered to learner portal notification feeds.
                 </p>
               </div>
             ) : (
               <>
-                {/* 1. Targeting & Audience Filter */}
-                <div className="bg-[#f8faf9] p-4 rounded-2xl border border-gray-200/70 space-y-3">
+                <div className="bg-paper p-4 rounded-[var(--radius-control)] border border-rule space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                      <Filter className="w-3.5 h-3.5 text-[#3ECE92]" />
-                      <span>Audience Filtration & Targeting</span>
+                    <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                      <Filter className="w-3.5 h-3.5 text-brand-mint-text" />
+                      <span>Audience targeting</span>
                     </span>
-                    <span className="text-[11px] font-mono text-[#059669] font-semibold bg-[#e8f8f0] px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-medium text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-full num">
                       {targetType === 'all'
-                        ? '148 Students (All)'
+                        ? '148 students'
                         : targetType === 'course'
-                        ? `Enrolled in ${targetCourse}`
-                        : '1 Recipient'}
+                        ? `Cohort ${targetCourse}`
+                        : '1 recipient'}
                     </span>
                   </div>
 
@@ -205,91 +209,95 @@ export const BroadcastCenterModal: React.FC<BroadcastCenterModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setTargetType('all')}
-                      className={`p-2.5 rounded-xl text-xs font-semibold border text-left transition-all ${
+                      className={`p-3 rounded-[var(--radius-control)] text-xs font-semibold border text-left transition-colors cursor-pointer whitespace-nowrap ${
                         targetType === 'all'
-                          ? 'border-[#3ECE92] bg-white text-gray-900 shadow-xs ring-1 ring-[#3ECE92]'
-                          : 'border-gray-200 bg-white/60 text-gray-600 hover:bg-white'
+                          ? 'border-brand-mint-text bg-brand-mint-light text-ink'
+                          : 'border-rule-2 bg-surface text-ink-2 hover:bg-paper-3'
                       }`}
                     >
-                      <span className="block font-bold">All Students</span>
-                      <span className="text-[10px] text-gray-400 font-normal">Institution-wide alert</span>
+                      All students
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setTargetType('course')}
-                      className={`p-2.5 rounded-xl text-xs font-semibold border text-left transition-all ${
+                      className={`p-3 rounded-[var(--radius-control)] text-xs font-semibold border text-left transition-colors cursor-pointer whitespace-nowrap ${
                         targetType === 'course'
-                          ? 'border-[#3ECE92] bg-white text-gray-900 shadow-xs ring-1 ring-[#3ECE92]'
-                          : 'border-gray-200 bg-white/60 text-gray-600 hover:bg-white'
+                          ? 'border-brand-mint-text bg-brand-mint-light text-ink'
+                          : 'border-rule-2 bg-surface text-ink-2 hover:bg-paper-3'
                       }`}
                     >
-                      <span className="block font-bold">By Course Cohort</span>
-                      <span className="text-[10px] text-gray-400 font-normal">Filter by enrolled class</span>
+                      Course cohort
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setTargetType('individual')}
-                      className={`p-2.5 rounded-xl text-xs font-semibold border text-left transition-all ${
+                      className={`p-3 rounded-[var(--radius-control)] text-xs font-semibold border text-left transition-colors cursor-pointer whitespace-nowrap ${
                         targetType === 'individual'
-                          ? 'border-[#3ECE92] bg-white text-gray-900 shadow-xs ring-1 ring-[#3ECE92]'
-                          : 'border-gray-200 bg-white/60 text-gray-600 hover:bg-white'
+                          ? 'border-brand-mint-text bg-brand-mint-light text-ink'
+                          : 'border-rule-2 bg-surface text-ink-2 hover:bg-paper-3'
                       }`}
                     >
-                      <span className="block font-bold">Individual Student</span>
-                      <span className="text-[10px] text-gray-400 font-normal">Specific email address</span>
+                      Individual email
                     </button>
                   </div>
+                  <p className="text-[11px] text-muted">
+                    {targetType === 'all'
+                      ? 'Broadcast institution-wide to all active students.'
+                      : targetType === 'course'
+                      ? 'Target students enrolled in a specific cohort.'
+                      : 'Send directly to one learner email address.'}
+                  </p>
 
-                  {/* Sub-selectors */}
                   {targetType === 'course' && (
-                    <div className="pt-2 animate-in fade-in duration-100">
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">
-                        Select Target Course
+                    <div className="pt-1">
+                      <label htmlFor="bc-target-course" className="block text-xs font-medium text-ink-2 mb-1">
+                        Target course
                       </label>
                       <select
+                        id="bc-target-course"
                         value={targetCourse}
                         onChange={(e) => setTargetCourse(e.target.value)}
-                        className="w-full text-xs p-2.5 bg-white rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                        className="w-full h-9 text-xs px-2.5 bg-surface rounded-[var(--radius-control)] border border-rule-2 text-ink field-input"
                       >
-                        <option value="AINPM-101">AI-Native Project Management (AINPM-101) • 148 learners</option>
+                        <option value="AINPM-101">AI-Native Project Management (AINPM-101)</option>
                       </select>
                     </div>
                   )}
 
                   {targetType === 'individual' && (
-                    <div className="pt-2 animate-in fade-in duration-100">
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">
-                        Student Email Address
+                    <div className="pt-1">
+                      <label htmlFor="bc-target-email" className="block text-xs font-medium text-ink-2 mb-1">
+                        Student email address
                       </label>
                       <input
+                        id="bc-target-email"
                         type="email"
                         required
                         placeholder="alex.morgan@aivalytics.com"
                         value={targetEmail}
                         onChange={(e) => setTargetEmail(e.target.value)}
-                        className="w-full text-xs p-2.5 bg-white rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                        className="w-full h-9 text-xs px-3 bg-surface rounded-[var(--radius-control)] border border-rule-2 text-ink placeholder:text-muted field-input"
                       />
                     </div>
                   )}
                 </div>
 
-                {/* 2. Priority Selection */}
                 <div className="grid grid-cols-3 gap-2">
                   {(['Normal', 'Important', 'Urgent'] as const).map((p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => setPriority(p)}
-                      className={`p-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all ${
+                      className={`h-9 px-3 rounded-[var(--radius-control)] text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
                         priority === p
                           ? p === 'Urgent'
-                            ? 'bg-red-50 text-red-700 border-red-300 font-bold'
+                            ? 'bg-error-soft text-error border-error/40'
                             : p === 'Important'
-                            ? 'bg-amber-50 text-amber-800 border-amber-300 font-bold'
-                            : 'bg-[#e8f8f0] text-[#059669] border-[#3ECE92] font-bold'
-                          : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                            ? 'bg-warning-soft text-warning border-warning/40'
+                            : 'bg-brand-mint-light text-brand-mint-text border-brand-mint/40'
+                          : 'border-rule-2 text-ink-2 hover:bg-paper-3'
                       }`}
                     >
                       {p === 'Urgent' ? (
@@ -299,71 +307,67 @@ export const BroadcastCenterModal: React.FC<BroadcastCenterModalProps> = ({
                       ) : (
                         <Info className="w-3.5 h-3.5" />
                       )}
-                      <span>{p} Priority</span>
+                      <span>{p}</span>
                     </button>
                   ))}
                 </div>
 
-                {/* 3. Title & Body */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Announcement Headline
+                  <label htmlFor="bc-headline" className="block text-xs font-medium text-ink-2 mb-1">
+                    Announcement headline
                   </label>
                   <input
+                    id="bc-headline"
                     type="text"
                     required
-                    placeholder="e.g. Schedule Update: Live Seminar link updated..."
+                    placeholder="Schedule update: Live seminar link updated…"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full text-xs sm:text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                    className="w-full h-10 text-sm px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Message Body & Instructions
+                  <label htmlFor="bc-body" className="block text-xs font-medium text-ink-2 mb-1">
+                    Message body
                   </label>
                   <textarea
+                    id="bc-body"
                     required
                     rows={3}
-                    placeholder="Write detailed broadcast instructions for students..."
+                    placeholder="Write detailed broadcast instructions for students…"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full text-xs sm:text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                    className="w-full text-sm p-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
                   />
                 </div>
 
-                {/* 4. Live Student View Preview */}
-                <div className="p-3 bg-[#fafbfb] rounded-xl border border-dashed border-gray-300">
-                  <span className="text-[10px] uppercase font-bold text-gray-400 block mb-1">
-                    Live Student In-App Bell Preview:
+                <div className="p-3 bg-paper rounded-[var(--radius-control)] border border-dashed border-rule-2">
+                  <span className="text-[11px] font-medium text-muted block mb-1">
+                    In-app notification preview
                   </span>
-                  <div className="flex gap-2.5 items-start">
-                    <span className="w-2 h-2 rounded-full bg-[#3ECE92] shrink-0 mt-1" />
-                    <div>
-                      <p className="text-xs font-bold text-gray-900">{title || 'Announcement Title Preview'}</p>
-                      <p className="text-[11px] text-gray-600 mt-0.5 line-clamp-2">
-                        {message || 'Announcement message text will appear here for recipients.'}
-                      </p>
-                    </div>
+                  <div>
+                    <p className="text-xs font-semibold text-ink">{title || 'Announcement headline preview'}</p>
+                    <p className="text-xs text-ink-2 mt-0.5 line-clamp-2">
+                      {message || 'Announcement message text will appear here for recipients.'}
+                    </p>
                   </div>
                 </div>
 
-                {/* Submit Action */}
                 <div className="pt-2 flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50"
+                    className="h-9 px-4 rounded-[var(--radius-control)] border border-rule-2 text-xs font-medium text-ink-2 hover:bg-paper-3 transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#3ECE92] text-[#111614] hover:bg-[#34be83] flex items-center gap-1.5 shadow-xs transition-transform hover:scale-105 active:scale-95"
+                    className="h-9 px-5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark hover:bg-brand-mint-hover flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Push Broadcast</span>
+                    <span>Push broadcast</span>
                   </button>
                 </div>
               </>
@@ -371,43 +375,42 @@ export const BroadcastCenterModal: React.FC<BroadcastCenterModalProps> = ({
           </form>
         )}
 
-        {/* HISTORY TAB */}
         {activeTab === 'history' && (
           <div className="mt-5 space-y-3">
             {broadcasts.map((bc) => (
               <div
                 key={bc.id}
-                className="p-4 rounded-2xl border border-gray-200/80 bg-white hover:bg-gray-50/50 transition-colors space-y-2"
+                className="p-4 rounded-[var(--radius-control)] border border-rule bg-surface hover:bg-paper/60 transition-colors space-y-2"
               >
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${getPriorityStyle(bc.priority)}`}>
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${getPriorityStyle(bc.priority)}`}>
                       {bc.priority}
                     </span>
-                    <span className="text-xs font-bold text-gray-900">{bc.title}</span>
+                    <span className="text-xs font-semibold text-ink">{bc.title}</span>
                   </div>
 
-                  <span className="text-[10px] font-mono text-gray-400 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-gray-400" />
+                  <span className="text-[11px] font-mono text-muted flex items-center gap-1 num">
+                    <Clock className="w-3 h-3" />
                     {bc.sentAt}
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-600 leading-relaxed">{bc.message}</p>
+                <p className="text-xs text-ink-2 leading-relaxed">{bc.message}</p>
 
-                <div className="flex items-center justify-between text-[11px] text-gray-400 pt-2 border-t border-gray-100 font-mono">
+                <div className="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-rule flex-wrap gap-2">
                   <span>
                     Audience:{' '}
-                    <strong className="text-gray-700 font-semibold">
+                    <strong className="text-ink font-semibold">
                       {bc.targetType === 'all'
-                        ? 'All Students'
+                        ? 'All students'
                         : bc.targetType === 'course'
                         ? `Course: ${bc.targetValue}`
                         : `User: ${bc.targetValue}`}
                     </strong>
                   </span>
-                  <span className="text-[#059669] font-medium">
-                    ✓ Delivered to {bc.totalTargetCount} recipients ({bc.readCount} read)
+                  <span className="text-brand-mint-text font-medium num">
+                    Delivered to {bc.totalTargetCount} recipients ({bc.readCount} read)
                   </span>
                 </div>
               </div>

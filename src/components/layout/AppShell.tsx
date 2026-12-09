@@ -6,7 +6,6 @@ import { Header } from './Header';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, BookOpen, Ticket, BarChart2, Calendar } from 'lucide-react';
-import { useSidebar } from '@/context/SidebarContext';
 import { useAuth } from '@/context/AuthContext';
 
 interface AppShellProps {
@@ -17,7 +16,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { isCollapsed } = useSidebar();
   const { isAuthenticated, isLoading } = useAuth();
 
   const isAuthRoute = pathname === '/login' || pathname === '/register';
@@ -30,12 +28,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#f8faf9] flex items-center justify-center">
+      <div className="min-h-dvh bg-paper flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#3ECE92] animate-pulse flex items-center justify-center shadow-xs">
-            <div className="w-3 h-3 bg-[#121614] rounded-[2px]" />
+          <div className="w-9 h-9 rounded-[8px] forest-nano p-1.5 border border-brand-dark-border flex items-center justify-center">
+            <img
+              src="/logo-mark.png?v=3"
+              alt="AIvalytics logo"
+              width={36}
+              height={36}
+              className="w-full h-full object-contain"
+            />
           </div>
-          <span className="text-xs font-semibold text-gray-500 font-mono">Authenticating...</span>
+          <span className="text-xs font-medium text-muted">Authenticating…</span>
         </div>
       </div>
     );
@@ -58,7 +62,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8faf9] flex flex-col lg:flex-row text-gray-900 font-sans">
+    <div className="min-h-dvh bg-paper flex flex-col lg:flex-row text-ink font-sans">
       {/* Desktop Left Sidebar: Pinned/Sticky & Retractable */}
       <div className="hidden lg:block shrink-0">
         <Sidebar />
@@ -67,12 +71,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {/* Mobile Drawer Backdrop & Drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-brand-dark/50 z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
       )}
       <div
-        className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-200 ease-out lg:hidden ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -80,15 +85,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0 transition-all duration-300 ease-in-out">
+      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
         <Header onOpenMobile={() => setMobileOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7 max-w-[1400px] w-full mx-auto">
           {children}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 px-3 py-2 flex items-center justify-around">
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 forest-nano border-t border-brand-dark-border text-brand-dark-ink px-2 py-1.5 flex items-center justify-around"
+      >
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href);
@@ -96,16 +104,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <Link
               key={tab.name}
               href={tab.href}
-              className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-medium transition-colors ${
-                isActive ? 'text-[#059669]' : 'text-gray-500 hover:text-gray-900'
+              className={`flex flex-col items-center gap-0.5 py-1.5 px-2.5 rounded-[8px] text-[11px] font-medium transition-colors whitespace-nowrap ${
+                isActive ? 'text-brand-mint font-semibold' : 'text-brand-dark-ink/70 hover:text-brand-dark-ink'
               }`}
             >
-              <Icon className={`w-5 h-5 ${isActive ? 'text-[#3ECE92]' : 'text-gray-400'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-brand-mint' : 'text-brand-dark-ink/70'}`} />
               <span>{tab.name}</span>
             </Link>
           );
         })}
-      </div>
+      </nav>
     </div>
   );
 };

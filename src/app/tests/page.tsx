@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { useAuth } from '@/context/AuthContext';
 import { useTests } from '@/context/TestContext';
-import { Quiz, StudentQuizAttempt } from '@/types';
+import { Quiz } from '@/types';
 import { TestTakingModal } from '@/components/quiz/TestTakingModal';
 import { CsvQuizUploadModal } from '@/components/admin/CsvQuizUploadModal';
 import { AdminQuizStatsCard } from '@/components/admin/AdminQuizStatsCard';
@@ -19,16 +19,12 @@ import {
   ArrowRight,
   Plus,
   Search,
-  Filter,
-  Layers,
-  Sparkles,
-  BookOpen,
 } from 'lucide-react';
 
 export default function TestsPage() {
   const router = useRouter();
   const { user, role } = useAuth();
-  const { quizzes, attempts, stats } = useTests();
+  const { quizzes, attempts } = useTests();
 
   useEffect(() => {
     router.replace('/assessments?tab=quizzes');
@@ -36,7 +32,6 @@ export default function TestsPage() {
 
   const isAdmin = role === 'admin' || user?.role === 'admin';
 
-  // State for Learner & Admin Interactions
   const [selectedQuizForTest, setSelectedQuizForTest] = useState<Quiz | null>(null);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [filter, setFilter] = useState<'All' | 'Pending' | 'Completed'>('All');
@@ -77,78 +72,64 @@ export default function TestsPage() {
   return (
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
-        {/* Toast Feedback */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-4 py-3 rounded-xl shadow-2xl border border-gray-800 flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300">
-            <div className="w-6 h-6 rounded-full bg-[#3ECE92]/20 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
-            </div>
+          <div className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg flex items-center gap-3">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint shrink-0" />
             <span className="text-xs font-medium">{toastMessage}</span>
           </div>
         )}
 
-        {/* Page Header */}
-        <div className="bg-white rounded-2xl p-6 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]">
+            <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark">
                 <FileCheck className="w-3.5 h-3.5" />
-                {isAdmin ? 'Institutional Assessment Center' : 'Learner Examinations'}
+                {isAdmin ? 'Institutional assessments' : 'Learner examinations'}
               </span>
-              <span className="text-xs text-gray-400 font-mono">• Term: Fall 2026</span>
+              <span className="text-xs text-brand-dark-ink/70">Term: Fall 2026</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111614]">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               {isAdmin ? 'Assessments & Examination Management' : 'Course Quizzes & Milestone Assessments'}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               {isAdmin
-                ? 'Create time-limited tests via CSV, monitor cohort scores, and analyze pass rates.'
-                : 'Take timed course evaluations to validate your domain understanding and unlock milestone credits.'}
+                ? 'Create timed tests via CSV, monitor cohort scores, and analyze pass rates.'
+                : 'Take timed course evaluations to validate domain mastery.'}
             </p>
           </div>
 
-          {/* Admin Header Action */}
           {isAdmin && (
             <button
+              type="button"
               onClick={() => setIsCsvModalOpen(true)}
               id="admin-upload-quiz-csv-btn"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-sm transition-all active:scale-95 self-start md:self-center"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors self-start md:self-auto cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
-              <span>Create Test via CSV</span>
+              <span>Create test via CSV</span>
             </button>
           )}
         </div>
 
-        {/* ================= IF ADMIN: FULL STATS & MANAGEMENT VIEW ================= */}
         {isAdmin ? (
-          <div className="space-y-6">
-            <AdminQuizStatsCard onOpenCreateModal={() => setIsCsvModalOpen(true)} />
-          </div>
+          <AdminQuizStatsCard onOpenCreateModal={() => setIsCsvModalOpen(true)} />
         ) : (
-          /* ================= IF LEARNER: TEST TAKING & GRADES HUB ================= */
           <div className="space-y-6">
-            {/* Student Stats Summary Bar */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[#e8f8f0] flex items-center justify-center text-[#3ECE92]">
-                  <Award className="w-6 h-6 text-[#3ECE92]" />
-                </div>
+            <div className="bg-surface rounded-[var(--radius-card)] border border-rule grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-rule overflow-hidden">
+              <div className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs text-gray-500 font-medium">Completed Quizzes</div>
-                  <div className="text-xl font-bold font-mono text-gray-900 mt-0.5">
+                  <div className="text-xs text-muted font-medium">Completed quizzes</div>
+                  <div className="text-2xl font-semibold font-mono text-ink mt-1 num">
                     {myAttempts.length} of {quizzes.length}
                   </div>
                 </div>
+                <Award className="w-5 h-5 text-brand-mint-text shrink-0" />
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[#e8f8f0] flex items-center justify-center text-[#3ECE92]">
-                  <CheckCircle2 className="w-6 h-6 text-[#3ECE92]" />
-                </div>
+              <div className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs text-gray-500 font-medium">Average Grade</div>
-                  <div className="text-xl font-bold font-mono text-gray-900 mt-0.5">
+                  <div className="text-xs text-muted font-medium">Average grade</div>
+                  <div className="text-2xl font-semibold font-mono text-ink mt-1 num">
                     {myAttempts.length > 0
                       ? `${Math.round(
                           myAttempts.reduce((sum, a) => sum + a.score, 0) / myAttempts.length
@@ -156,32 +137,31 @@ export default function TestsPage() {
                       : 'N/A'}
                   </div>
                 </div>
+                <CheckCircle2 className="w-5 h-5 text-brand-mint-text shrink-0" />
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
-                  <Clock className="w-6 h-6 text-amber-600" />
-                </div>
+              <div className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs text-gray-500 font-medium">Pending Assessments</div>
-                  <div className="text-xl font-bold font-mono text-gray-900 mt-0.5">
+                  <div className="text-xs text-muted font-medium">Pending assessments</div>
+                  <div className="text-2xl font-semibold font-mono text-ink mt-1 num">
                     {Math.max(0, quizzes.length - myAttempts.length)}
                   </div>
                 </div>
+                <Clock className="w-5 h-5 text-warning shrink-0" />
               </div>
             </div>
 
-            {/* Filter and Search Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-1.5 p-1 bg-white border border-gray-200 rounded-xl self-start">
+              <div className="flex items-center gap-1 p-1 bg-paper-3 rounded-[var(--radius-control)] self-start">
                 {(['All', 'Pending', 'Completed'] as const).map((tab) => (
                   <button
                     key={tab}
+                    type="button"
                     onClick={() => setFilter(tab)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`h-8 px-3.5 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       filter === tab
-                        ? 'bg-[#121614] text-white shadow-xs'
-                        : 'text-gray-500 hover:text-gray-900'
+                        ? 'bg-brand-dark text-brand-dark-ink'
+                        : 'text-ink-2 hover:text-ink'
                     }`}
                   >
                     {tab}
@@ -190,21 +170,21 @@ export default function TestsPage() {
               </div>
 
               <div className="relative w-full sm:w-72">
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search by title or course..."
+                  placeholder="Search by title or course…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full text-xs pl-8 pr-3 py-2 rounded-xl bg-white border border-gray-200 focus:border-[#3ECE92] focus:ring-1 focus:ring-[#3ECE92] outline-none"
+                  className="w-full h-9 text-xs pl-8 pr-3 rounded-[var(--radius-control)] bg-surface border border-rule-2 text-ink placeholder:text-muted field-input"
+                  aria-label="Search tests"
                 />
               </div>
             </div>
 
-            {/* Quizzes List Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {filteredQuizzes.length === 0 ? (
-                <div className="col-span-2 bg-white rounded-2xl p-12 border border-gray-200 text-center text-gray-400 text-xs">
+                <div className="col-span-full bg-surface rounded-[var(--radius-card)] p-12 border border-rule text-center text-muted text-xs">
                   No quizzes found matching this filter.
                 </div>
               ) : (
@@ -215,77 +195,74 @@ export default function TestsPage() {
                   return (
                     <div
                       key={quiz.id}
-                      className="bg-white rounded-2xl p-6 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:border-gray-300 transition-all card-hover"
+                      className="bg-surface rounded-[var(--radius-card)] p-6 border border-rule card-hover flex flex-col justify-between"
                     >
                       <div>
-                        {/* Course & Status Pill */}
                         <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="font-mono px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#e8f8f0] text-[#059669]">
+                          <span className="font-mono px-2.5 py-0.5 rounded-[6px] text-xs font-semibold bg-brand-mint-light text-brand-mint-text">
                             {quiz.courseCode}
                           </span>
 
                           {isCompleted ? (
                             latestAttempt.passed ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint-light text-brand-mint-text num">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
                                 Passed ({latestAttempt.score}%)
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-100 text-rose-800">
-                                <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-soft text-error num">
+                                <XCircle className="w-3.5 h-3.5" />
                                 Retake ({latestAttempt.score}%)
                               </span>
                             )
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-soft text-warning">
                               Pending
                             </span>
                           )}
                         </div>
 
-                        {/* Title & Description */}
-                        <h3 className="text-base font-bold text-gray-900 leading-snug">
+                        <h3 className="text-base font-semibold text-ink leading-snug">
                           {quiz.title}
                         </h3>
-                        <p className="text-xs text-gray-500 mt-2 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-muted mt-2 line-clamp-2 leading-relaxed">
                           {quiz.description}
                         </p>
 
-                        {/* Assessment Meta Badges */}
-                        <div className="flex flex-wrap items-center gap-3 mt-4 pt-3 border-t border-gray-100 text-[11px] font-mono text-gray-500">
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-[#3ECE92]" />
-                            {quiz.timeLimitMinutes} mins limit
+                        <div className="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-rule text-xs text-ink-2 num">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-brand-mint-text" />
+                            {quiz.timeLimitMinutes} mins
                           </span>
-                          <span className="inline-flex items-center gap-1">
-                            <HelpCircle className="w-3.5 h-3.5 text-gray-400" />
+                          <span className="inline-flex items-center gap-1.5">
+                            <HelpCircle className="w-3.5 h-3.5 text-muted" />
                             {quiz.questions.length} questions
                           </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Award className="w-3.5 h-3.5 text-amber-500" />
+                          <span className="inline-flex items-center gap-1.5">
+                            <Award className="w-3.5 h-3.5 text-warning" />
                             Pass: {quiz.passingPercentage}%
                           </span>
                         </div>
                       </div>
 
-                      {/* CTA Launcher */}
-                      <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between">
-                        <span className="text-[11px] text-gray-400 font-mono">
+                      <div className="mt-5 pt-4 border-t border-rule flex items-center justify-between gap-3">
+                        <span className="text-xs text-muted num">
                           {isCompleted
                             ? `Taken: ${latestAttempt.completedAt.split('•')[0]}`
                             : 'Untimed until started'}
                         </span>
 
                         <button
+                          type="button"
                           onClick={() => setSelectedQuizForTest(quiz)}
                           id={`start-quiz-${quiz.id}`}
-                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
+                          className={`inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                             isCompleted
-                              ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                              : 'bg-[#3ECE92] text-[#111614] hover:bg-[#34b780] shadow-sm'
+                              ? 'bg-paper-3 text-ink hover:bg-rule'
+                              : 'bg-brand-mint text-brand-dark hover:bg-brand-mint-hover'
                           }`}
                         >
-                          <span>{isCompleted ? 'Retake Test' : 'Attend Test'}</span>
+                          <span>{isCompleted ? 'Retake test' : 'Start test'}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -295,48 +272,47 @@ export default function TestsPage() {
               )}
             </div>
 
-            {/* Student's Submissions Log Table */}
             {myAttempts.length > 0 && (
-              <div className="bg-white rounded-2xl border border-[#eaedf0] shadow-xs overflow-hidden mt-8">
-                <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-gray-900">Your Assessment Records</h4>
-                  <span className="text-xs font-mono text-gray-400">
-                    {myAttempts.length} submissions logged
+              <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden mt-8">
+                <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
+                  <h4 className="text-sm font-semibold text-ink">Your assessment records</h4>
+                  <span className="text-xs text-muted num">
+                    {myAttempts.length} submissions
                   </span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-gray-100 bg-[#fbfdfc] text-gray-400 font-mono text-[11px]">
-                        <th className="py-3 px-6">ASSESSMENT</th>
-                        <th className="py-3 px-6">COHORT</th>
-                        <th className="py-3 px-6">SCORE</th>
-                        <th className="py-3 px-6">RESULT</th>
-                        <th className="py-3 px-6">COMPLETED AT</th>
+                      <tr className="border-b border-rule bg-paper text-muted font-medium">
+                        <th className="py-3 px-6">Assessment</th>
+                        <th className="py-3 px-6">Cohort</th>
+                        <th className="py-3 px-6">Score</th>
+                        <th className="py-3 px-6">Result</th>
+                        <th className="py-3 px-6">Completed at</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-rule">
                       {myAttempts.map((att) => (
-                        <tr key={att.id} className="hover:bg-gray-50/70">
-                          <td className="py-3.5 px-6 font-semibold text-gray-900">
+                        <tr key={att.id} className="hover:bg-paper/70">
+                          <td className="py-3.5 px-6 font-semibold text-ink">
                             {att.quizTitle}
                           </td>
-                          <td className="py-3.5 px-6 font-mono text-gray-600">{att.courseCode}</td>
-                          <td className="py-3.5 px-6 font-mono font-bold text-gray-900">
+                          <td className="py-3.5 px-6 font-mono text-ink-2">{att.courseCode}</td>
+                          <td className="py-3.5 px-6 font-mono font-semibold text-ink num">
                             {att.score}% ({att.pointsScored}/{att.totalPoints} pts)
                           </td>
                           <td className="py-3.5 px-6">
                             {att.passed ? (
-                              <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                PASSED
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-mint-light text-brand-mint-text">
+                                Passed
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-rose-100 text-rose-800">
-                                RETAKE
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-error-soft text-error">
+                                Retake
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-6 font-mono text-gray-400 text-[11px]">
+                          <td className="py-3.5 px-6 font-mono text-muted text-xs num">
                             {att.completedAt}
                           </td>
                         </tr>
@@ -349,7 +325,6 @@ export default function TestsPage() {
           </div>
         )}
 
-        {/* Modal: Interactive Test Taking Player */}
         <TestTakingModal
           quiz={selectedQuizForTest}
           isOpen={!!selectedQuizForTest}
@@ -359,7 +334,6 @@ export default function TestsPage() {
           }}
         />
 
-        {/* Modal: CSV Quiz Creator for Admins */}
         <CsvQuizUploadModal
           isOpen={isCsvModalOpen}
           onClose={() => setIsCsvModalOpen(false)}

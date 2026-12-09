@@ -1,94 +1,93 @@
-/* hallmark: redesign (brand: aivalytics-mint, genre: modern-minimal) */
-/* critique: preserve exact mint/charcoal brand palette; declare tokens, clip overflow, instant focus rings, motion safety */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(96.6% 0.009 158) · accent: oklch(83.5% 0.172 161) · display: Plus Jakarta Sans · body: Plus Jakarta Sans
+ * nav: collapsible forest sidebar + frosted top bar · signature: deep forest nano-texture & attendance stack · states: loading, empty, error, full
+ * axes: light/grotesk-sans/forest-emerald-mint · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: R, overly stark white chrome softened via sage canvas, deep emerald forest navigation shell, and frosted nano-texture glass controls */
+/* Hallmark · waive 28b · video player mounts conditionally inside the classroom card below the top summary bar · direct instructor-supplied lesson video URLs do not bundle static poster assets */
 
-@import "tailwindcss";
+@import "tailwindcss" source("..");
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-@theme {
-  --color-brand-mint: #3ece92;
-  --color-brand-mint-hover: #34be83;
-  --color-brand-mint-light: #e8f9f0;
-  --color-brand-mint-text: #059669;
-  --color-brand-dark: #121614;
-  --color-brand-dark-soft: #1a231f;
-  --color-canvas: #f8faf9;
-  --color-surface: #ffffff;
-  --color-border-subtle: #eaedf0;
-}
+@layer components {
+  /* Deep forest nano-texture emerald surface (no position override so sticky/fixed utilities always win) */
+  .forest-nano {
+    background-color: var(--color-brand-dark);
+    background-image:
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+      linear-gradient(135deg, var(--color-brand-dark-soft) 0%, var(--color-brand-dark) 62%, var(--color-brand-dark-soft) 100%);
+    background-size: 180px 180px, 100% 100%;
+  }
 
-:root {
-  --background: #f8faf9;
-  --foreground: #111827;
-  --surface: #ffffff;
-  --border-light: #eaedf0;
-  --brand-mint: #3ece92;
-  --brand-mint-hover: #34be83;
-  --brand-mint-light: #e8f9f0;
-  --brand-mint-text: #059669;
-  --sidebar-active: #121614;
-}
+  /* Frosted nano-texture dark forest glass controls & containers */
+  .frosted-glass-dark {
+    background-color: var(--color-brand-dark-glass);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    backdrop-filter: blur(14px) saturate(1.18);
+    -webkit-backdrop-filter: blur(14px) saturate(1.18);
+    border: 1px solid var(--color-glass-edge);
+    box-shadow: inset 0 1px 0 var(--color-glass-edge);
+  }
 
-/* Floor 4: overflow-x clip on html and body */
-html,
-body {
-  overflow-x: clip;
-}
+  /* Frosted sage-mint glass for elevated light surfaces, chips & banners */
+  .frosted-glass {
+    background-color: var(--color-surface-glass);
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    backdrop-filter: blur(12px) saturate(1.14);
+    -webkit-backdrop-filter: blur(12px) saturate(1.14);
+    border: 1px solid var(--color-rule-2);
+  }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  /* Frosted bright-mint pill tint */
+  .frosted-mint {
+    background-color: var(--color-mint-glass);
+    backdrop-filter: blur(10px) saturate(1.15);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15);
+    border: 1px solid var(--color-rule-2);
+  }
 
-/* Floor 6: instant visible focus ring on interactive elements */
-:focus-visible {
-  outline: 2px solid var(--brand-mint, #3ece92);
-  outline-offset: 2px;
-}
+  /* Targeted surface transitions (never transition: all) */
+  .transition-smooth {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: var(--dur-short);
+    transition-timing-function: var(--ease-out);
+  }
 
-/* Floor 7: prefers-reduced-motion fallback */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  /* Subtle hairline elevation for interactive containers */
+  .card-hover {
+    transition-property: border-color, background-color;
+    transition-duration: var(--dur-micro);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .card-hover:hover {
+    border-color: var(--color-rule-2);
+  }
+
+  /* Inset focus ring for form inputs so adjacent borders never collide */
+  .field-input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
   }
 }
 
-/* Custom scrollbars */
+/* Custom scrollbars mapped to brand tokens */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 9999px;
+  background: var(--color-rule-2);
+  border-radius: var(--radius-pill);
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-/* Floor 2: Targeted transitions, never transition: all */
-.transition-smooth {
-  transition-property: color, background-color, border-color, box-shadow, transform;
-  transition-duration: 0.18s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Card hover elevations */
-.card-hover {
-  transition-property: transform, box-shadow;
-  transition-duration: 0.15s;
-  transition-timing-function: ease;
-}
-.card-hover:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  background: var(--color-muted);
 }

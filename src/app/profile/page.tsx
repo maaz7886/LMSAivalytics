@@ -91,6 +91,7 @@ export default function ProfilePage() {
       modules[2] &&
       modules[2].submodules.length > 0 &&
       modules[2].submodules.every((s) => isLessonCompleted(s.id));
+    const allCoreCompleted = Boolean(mod1Completed && mod2Completed && mod3Completed);
 
     const studentSuffix = user?.id ? user.id.slice(0, 4).toUpperCase() : 'STD';
 
@@ -140,6 +141,21 @@ export default function ProfilePage() {
           'Execution leadership, Tiered Autonomy Framework, Narrow-First Playbook, LLM-as-a-Judge validation, and live defense of production AI-native project.',
         skills: ['Tiered Autonomy', 'Narrow-First Playbook', 'LLM-as-a-Judge', 'Delivery Governance', 'GTM Execution'],
       },
+      {
+        id: 'cert_4',
+        title: 'Enterprise AI Production & Capstone Honors Certified',
+        issueDate: allCoreCompleted ? 'Recently Issued' : 'Target: Graduation',
+        credentialId: allCoreCompleted
+          ? `AIV-CERT-2026-HON-${studentSuffix}`
+          : 'AIV-CERT-2026-HON-PENDING',
+        status: allCoreCompleted ? 'Issued' : 'Pending',
+        grade: allCoreCompleted ? '100% (Honors)' : 'In Progress',
+        program: 'AI-Native Project Management Program',
+        issuer: 'AIvalytics Senate & Curriculum Board',
+        description:
+          'Full-program distinction awarded upon completing all executive curriculum modules, integrated agent workflows, and final production defense.',
+        skills: ['Production AI Systems', 'End-to-End Delivery', 'Multi-Agent Ops', 'Quality Governance', 'Capstone Honors'],
+      },
     ];
   }, [modules, isLessonCompleted, user]);
 
@@ -156,34 +172,31 @@ export default function ProfilePage() {
 
   return (
     <AppShell>
-      <div className="space-y-7 max-w-7xl mx-auto pb-16">
-        {/* Toast Feedback */}
+      <div className="space-y-8 max-w-7xl mx-auto pb-16">
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-4 py-3 rounded-2xl shadow-2xl border border-gray-800 flex items-center gap-3 animate-in slide-in-from-bottom-5">
-            <div className="w-6 h-6 rounded-full bg-[#3ECE92]/20 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
-            </div>
+          <div className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg flex items-center gap-3">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint shrink-0" />
             <span className="text-xs font-medium">{toastMessage}</span>
           </div>
         )}
 
-        {/* Breadcrumb & Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Header & Breadcrumb */}
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs text-gray-400 mb-1">
-              <Link href="/" className="hover:text-gray-700 transition-colors">
+            <div className="flex items-center gap-2 text-xs text-brand-dark-ink/70 mb-1">
+              <Link href="/" className="hover:text-brand-mint transition-colors">
                 Dashboard
               </Link>
               <span>/</span>
-              <span className="text-gray-900 font-medium">My Profile & Credentials</span>
+              <span className="text-brand-mint font-medium">Profile &amp; credentials</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111614]">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               {isAdmin ? 'Faculty Administrator Profile' : 'Student Profile & Academic Standing'}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               {isAdmin
-                ? 'Manage your institutional faculty credentials, curriculum direction, and administrator account details.'
-                : 'Manage your personal record, enrolled course syllabus, and official program certifications.'}
+                ? 'Manage institutional faculty credentials and administrator account details.'
+                : 'Manage your academic record, enrolled syllabus, and verified certifications.'}
             </p>
           </div>
 
@@ -191,207 +204,192 @@ export default function ProfilePage() {
             <button
               onClick={handleShareProfile}
               type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Share2 className="w-3.5 h-3.5 text-gray-500" />
-              <span>Share Profile</span>
+              <Share2 className="w-3.5 h-3.5 text-brand-mint" />
+              <span>Share profile</span>
             </button>
 
             <button
               onClick={() => setIsEditModalOpen(true)}
               type="button"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34be83] transition-colors shadow-sm active:scale-95"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer whitespace-nowrap"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Details</span>
+              <span>Edit details</span>
             </button>
           </div>
         </div>
 
-        {/* 1. Hero Profile Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] relative overflow-hidden">
-          {/* Subtle Ambient Background Gradient */}
-          <div className="absolute top-0 right-0 w-96 h-48 bg-gradient-to-bl from-[#e8f8f0]/80 via-transparent to-transparent pointer-events-none rounded-tr-3xl" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6 sm:gap-8">
-            {/* Left: Avatar & Identity Details */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 flex-1 min-w-0">
-              {/* Avatar with Status Ring */}
-              <div className="relative shrink-0">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#121614] text-[#3ECE92] flex items-center justify-center font-extrabold text-2xl sm:text-3xl shadow-lg border-2 border-white">
-                  {user?.initials || (isAdmin ? 'AF' : 'LM')}
-                </div>
-                <div
-                  className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#3ECE92] border-3 border-white flex items-center justify-center shadow-xs"
-                  title="Active Session"
-                >
-                  <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                </div>
+        {/* Profile Identity & Standing */}
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
+          <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-start justify-between gap-6 sm:gap-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 flex-1 min-w-0">
+              <div className="w-20 h-20 rounded-[var(--radius-card)] bg-brand-dark text-brand-mint flex items-center justify-center font-semibold text-2xl shrink-0">
+                {user?.initials || (isAdmin ? 'AF' : 'LM')}
               </div>
 
-              {/* Names and Badges */}
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#111614] tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">
                     {user?.name || (isAdmin ? 'Admin Faculty' : 'Learner')}
                   </h2>
 
                   {isAdmin ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full capitalize bg-purple-50 text-purple-700 border border-purple-200">
-                      <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Faculty Administrator</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-brand-dark text-brand-mint">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>Faculty administrator</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full capitalize bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#059669]" />
-                      <span>Learner Account</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-brand-mint-light text-brand-mint-text">
+                      <GraduationCap className="w-3.5 h-3.5" />
+                      <span>Learner account</span>
                     </span>
                   )}
 
                   {user?.studentId && (
-                    <span className="text-[11px] font-mono text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-md border border-gray-200">
+                    <span className="text-xs font-mono text-ink-2 bg-paper-3 px-2.5 py-0.5 rounded-[6px] num">
                       ID: {user.studentId}
                     </span>
                   )}
 
                   {user?.department && (
-                    <span className="text-[11px] font-semibold text-gray-600 bg-gray-50 px-2.5 py-0.5 rounded-md border border-gray-200">
+                    <span className="text-xs font-medium text-ink-2 bg-paper-3 px-2.5 py-0.5 rounded-[6px]">
                       {user.department}
                     </span>
                   )}
                 </div>
 
                 {user?.headline && (
-                  <p className="text-xs sm:text-sm font-medium text-gray-700 leading-snug">
+                  <p className="text-sm font-medium text-ink-2 leading-snug">
                     {user.headline}
                   </p>
                 )}
 
                 {user?.bio && (
-                  <p className="text-xs text-gray-500 max-w-2xl leading-relaxed pt-1">
+                  <p className="text-xs text-muted max-w-2xl leading-relaxed pt-1">
                     {user.bio}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Right: Key Contact & Metadata Chips (Only fields that are actually filled) */}
-            <div className="bg-[#f8faf9] rounded-2xl p-4 sm:p-5 border border-[#eaedf0] shrink-0 w-full lg:w-80 space-y-2.5">
+            <div className="bg-paper rounded-[var(--radius-control)] p-4 border border-rule shrink-0 w-full lg:w-80 space-y-2.5">
               {user?.email && (
-                <div className="flex items-center gap-2.5 text-xs text-gray-600">
-                  <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-xs text-ink-2">
+                  <Mail className="w-4 h-4 text-muted shrink-0" />
                   <span className="truncate">{user.email}</span>
-                  <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded ml-auto">
+                  <span className="text-[11px] font-semibold text-brand-mint-text bg-brand-mint-light px-2 py-0.5 rounded-full ml-auto shrink-0">
                     Verified
                   </span>
                 </div>
               )}
 
               {user?.phone && (
-                <div className="flex items-center gap-2.5 text-xs text-gray-600">
-                  <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-xs text-ink-2 num">
+                  <Phone className="w-4 h-4 text-muted shrink-0" />
                   <span>{user.phone}</span>
                 </div>
               )}
 
               {user?.location && (
-                <div className="flex items-center gap-2.5 text-xs text-gray-600">
-                  <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-xs text-ink-2">
+                  <MapPin className="w-4 h-4 text-muted shrink-0" />
                   <span>{user.location}</span>
                 </div>
               )}
 
               {user?.joinedDate && (
-                <div className="flex items-center gap-2.5 text-xs text-gray-600">
-                  <Calendar className="w-4 h-4 text-gray-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-xs text-ink-2 num">
+                  <Calendar className="w-4 h-4 text-muted shrink-0" />
                   <span>{isAdmin ? 'Joined:' : 'Enrolled:'} {user.joinedDate}</span>
                 </div>
               )}
 
               {(user?.cohort || user?.term) && (
-                <div className="pt-2 border-t border-gray-200/60 flex items-center justify-between text-[11px] text-gray-500">
-                  <span>{isAdmin ? 'Department / Board:' : 'Cohort:'}</span>
-                  <span className="font-semibold text-gray-800">{user.cohort || user.term}</span>
+                <div className="pt-2 border-t border-rule flex items-center justify-between text-xs text-muted">
+                  <span>{isAdmin ? 'Board' : 'Cohort'}</span>
+                  <span className="font-semibold text-ink">{user.cohort || user.term}</span>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Highlights & Stats Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 pt-6 border-t border-gray-100">
+          {/* Hairline-divided highlights strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-rule border-t border-rule bg-paper">
             {isAdmin ? (
               <>
-                <div className="bg-[#f8faf9] rounded-2xl p-3.5 border border-gray-100">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
-                    Administrative Clearance
+                <div className="p-5">
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-brand-mint-text" />
+                    Administrative clearance
                   </span>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-gray-900">Faculty Director</span>
-                    <span className="text-[10px] text-purple-700 font-semibold bg-purple-50 px-1.5 py-0.5 rounded">Full Access</span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-lg font-semibold text-ink">Faculty Director</span>
+                    <span className="text-xs text-brand-mint-text font-medium">Full access</span>
                   </div>
                 </div>
 
-                <div className="bg-[#f8faf9] rounded-2xl p-3.5 border border-gray-100">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1">
-                    <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-                    Curriculum In Charge
+                <div className="p-5">
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-brand-mint-text" />
+                    Curriculum lead
                   </span>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-gray-900">AINPM-101</span>
-                    <span className="text-[10px] text-emerald-600 font-semibold">Flagship Program</span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-lg font-semibold text-ink font-mono">AINPM-101</span>
+                    <span className="text-xs text-muted">Flagship program</span>
                   </div>
                 </div>
 
-                <div className="bg-[#f8faf9] rounded-2xl p-3.5 border border-gray-100">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5 text-amber-500" />
-                    Institutional Capacity
+                <div className="p-5">
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-brand-mint-text" />
+                    Institutional capacity
                   </span>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-gray-900">{students.length} Enrolled</span>
-                    <span className="text-[10px] text-gray-400">Learners</span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-lg font-semibold text-ink num">{students.length} enrolled</span>
+                    <span className="text-xs text-muted">learners</span>
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <div className="bg-[#f8faf9] rounded-2xl p-3.5 border border-gray-100">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#059669]" />
-                    Live Attendance
+                <div className="p-5">
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-brand-mint-text" />
+                    Live attendance
                   </span>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-gray-900">
+                  <div className="mt-1.5 flex items-baseline gap-2 num">
+                    <span className="text-xl font-semibold text-ink font-mono">
                       {attendanceStats.percentage}%
                     </span>
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-xs text-muted">
                       ({attendanceStats.attendedSessions}/{attendanceStats.totalSessions} sessions)
                     </span>
                   </div>
                 </div>
 
-                <div className="bg-[#f8faf9] rounded-2xl p-3.5 border border-gray-100">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1">
-                    <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-                    Enrolled Program
+                <div className="p-5">
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-brand-mint-text" />
+                    Enrolled program
                   </span>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-gray-900">{totalCourses} Course</span>
-                    <span className="text-[10px] text-emerald-600 font-semibold">Active Enrollment</span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-xl font-semibold text-ink num">{totalCourses} course</span>
+                    <span className="text-xs text-brand-mint-text font-medium">Active</span>
                   </div>
                 </div>
 
-                <div className="bg-[#f8faf9] rounded-2xl p-3.5 border border-gray-100">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1">
-                    <Award className="w-3.5 h-3.5 text-amber-500" />
+                <div className="p-5">
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-brand-mint-text" />
                     Certifications
                   </span>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-xl font-extrabold text-gray-900">
-                      {issuedCertsCount} Earned
+                  <div className="mt-1.5 flex items-baseline gap-2 num">
+                    <span className="text-xl font-semibold text-ink">
+                      {issuedCertsCount} earned
                     </span>
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-xs text-muted">
                       ({inProgressCertsCount} in progress)
                     </span>
                   </div>
@@ -401,28 +399,22 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* 2. My Courses Section */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+        {/* Enrolled Program & Syllabus */}
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                  <BookOpen className="w-4 h-4 text-blue-600" />
-                </div>
-                <h2 className="text-lg sm:text-xl font-bold text-[#111614]">
-                  Enrolled Program & Syllabus
-                </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
-                  {courses.length} Program
-                </span>
-              </div>
-              <p className="text-xs text-gray-400">
-                Track curriculum completion milestones, assigned instructors, and next upcoming lecture topics.
+              <h2 className="text-lg font-semibold text-ink">
+                Enrolled program &amp; syllabus
+              </h2>
+              <p className="text-xs text-muted">
+                Track curriculum completion milestones, instructors, and upcoming topics.
               </p>
             </div>
+            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-paper-3 text-ink-2 self-start sm:self-center num">
+              {courses.length} program
+            </span>
           </div>
 
-          {/* Courses Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {courses.map((course) => {
               const displayProgress = courses.length === 1 ? courseProgress : (course.progress ?? 0);
@@ -434,198 +426,181 @@ export default function ProfilePage() {
               return (
                 <div
                   key={course.id}
-                  className="bg-[#f8faf9] rounded-2xl p-5 border border-gray-200/70 hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between group"
+                  className="bg-surface rounded-[var(--radius-card)] p-5 border border-rule card-hover flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
-                    {/* Header Tags */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-bold text-[#059669] bg-[#e8f8f0] px-2.5 py-0.5 rounded-md border border-[#d1f4e2]">
+                      <span className="text-[11px] font-mono font-semibold text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-[6px]">
                         {course.code}
                       </span>
-                      <span className="text-[10px] font-medium text-gray-500 bg-white px-2 py-0.5 rounded-md border border-gray-200">
+                      <span className="text-[11px] font-medium text-muted bg-paper-3 px-2 py-0.5 rounded-[6px]">
                         {course.category}
                       </span>
                     </div>
 
-                    {/* Course Title */}
-                    <h3 className="text-sm font-bold text-gray-900 group-hover:text-[#059669] transition-colors leading-snug">
+                    <h3 className="text-base font-semibold text-ink group-hover:text-brand-mint-text transition-colors leading-snug">
                       {course.title}
                     </h3>
 
-                    {/* Instructor Info */}
-                    <div className="flex items-center gap-2 pt-1 text-xs text-gray-600">
-                      <div className="w-6 h-6 rounded-full bg-gray-200 text-gray-700 font-bold text-[10px] flex items-center justify-center">
+                    <div className="flex items-center gap-2.5 pt-1 text-xs text-ink-2">
+                      <div className="w-7 h-7 rounded-full bg-paper-3 text-ink font-semibold text-[11px] flex items-center justify-center shrink-0">
                         {(course.instructor || 'AF').split(' ').map((n) => n[0]).join('').slice(0, 2)}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-semibold truncate">{course.instructor || 'Admin Faculty'}</p>
-                        <p className="text-[10px] text-gray-400 truncate">{course.instructorRole || 'Curriculum Lead'}</p>
+                        <p className="font-semibold text-ink truncate">{course.instructor || 'Admin Faculty'}</p>
+                        <p className="text-[11px] text-muted truncate">{course.instructorRole || 'Curriculum Lead'}</p>
                       </div>
                     </div>
 
-                    {/* Progress Bar & Metric */}
                     <div className="pt-2">
                       <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="font-medium text-gray-500">Curriculum Progress</span>
-                        <span className="font-bold text-gray-900">{displayProgress}%</span>
+                        <span className="font-medium text-muted">Curriculum progress</span>
+                        <span className="font-semibold text-ink font-mono num">{displayProgress}%</span>
                       </div>
-                      <div className="w-full bg-gray-200/80 rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-paper-3 rounded-full h-2 overflow-hidden">
                         <div
-                          className="bg-[#3ECE92] h-full rounded-full transition-all duration-500"
+                          className="bg-brand-mint h-full rounded-full"
                           style={{ width: `${displayProgress}%` }}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-gray-400 mt-1 font-mono">
+                      <div className="flex items-center justify-between text-[11px] text-muted mt-1.5 num">
                         <span>{displayCompletedModules} / {displayTotalModules} modules</span>
                         <span>{displayCompletedLessons} / {displayTotalLessons} lessons</span>
                       </div>
                     </div>
 
-                    {/* Next Lesson Box */}
                     {course.nextLesson && (
-                      <div className="bg-white rounded-xl p-2.5 border border-gray-200/80 text-[11px] text-gray-600 flex items-start gap-2">
-                        <Clock className="w-3.5 h-3.5 text-[#059669] mt-0.5 shrink-0" />
+                      <div className="bg-paper rounded-[var(--radius-control)] p-3 border border-rule text-xs text-ink-2 flex items-start gap-2">
+                        <Clock className="w-3.5 h-3.5 text-brand-mint-text mt-0.5 shrink-0" />
                         <div className="min-w-0">
-                          <span className="font-semibold text-gray-900 block truncate">
-                            Next Up:
-                          </span>
-                          <span className="text-gray-500 truncate block">{course.nextLesson}</span>
+                          <span className="font-semibold text-ink block truncate">Next up</span>
+                          <span className="text-muted truncate block">{course.nextLesson}</span>
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Card Bottom CTA */}
-                  <div className="pt-4 mt-4 border-t border-gray-200/60 flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-gray-400">{course.totalHours || '16h 40m'}</span>
+                  <div className="pt-4 mt-4 border-t border-rule flex items-center justify-between">
+                    <span className="text-xs font-mono text-muted num">{course.totalHours || '16h 40m'}</span>
                     <Link
                       href="/courses"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#059669] hover:text-[#047857] transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-mint-text hover:underline"
                     >
-                      <span>Resume Course</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      <span>Resume course</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* 3. Program Certifications & Verified Credentials Section */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+        {/* Program Certifications & Verified Credentials */}
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                  <Award className="w-4 h-4 text-amber-600" />
-                </div>
-                <h2 className="text-lg sm:text-xl font-bold text-[#111614]">
-                  Program Certifications & Verified Credentials
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-lg font-semibold text-ink">
+                  Program certifications &amp; credentials
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                  {issuedCertsCount} Verified
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-mint-light text-brand-mint-text num">
+                  {issuedCertsCount} verified
                 </span>
               </div>
-              <p className="text-xs text-gray-400">
-                Official credentials issued upon completing curriculum modules, milestone tests, and faculty-guided project submissions.
+              <p className="text-xs text-muted mt-0.5">
+                Credentials issued upon completing modules, milestone tests, and guided projects.
               </p>
             </div>
 
-            {/* Filter Chips */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 p-1 bg-paper-3 rounded-[var(--radius-control)] self-start sm:self-center">
               {(['All', 'Issued', 'Pending'] as const).map((status) => (
                 <button
                   key={status}
+                  type="button"
                   onClick={() => setCertStatusFilter(status)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`h-8 px-3 rounded-[6px] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     certStatusFilter === status
-                      ? 'bg-[#121614] text-white shadow-2xs'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      ? 'bg-brand-dark text-brand-dark-ink'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   {status === 'All'
-                    ? `All Credentials (${dynamicCertificates.length})`
+                    ? `All (${dynamicCertificates.length})`
                     : status === 'Issued'
                     ? `Issued (${issuedCertsCount})`
-                    : `In Progress (${inProgressCertsCount})`}
+                    : `In progress (${inProgressCertsCount})`}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Certificates List */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredCertificates.map((cert) => {
               const isIssued = cert.status === 'Issued';
 
               return (
                 <div
                   key={cert.id}
-                  className={`rounded-2xl p-5 border transition-all flex flex-col justify-between ${
+                  className={`rounded-[var(--radius-card)] p-5 border flex flex-col justify-between transition-colors ${
                     isIssued
-                      ? 'bg-gradient-to-b from-white to-[#f0faf5] border-[#d1f4e2] shadow-[0_4px_16px_rgba(62,206,146,0.06)]'
-                      : 'bg-[#fcfdfd] border-gray-200/80 shadow-2xs'
+                      ? 'bg-surface border-brand-mint/50'
+                      : 'bg-surface border-rule'
                   }`}
                 >
-                  <div className="space-y-3.5">
-                    {/* Top Row: Badge & Program */}
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                           isIssued
-                            ? 'bg-[#3ECE92]/20 text-[#059669] border border-[#3ECE92]/40'
-                            : 'bg-amber-100/70 text-amber-800 border border-amber-200'
+                            ? 'bg-brand-mint-light text-brand-mint-text'
+                            : 'bg-warning-soft text-warning'
                         }`}
                       >
                         {isIssued ? (
                           <>
-                            <CheckCircle2 className="w-3 h-3 text-[#059669]" />
-                            <span>Issued & Verified</span>
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Issued</span>
                           </>
                         ) : (
                           <>
-                            <Clock className="w-3 h-3 text-amber-700" />
-                            <span>Curriculum In Progress</span>
+                            <Clock className="w-3 h-3" />
+                            <span>In progress</span>
                           </>
                         )}
                       </span>
 
-                      <span className="text-[10px] font-mono text-gray-400">
+                      <span className="text-xs text-muted num">
                         {isIssued ? cert.issueDate : 'Target: Fall 2026'}
                       </span>
                     </div>
 
-                    {/* Certificate Title */}
                     <div>
-                      <h3 className="text-base font-bold text-gray-900 leading-snug">
+                      <h3 className="text-base font-semibold text-ink leading-snug">
                         {cert.title}
                       </h3>
-                      <p className="text-[11px] font-mono text-gray-400 mt-1">
+                      <p className="text-[11px] font-mono text-muted mt-1 num">
                         ID: {cert.credentialId}
                       </p>
                     </div>
 
-                    {/* Honors / Grade Pill */}
-                    <div className="bg-white/80 rounded-xl p-2.5 border border-gray-100 flex items-center justify-between">
-                      <span className="text-[11px] font-medium text-gray-500">Evaluation:</span>
-                      <span className="text-[11px] font-bold text-[#059669]">{cert.grade}</span>
+                    <div className="bg-paper rounded-[var(--radius-control)] px-3 py-2 border border-rule flex items-center justify-between text-xs">
+                      <span className="text-muted">Evaluation</span>
+                      <span className="font-semibold text-brand-mint-text">{cert.grade}</span>
                     </div>
 
-                    {/* Description */}
                     {cert.description && (
-                      <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">
+                      <p className="text-xs text-ink-2 leading-relaxed line-clamp-3">
                         {cert.description}
                       </p>
                     )}
 
-                    {/* Skills Tags */}
                     {cert.skills && cert.skills.length > 0 && (
                       <div className="flex items-center gap-1.5 flex-wrap pt-1">
                         {cert.skills.map((skill) => (
                           <span
                             key={skill}
-                            className="text-[10px] font-medium bg-white text-gray-600 px-2 py-0.5 rounded-md border border-gray-200"
+                            className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
                           >
                             {skill}
                           </span>
@@ -634,24 +609,24 @@ export default function ProfilePage() {
                     )}
                   </div>
 
-                  {/* Card Bottom CTA Actions */}
-                  <div className="pt-4 mt-4 border-t border-gray-200/60 flex items-center gap-2">
+                  <div className="pt-4 mt-4 border-t border-rule flex items-center gap-2">
                     {isIssued ? (
                       <>
                         <button
                           type="button"
                           onClick={() => handleOpenCertificate(cert)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34be83] transition-colors shadow-2xs"
+                          className="flex-1 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>View Certificate</span>
+                          <span>View certificate</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleOpenCertificate(cert)}
-                          className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-white border border-gray-200 transition-colors"
+                          className="h-9 px-3 rounded-[var(--radius-control)] text-ink-2 hover:text-ink hover:bg-paper-3 border border-rule-2 transition-colors cursor-pointer"
                           title="Print or Save PDF"
+                          aria-label="Print or save certificate PDF"
                         >
                           <Download className="w-3.5 h-3.5" />
                         </button>
@@ -659,10 +634,10 @@ export default function ProfilePage() {
                     ) : (
                       <Link
                         href="/assessments"
-                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 transition-colors"
+                        className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-paper hover:bg-paper-3 border border-rule-2 transition-colors whitespace-nowrap"
                       >
-                        <Layers className="w-3.5 h-3.5 text-gray-500" />
-                        <span>View Project Rubrics</span>
+                        <Layers className="w-3.5 h-3.5 text-muted" />
+                        <span>View project rubrics</span>
                       </Link>
                     )}
                   </div>
@@ -670,9 +645,8 @@ export default function ProfilePage() {
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* Certificate Modal */}
         <CertificateModal
           isOpen={isCertificateModalOpen}
           onClose={() => setIsCertificateModalOpen(false)}
@@ -680,7 +654,6 @@ export default function ProfilePage() {
           user={user}
         />
 
-        {/* Edit Profile Modal */}
         <EditProfileModal
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}

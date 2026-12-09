@@ -10,6 +10,7 @@ interface MiniStatCardProps {
   gaugeColor?: string;
   href?: string;
   onClick?: () => void;
+  grouped?: boolean;
 }
 
 export const MiniStatCard: React.FC<MiniStatCardProps> = ({
@@ -17,65 +18,71 @@ export const MiniStatCard: React.FC<MiniStatCardProps> = ({
   subtitle,
   percentage,
   icon,
-  gaugeColor = '#3ECE92',
+  gaugeColor = 'var(--color-accent)',
   href,
   onClick,
+  grouped = false,
 }) => {
-  const size = 44;
-  const strokeWidth = 4;
+  const size = 40;
+  const strokeWidth = 3.5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (Math.min(100, Math.max(0, percentage)) / 100) * circumference;
+  const clamped = Math.min(100, Math.max(0, percentage));
+  const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
   const renderIcon = () => {
+    const cls = 'w-4 h-4 text-muted shrink-0';
     switch (icon) {
       case 'award':
-        return <Award className="w-3.5 h-3.5 text-[#059669]" />;
+        return <Award className={cls} />;
       case 'ticket':
-        return <Ticket className="w-3.5 h-3.5 text-[#059669]" />;
+        return <Ticket className={cls} />;
       case 'book':
-        return <BookOpen className="w-3.5 h-3.5 text-[#059669]" />;
+        return <BookOpen className={cls} />;
       case 'video':
-        return <Video className="w-3.5 h-3.5 text-[#059669]" />;
+        return <Video className={cls} />;
       case 'user-check':
-        return <UserCheck className="w-3.5 h-3.5 text-[#059669]" />;
+        return <UserCheck className={cls} />;
       default:
-        return <Award className="w-3.5 h-3.5 text-[#059669]" />;
+        return <Award className={cls} />;
     }
   };
 
   const cardContent = (
     <div
       onClick={onClick}
-      className={`bg-white rounded-2xl p-3 sm:p-3.5 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] card-hover flex items-center justify-between gap-3 transition-all ${
-        href || onClick ? 'cursor-pointer hover:border-[#3ECE92]/80 hover:shadow-md' : 'hover:border-gray-300'
-      }`}
+      className={`px-4 py-3.5 flex items-center justify-between gap-3 transition-colors ${
+        grouped
+          ? 'bg-transparent hover:bg-paper/70'
+          : 'bg-surface rounded-[var(--radius-card)] border border-rule card-hover'
+      } ${href || onClick ? 'cursor-pointer' : ''}`}
     >
       <div className="flex items-center gap-3 min-w-0">
-        {/* Icon box */}
-        <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]/60 shrink-0">
-          {renderIcon()}
-        </div>
-
+        {renderIcon()}
         <div className="min-w-0">
-          <h4 className="text-xs sm:text-sm font-bold text-gray-800 truncate group-hover:text-emerald-900 transition-colors">
+          <h4 className="text-xs sm:text-sm font-semibold text-ink truncate group-hover:text-brand-mint-text transition-colors">
             {title}
           </h4>
-          <p className="text-[11px] text-gray-400 mt-0.5 font-medium truncate">
+          <p className="text-[11px] text-muted mt-0.5 truncate">
             {subtitle}
           </p>
         </div>
       </div>
 
-      {/* Mini Gauge */}
+      {/* Progress Ring */}
       <div className="relative shrink-0 flex items-center justify-center">
-        <svg width={size} height={size} className="transform -rotate-90">
+        <svg
+          width={size}
+          height={size}
+          className="transform -rotate-90"
+          aria-hidden="true"
+        >
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="#edf0ee"
+            stroke="var(--color-paper-3)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -88,11 +95,11 @@ export const MiniStatCard: React.FC<MiniStatCardProps> = ({
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
-            className="transition-all duration-800 ease-out"
+            className="transition-[stroke-dashoffset] duration-500 ease-out"
           />
         </svg>
-        <span className="absolute text-[11px] font-bold text-gray-800 font-mono">
-          {percentage}%
+        <span className="absolute text-[11px] font-semibold text-ink font-mono num">
+          {clamped}%
         </span>
       </div>
     </div>

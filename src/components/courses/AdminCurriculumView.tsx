@@ -226,28 +226,32 @@ export const AdminCurriculumView: React.FC = () => {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-4 py-3 rounded-xl shadow-2xl border border-gray-800 flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300">
-          <div className="w-6 h-6 rounded-full bg-[#3ECE92]/20 flex items-center justify-center">
-            <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+        >
+          <div className="w-6 h-6 rounded-full bg-brand-mint/20 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
           </div>
           <span className="text-xs font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* Program Header & Action Bar */}
-      <div className="bg-white rounded-2xl p-6 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="forest-nano rounded-[var(--radius-card)] p-6 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]">
-              <Layers className="w-3.5 h-3.5" />
-              Flagship Curriculum • {activeCourse.code}
+          <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-mono font-semibold bg-brand-mint text-brand-dark">
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              Flagship Curriculum / {activeCourse.code}
             </span>
-            <span className="text-xs text-gray-400 font-mono">• 3 Professional Certifications</span>
+            <span className="text-xs text-brand-dark-ink/70 font-mono">4 Professional Certifications</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111614]">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-dark-ink">
             {activeCourse.title}
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1 max-w-2xl">
             {activeCourse.description}
           </p>
         </div>
@@ -257,70 +261,71 @@ export const AdminCurriculumView: React.FC = () => {
           <Link
             href={`/courses/${activeCourse.id}`}
             id="admin-launch-classroom-btn"
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200/80 shadow-xs transition-all active:scale-95"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors"
             title="Preview Learner Classroom & Video Player"
           >
-            <Play className="w-3.5 h-3.5 text-[#059669]" />
+            <Play className="w-3.5 h-3.5 text-brand-mint" aria-hidden="true" />
             <span>Classroom View</span>
           </Link>
 
           <button
+            type="button"
             onClick={() => setIsAddModuleModalOpen(true)}
             id="admin-add-module-btn"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#121614] hover:bg-black shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#3ECE92]" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Add Module</span>
           </button>
         </div>
       </div>
 
-      {/* Program Statistics Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="text-[11px] text-gray-400 font-mono font-semibold uppercase tracking-wider">
+      {/* Unified 4-Column Program Statistics Ledger */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 bg-surface rounded-[var(--radius-card)] border border-rule divide-y sm:divide-y-0 sm:divide-x divide-rule overflow-hidden">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs text-muted font-medium">
             Total Modules
           </div>
-          <div className="text-2xl font-bold font-mono text-gray-900 mt-1">
+          <div className="text-2xl font-bold font-mono text-ink mt-1 num">
             {modules.length}
           </div>
-          <div className="text-[11px] text-[#059669] font-medium mt-0.5">
+          <div className="text-xs text-brand-mint-text font-medium mt-0.5">
             12-Week Executive Roadmap
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="text-[11px] text-gray-400 font-mono font-semibold uppercase tracking-wider">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs text-muted font-medium">
             Sub-modules / Lessons
           </div>
-          <div className="text-2xl font-bold font-mono text-gray-900 mt-1">
+          <div className="text-2xl font-bold font-mono text-ink mt-1 num">
             {totalLessons}
           </div>
-          <div className="text-[11px] text-gray-500 font-medium mt-0.5">
+          <div className="text-xs text-ink-2 font-medium mt-0.5">
             Structured Syllabus Units
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="text-[11px] text-gray-400 font-mono font-semibold uppercase tracking-wider">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs text-muted font-medium">
             Enrolled Learners
           </div>
-          <div className="text-2xl font-bold font-mono text-gray-900 mt-1">
+          <div className="text-2xl font-bold font-mono text-ink mt-1 num">
             {activeCourse.enrolledStudentsCount || 148}
           </div>
-          <div className="text-[11px] text-blue-600 font-medium mt-0.5">
+          <div className="text-xs text-info font-medium mt-0.5">
             Active Cohort 2026
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="text-[11px] text-gray-400 font-mono font-semibold uppercase tracking-wider">
+        <div className="p-4 sm:p-5">
+          <div className="text-xs text-muted font-medium">
             Cohort Benchmark Progress
           </div>
-          <div className="text-2xl font-bold font-mono text-[#059669] mt-1">
+          <div className="text-2xl font-bold font-mono text-brand-mint-text mt-1 num">
             {courseProgress}%
           </div>
-          <div className="text-[11px] text-gray-500 font-mono mt-0.5">
+          <div className="text-xs text-ink-2 font-mono mt-0.5 num">
             {completedLessonsCount}/{totalLessons} completed
           </div>
         </div>
@@ -331,26 +336,26 @@ export const AdminCurriculumView: React.FC = () => {
         {modules.map((module) => (
           <div
             key={module.id}
-            className="bg-white rounded-2xl border border-[#eaedf0] shadow-xs overflow-hidden"
+            className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden"
           >
-            {/* Module Header Bar (Matching Assessment page style) */}
-            <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gray-50/40">
+            {/* Module Header Bar */}
+            <div className="p-6 border-b border-rule flex flex-col md:flex-row md:items-center justify-between gap-4 bg-paper-2">
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-extrabold text-[#059669] bg-[#e8f8f0] px-2.5 py-0.5 rounded-md">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-xs font-semibold text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-[var(--radius-control)]">
                     Module {module.moduleNumber} ({module.weeks})
                   </span>
                   {module.certificationName && (
-                    <span className="text-xs text-gray-500 font-mono">
-                      • {module.certificationName}
+                    <span className="text-xs text-ink-2 font-mono">
+                      {module.certificationName}
                     </span>
                   )}
-                  <span className="text-[11px] font-mono text-gray-400">
-                    • {module.submodules.length} Sub-modules
+                  <span className="text-xs font-mono text-muted num">
+                    {module.submodules.length} Sub-modules
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">{module.title}</h3>
-                <p className="text-xs text-gray-500 max-w-3xl leading-relaxed">
+                <h3 className="text-lg font-bold text-ink">{module.title}</h3>
+                <p className="text-xs text-ink-2 max-w-3xl leading-relaxed">
                   {module.subtitle}
                 </p>
               </div>
@@ -358,71 +363,76 @@ export const AdminCurriculumView: React.FC = () => {
               {/* Module Action CTAs */}
               <div className="flex items-center gap-2 shrink-0">
                 <button
+                  type="button"
                   onClick={() => handleOpenAddSubmodule(module.id)}
                   id={`admin-add-subpart-btn-${module.id}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-gray-900 bg-white border border-gray-200 hover:bg-gray-100 shadow-xs transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-control)] text-xs font-bold text-ink bg-surface border border-rule hover:bg-paper-3 transition-colors"
                   title="Add Sub-module under this module"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#059669]" />
+                  <Plus className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
                   <span>Add Sub-Module</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => handleOpenEditModule(module)}
-                  className="p-2 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors border border-gray-200 bg-white"
+                  className="p-2 rounded-[var(--radius-control)] text-ink-2 hover:text-ink hover:bg-paper-3 transition-colors border border-rule bg-surface"
                   title="Edit Module Details"
+                  aria-label={`Edit module ${module.title}`}
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
+                  <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => handleDeleteModule(module)}
-                  className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors border border-rose-200 bg-white"
+                  className="p-2 rounded-[var(--radius-control)] text-error hover:bg-error-soft transition-colors border border-error/25 bg-surface"
                   title="Delete Module"
+                  aria-label={`Delete module ${module.title}`}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* Sub-modules List (Identical in structure to assessment page) */}
-            <div className="divide-y divide-gray-100">
+            {/* Sub-modules List */}
+            <div className="divide-y divide-rule">
               {module.submodules.length === 0 ? (
-                <div className="p-8 text-center text-gray-400 text-xs">
-                  No sub-modules added yet. Click &ldquo;+ Add Sub-Module&rdquo; above to create syllabus units.
+                <div className="p-8 text-center text-muted text-xs">
+                  No sub-modules added yet. Click &ldquo;Add Sub-Module&rdquo; above to create syllabus units.
                 </div>
               ) : (
                 module.submodules.map((subpart) => (
                   <div
                     key={subpart.id}
-                    className="p-5 flex flex-col md:flex-row md:items-start justify-between gap-4 hover:bg-gray-50/50 transition-colors"
+                    className="p-5 flex flex-col md:flex-row md:items-start justify-between gap-4 hover:bg-paper-2 transition-colors"
                   >
                     <div className="space-y-1.5 max-w-2xl">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold bg-gray-100 px-2 py-0.5 rounded text-gray-700">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs font-bold bg-paper-2 px-2 py-0.5 rounded-[var(--radius-control)] border border-rule text-ink num">
                           Part {subpart.subpartCode}
                         </span>
-                        <h4 className="text-sm font-bold text-gray-900">
+                        <h4 className="text-sm font-bold text-ink">
                           {subpart.title}
                         </h4>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-mono text-gray-400 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
-                          <Clock className="w-3 h-3 text-gray-400" />
+                        <span className="inline-flex items-center gap-1 text-xs font-mono text-muted bg-paper-2 px-2 py-0.5 rounded-[var(--radius-control)] border border-rule">
+                          <Clock className="w-3 h-3 text-muted" aria-hidden="true" />
                           {subpart.duration}
                         </span>
                         {subpart.type && (
-                          <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-info-soft text-info">
                             {subpart.type}
                           </span>
                         )}
                         {subpart.videoUrl && getVideoEmbedInfo(subpart.videoUrl).isValid && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                            <Video className="w-3 h-3 text-rose-600" />
+                          <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-error-soft text-error">
+                            <Video className="w-3 h-3" aria-hidden="true" />
                             {getVideoEmbedInfo(subpart.videoUrl).provider === 'youtube' ? 'YouTube Embedded' : 'Video Linked'}
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-gray-600 leading-relaxed">
+                      <p className="text-xs text-ink-2 leading-relaxed">
                         {subpart.description}
                       </p>
 
@@ -432,9 +442,9 @@ export const AdminCurriculumView: React.FC = () => {
                           {subpart.takeaways.map((takeaway, idx) => (
                             <span
                               key={idx}
-                              className="inline-flex items-center gap-1 text-[10px] font-mono bg-[#f4f6f5] text-gray-700 px-2 py-0.5 rounded-md border border-gray-200/60"
+                              className="inline-flex items-center gap-1 text-xs font-mono bg-paper-2 text-ink-2 px-2 py-0.5 rounded-[var(--radius-control)] border border-rule"
                             >
-                              <Check className="w-2.5 h-2.5 text-[#059669]" />
+                              <Check className="w-3 h-3 text-brand-mint-text" aria-hidden="true" />
                               {takeaway}
                             </span>
                           ))}
@@ -446,27 +456,31 @@ export const AdminCurriculumView: React.FC = () => {
                     <div className="flex items-center gap-2 self-start md:self-center shrink-0">
                       <Link
                         href={`/courses/${activeCourse.id}?lesson=${subpart.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[var(--radius-control)] text-xs font-semibold bg-paper-2 hover:bg-paper-3 border border-rule text-ink transition-colors"
                         title="View Lesson in Classroom"
                       >
-                        <Play className="w-3 h-3 text-[#059669]" />
+                        <Play className="w-3 h-3 text-brand-mint-text" aria-hidden="true" />
                         <span>Preview</span>
                       </Link>
 
                       <button
+                        type="button"
                         onClick={() => handleOpenEditSubmodule(subpart)}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                        className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 transition-colors"
                         title="Edit Sub-module"
+                        aria-label={`Edit sub-module ${subpart.title}`}
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => handleDeleteSubmodule(subpart)}
-                        className="p-1.5 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft transition-colors"
                         title="Delete Sub-module"
+                        aria-label={`Delete sub-module ${subpart.title}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -479,29 +493,38 @@ export const AdminCurriculumView: React.FC = () => {
 
       {/* ================= MODAL 1: ADD MODULE ================= */}
       {isAddModuleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center text-[#059669]">
-                  <Layers className="w-4 h-4" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="curriculum-add-module-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-200"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full p-6 shadow-lg space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[var(--radius-control)] bg-brand-mint-light flex items-center justify-center text-brand-mint-text">
+                  <Layers className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Add Course Module</h3>
-                  <p className="text-[11px] text-gray-400">Expand the curriculum hierarchy</p>
+                  <h3 id="curriculum-add-module-title" className="text-base font-bold text-ink">
+                    Add Course Module
+                  </h3>
+                  <p className="text-xs text-muted">Expand the curriculum hierarchy</p>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close add course module modal"
                 onClick={() => setIsAddModuleModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateModule} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Module Title *
                 </label>
                 <input
@@ -510,12 +533,12 @@ export const AdminCurriculumView: React.FC = () => {
                   placeholder="e.g. AI-Native Project Management"
                   value={newModTitle}
                   onChange={(e) => setNewModTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Subtitle / Learning Scope *
                 </label>
                 <textarea
@@ -524,27 +547,27 @@ export const AdminCurriculumView: React.FC = () => {
                   placeholder="e.g. Lead AI-powered projects. Deliver outcomes, not just plans."
                   value={newModSubtitle}
                   onChange={(e) => setNewModSubtitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Weeks Duration *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Weeks 9–12"
+                    placeholder="e.g. Weeks 9-12"
                     value={newModWeeks}
                     onChange={(e) => setNewModWeeks(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Certification Tag
                   </label>
                   <input
@@ -552,22 +575,22 @@ export const AdminCurriculumView: React.FC = () => {
                     placeholder="e.g. AI-Native PM Certified"
                     value={newModCert}
                     onChange={(e) => setNewModCert(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setIsAddModuleModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 font-medium"
+                  className="px-4 py-2 rounded-[var(--radius-control)] text-ink-2 hover:bg-paper-2 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#121614] hover:bg-black text-white font-bold transition-all"
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors"
                 >
                   Create Module
                 </button>
@@ -579,31 +602,38 @@ export const AdminCurriculumView: React.FC = () => {
 
       {/* ================= MODAL 2: EDIT MODULE ================= */}
       {editingModule && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center text-[#059669]">
-                  <Edit2 className="w-4 h-4" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="curriculum-edit-module-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-200"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full p-6 shadow-lg space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[var(--radius-control)] bg-brand-mint-light flex items-center justify-center text-brand-mint-text">
+                  <Edit2 className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">
+                  <h3 id="curriculum-edit-module-title" className="text-base font-bold text-ink">
                     Edit Module {editingModule.moduleNumber}
                   </h3>
-                  <p className="text-[11px] text-gray-400">Update module parameters</p>
+                  <p className="text-xs text-muted">Update module parameters</p>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close edit module modal"
                 onClick={() => setEditingModule(null)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEditModule} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Module Title *
                 </label>
                 <input
@@ -611,12 +641,12 @@ export const AdminCurriculumView: React.FC = () => {
                   required
                   value={editModTitle}
                   onChange={(e) => setEditModTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Subtitle / Learning Scope *
                 </label>
                 <textarea
@@ -624,13 +654,13 @@ export const AdminCurriculumView: React.FC = () => {
                   rows={2}
                   value={editModSubtitle}
                   onChange={(e) => setEditModSubtitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Weeks Duration *
                   </label>
                   <input
@@ -638,34 +668,34 @@ export const AdminCurriculumView: React.FC = () => {
                     required
                     value={editModWeeks}
                     onChange={(e) => setEditModWeeks(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Certification Tag
                   </label>
                   <input
                     type="text"
                     value={editModCert}
                     onChange={(e) => setEditModCert(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setEditingModule(null)}
-                  className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 font-medium"
+                  className="px-4 py-2 rounded-[var(--radius-control)] text-ink-2 hover:bg-paper-2 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#121614] hover:bg-black text-white font-bold transition-all"
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors"
                 >
                   Save Changes
                 </button>
@@ -677,37 +707,46 @@ export const AdminCurriculumView: React.FC = () => {
 
       {/* ================= MODAL 3: ADD SUB-MODULE ================= */}
       {isAddSubmoduleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center text-[#059669]">
-                  <Plus className="w-4 h-4" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="curriculum-add-submodule-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-200"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full p-6 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[var(--radius-control)] bg-brand-mint-light flex items-center justify-center text-brand-mint-text">
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Add Sub-Module / Lesson</h3>
-                  <p className="text-[11px] text-gray-400">
+                  <h3 id="curriculum-add-submodule-title" className="text-base font-bold text-ink">
+                    Add Sub-Module / Lesson
+                  </h3>
+                  <p className="text-xs text-muted">
                     Create a new syllabus unit beneath the selected module
                   </p>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close add sub-module modal"
                 onClick={() => setIsAddSubmoduleModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateSubmodule} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Target Module *
                 </label>
                 <select
                   value={selectedModuleIdForSub}
                   onChange={(e) => setSelectedModuleIdForSub(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] bg-surface"
                 >
                   {modules.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -718,7 +757,7 @@ export const AdminCurriculumView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Sub-Module Title *
                 </label>
                 <input
@@ -727,13 +766,13 @@ export const AdminCurriculumView: React.FC = () => {
                   placeholder="e.g. Context Engineering & Structured Prompting"
                   value={newSubTitle}
                   onChange={(e) => setNewSubTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
-                  Description & Learning Scope *
+                <label className="block text-ink-2 font-semibold mb-1">
+                  Description &amp; Learning Scope *
                 </label>
                 <textarea
                   required
@@ -741,13 +780,13 @@ export const AdminCurriculumView: React.FC = () => {
                   placeholder="Explain what the learner will build, understand, or execute in this lesson."
                   value={newSubDesc}
                   onChange={(e) => setNewSubDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Duration (e.g. 45m, 1h 15m) *
                   </label>
                   <input
@@ -756,18 +795,18 @@ export const AdminCurriculumView: React.FC = () => {
                     placeholder="45m"
                     value={newSubDuration}
                     onChange={(e) => setNewSubDuration(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Content Type
                   </label>
                   <select
                     value={newSubType}
                     onChange={(e) => setNewSubType(e.target.value as typeof newSubType)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] bg-surface"
                   >
                     <option value="video">Video Lecture</option>
                     <option value="interactive">Interactive Build</option>
@@ -779,7 +818,7 @@ export const AdminCurriculumView: React.FC = () => {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-gray-700 font-semibold">
+                  <label className="block text-ink-2 font-semibold">
                     Video URL (YouTube, Vimeo, Loom)
                   </label>
                   {toYouTubeEmbedUrl(newSubVideoUrl) && newSubVideoUrl !== toYouTubeEmbedUrl(newSubVideoUrl) && (
@@ -789,9 +828,9 @@ export const AdminCurriculumView: React.FC = () => {
                         const embed = toYouTubeEmbedUrl(newSubVideoUrl);
                         if (embed) setNewSubVideoUrl(embed);
                       }}
-                      className="text-[11px] font-mono font-bold text-[#059669] hover:underline flex items-center gap-1"
+                      className="text-xs font-mono font-bold text-brand-mint-text hover:underline flex items-center gap-1"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
                       Auto-Format Embed
                     </button>
                   )}
@@ -813,20 +852,20 @@ export const AdminCurriculumView: React.FC = () => {
                       setNewSubVideoUrl(embed);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
                 {getVideoEmbedInfo(newSubVideoUrl).isValid ? (
                   <div className="space-y-1 pt-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80">
+                    <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1 rounded-[var(--radius-control)] border border-success/25">
                       <span className="flex items-center gap-1 font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         Embed Link Created for Platform
                       </span>
-                      <span className="text-[10px] text-emerald-600 truncate max-w-[200px]">
+                      <span className="text-xs text-success truncate max-w-[200px]">
                         {getVideoEmbedInfo(newSubVideoUrl).embedUrl}
                       </span>
                     </div>
-                    <div className="rounded-xl overflow-hidden border border-gray-200 bg-black aspect-video max-h-48 w-full mt-1.5 shadow-inner">
+                    <div className="rounded-[var(--radius-control)] overflow-hidden border border-rule bg-brand-dark aspect-video max-h-48 w-full mt-1.5">
                       <iframe
                         src={getVideoEmbedInfo(newSubVideoUrl).embedUrl}
                         title="New Sub-module Video Preview"
@@ -837,14 +876,14 @@ export const AdminCurriculumView: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-xs text-muted">
                     Paste any YouTube URL (watch, share, shorts) to automatically generate an embedded player for learners.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Key Takeaways (one per line)
                 </label>
                 <textarea
@@ -852,21 +891,21 @@ export const AdminCurriculumView: React.FC = () => {
                   placeholder="The CTID Framework&#10;System prompts and role engineering&#10;Prompt library management"
                   value={newSubTakeaways}
                   onChange={(e) => setNewSubTakeaways(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setIsAddSubmoduleModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 font-medium"
+                  className="px-4 py-2 rounded-[var(--radius-control)] text-ink-2 hover:bg-paper-2 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#121614] hover:bg-black text-white font-bold transition-all"
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors"
                 >
                   Add Sub-Module
                 </button>
@@ -878,31 +917,38 @@ export const AdminCurriculumView: React.FC = () => {
 
       {/* ================= MODAL 4: EDIT SUB-MODULE ================= */}
       {editingSubmodule && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center text-[#059669]">
-                  <Edit2 className="w-4 h-4" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="curriculum-edit-submodule-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-200"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full p-6 shadow-lg space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-[var(--radius-control)] bg-brand-mint-light flex items-center justify-center text-brand-mint-text">
+                  <Edit2 className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">
+                  <h3 id="curriculum-edit-submodule-title" className="text-base font-bold text-ink">
                     Edit Part {editingSubmodule.subpartCode}
                   </h3>
-                  <p className="text-[11px] text-gray-400">Update sub-module details</p>
+                  <p className="text-xs text-muted">Update sub-module details</p>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close edit sub-module modal"
                 onClick={() => setEditingSubmodule(null)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEditSubmodule} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Sub-Module Title *
                 </label>
                 <input
@@ -910,12 +956,12 @@ export const AdminCurriculumView: React.FC = () => {
                   required
                   value={editSubTitle}
                   onChange={(e) => setEditSubTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Description *
                 </label>
                 <textarea
@@ -923,13 +969,13 @@ export const AdminCurriculumView: React.FC = () => {
                   rows={2}
                   value={editSubDesc}
                   onChange={(e) => setEditSubDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Duration *
                   </label>
                   <input
@@ -937,18 +983,18 @@ export const AdminCurriculumView: React.FC = () => {
                     required
                     value={editSubDuration}
                     onChange={(e) => setEditSubDuration(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-semibold mb-1">
+                  <label className="block text-ink-2 font-semibold mb-1">
                     Content Type
                   </label>
                   <select
                     value={editSubType}
                     onChange={(e) => setEditSubType(e.target.value as typeof editSubType)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] bg-surface"
                   >
                     <option value="video">Video Lecture</option>
                     <option value="interactive">Interactive Build</option>
@@ -960,7 +1006,7 @@ export const AdminCurriculumView: React.FC = () => {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-gray-700 font-semibold">
+                  <label className="block text-ink-2 font-semibold">
                     Video URL (YouTube Embed / Stream)
                   </label>
                   {toYouTubeEmbedUrl(editSubVideoUrl) && editSubVideoUrl !== toYouTubeEmbedUrl(editSubVideoUrl) && (
@@ -970,9 +1016,9 @@ export const AdminCurriculumView: React.FC = () => {
                         const embed = toYouTubeEmbedUrl(editSubVideoUrl);
                         if (embed) setEditSubVideoUrl(embed);
                       }}
-                      className="text-[11px] font-mono font-bold text-[#059669] hover:underline flex items-center gap-1"
+                      className="text-xs font-mono font-bold text-brand-mint-text hover:underline flex items-center gap-1"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
                       Auto-Format Embed
                     </button>
                   )}
@@ -995,21 +1041,21 @@ export const AdminCurriculumView: React.FC = () => {
                       showToast('Converted to YouTube embed link!');
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
                 {getVideoEmbedInfo(editSubVideoUrl).isValid ? (
                   <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80">
+                    <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1 rounded-[var(--radius-control)] border border-success/25">
                       <span className="flex items-center gap-1.5 font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         YouTube Embed Link Created
                       </span>
-                      <span className="text-[10px] text-emerald-600 truncate max-w-[220px]">
+                      <span className="text-xs text-success truncate max-w-[220px]">
                         {getVideoEmbedInfo(editSubVideoUrl).embedUrl}
                       </span>
                     </div>
                     {/* Live Preview Embed */}
-                    <div className="rounded-xl overflow-hidden border border-gray-200 bg-black aspect-video max-h-52 w-full shadow-inner">
+                    <div className="rounded-[var(--radius-control)] overflow-hidden border border-rule bg-brand-dark aspect-video max-h-52 w-full">
                       <iframe
                         src={getVideoEmbedInfo(editSubVideoUrl).embedUrl}
                         title="Live Platform Embed Preview"
@@ -1020,35 +1066,35 @@ export const AdminCurriculumView: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-xs text-muted">
                     Paste any YouTube URL (watch, share, shorts) to automatically generate an embedded player for learners.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">
+                <label className="block text-ink-2 font-semibold mb-1">
                   Key Takeaways (one per line)
                 </label>
                 <textarea
                   rows={3}
                   value={editSubTakeaways}
                   onChange={(e) => setEditSubTakeaways(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setEditingSubmodule(null)}
-                  className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 font-medium"
+                  className="px-4 py-2 rounded-[var(--radius-control)] text-ink-2 hover:bg-paper-2 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#121614] hover:bg-black text-white font-bold transition-all"
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors"
                 >
                   Save Changes
                 </button>

@@ -217,134 +217,123 @@ export default function SupportPage() {
   return (
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
-        {/* Toast Notification */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-4 py-3 rounded-2xl shadow-2xl border border-gray-800 flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300">
-            <div className="w-6 h-6 rounded-full bg-[#3ECE92]/20 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
-            </div>
+          <div className="fixed bottom-6 right-6 z-50 bg-brand-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg border border-brand-mint/30 flex items-center gap-3">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint shrink-0" />
             <span className="text-xs font-medium">{toastMessage}</span>
           </div>
         )}
 
-        {/* Header Banner */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold ${
-                  isAdmin
-                    ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                    : 'bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]'
-                }`}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark"
               >
                 {isAdmin ? <Shield className="w-3.5 h-3.5" /> : <Ticket className="w-3.5 h-3.5" />}
-                {isAdmin ? 'Faculty & Admin Helpdesk Console' : 'Learner Support & Academic Helpdesk'}
+                {isAdmin ? 'Faculty helpdesk' : 'Learner support'}
               </span>
-              <span className="text-xs text-gray-400 font-mono">• Realtime Synchronized</span>
+              <span className="text-xs text-brand-dark-ink/70">Live sync</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111614]">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
               {isAdmin ? 'Faculty Resolution Center' : 'Support & Help Desk'}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 max-w-2xl leading-relaxed">
               {isAdmin
-                ? 'Review learner queries, update investigation status, provide official faculty guidance, and track satisfaction ratings across cohorts.'
-                : 'Submit academic queries, resolve access permissions, or report technical lecture issues. Faculty responses are tracked with full satisfaction reviews.'}
+                ? 'Review learner queries, update investigation status, provide faculty guidance, and track satisfaction ratings.'
+                : 'Submit academic queries, resolve access issues, or report technical problems with faculty tracking.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
+              type="button"
               onClick={() => refreshTickets()}
-              title="Refresh tickets from database"
-              className="p-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
+              title="Refresh tickets"
+              aria-label="Refresh tickets"
+              className="h-9 px-3 rounded-[var(--radius-control)] frosted-glass-dark hover:border-brand-mint/45 text-brand-dark-ink transition-colors cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#3ECE92]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin text-brand-mint' : ''}`} />
             </button>
 
             <button
+              type="button"
               id="create-new-ticket-btn"
               onClick={() => setShowNewModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#121614] text-white hover:bg-black transition-all shadow-xs active:scale-95"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark hover:bg-brand-mint-hover transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Plus className="w-4 h-4 text-[#3ECE92]" />
-              <span>Create New Ticket</span>
+              <Plus className="w-4 h-4" />
+              <span>Create ticket</span>
             </button>
           </div>
         </div>
 
-        {/* Quick KPI Stat Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white p-4 rounded-2xl border border-[#eaedf0] shadow-xs flex items-center justify-between">
+        {/* Unified 4-Column KPI Strip */}
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule overflow-hidden">
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-gray-500">
-                {isAdmin ? 'Total Tickets' : 'My Total Tickets'}
+              <p className="text-xs font-medium text-ink-2">
+                {isAdmin ? 'Total tickets' : 'My total tickets'}
               </p>
-              <p className="text-xl font-bold text-gray-900 mt-0.5">{displayTotal}</p>
+              <p className="text-2xl font-semibold text-ink mt-1 font-mono num">{displayTotal}</p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center">
-              <Ticket className="w-4 h-4 text-gray-600" />
-            </div>
+            <Ticket className="w-4 h-4 text-muted shrink-0" />
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-[#eaedf0] shadow-xs flex items-center justify-between">
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-amber-700">
-                {isAdmin ? 'Open Tickets' : 'My Open Tickets'}
+              <p className="text-xs font-medium text-warning">
+                {isAdmin ? 'Open tickets' : 'My open tickets'}
               </p>
-              <p className="text-xl font-bold text-amber-800 mt-0.5">{displayOpen}</p>
+              <p className="text-2xl font-semibold text-ink mt-1 font-mono num">{displayOpen}</p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center border border-amber-200">
-              <AlertCircle className="w-4 h-4 text-amber-600" />
-            </div>
+            <AlertCircle className="w-4 h-4 text-warning shrink-0" />
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-[#eaedf0] shadow-xs flex items-center justify-between">
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-blue-700">Under Review</p>
-              <p className="text-xl font-bold text-blue-800 mt-0.5">{displayUnderReview}</p>
+              <p className="text-xs font-medium text-info">Under review</p>
+              <p className="text-2xl font-semibold text-ink mt-1 font-mono num">{displayUnderReview}</p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center border border-blue-200">
-              <Clock className="w-4 h-4 text-blue-600" />
-            </div>
+            <Clock className="w-4 h-4 text-info shrink-0" />
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-[#eaedf0] shadow-xs flex items-center justify-between">
+          <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-[#059669]">
+              <p className="text-xs font-medium text-brand-mint-text">
                 {isAdmin ? 'Completed' : 'Resolved'}
               </p>
-              <p className="text-xl font-bold text-[#059669] mt-0.5">{displayCompleted}</p>
+              <p className="text-2xl font-semibold text-ink mt-1 font-mono num">{displayCompleted}</p>
             </div>
-            <div className="w-8 h-8 rounded-xl bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]">
-              <CheckCircle2 className="w-4 h-4 text-[#059669]" />
-            </div>
+            <CheckCircle2 className="w-4 h-4 text-brand-mint-text shrink-0" />
           </div>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="bg-white rounded-2xl p-4 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="bg-surface rounded-[var(--radius-card)] p-4 border border-rule flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               id="ticket-search-input"
-              placeholder={isAdmin ? "Search by ID, student, keyword, or course..." : "Search your tickets by ID, keyword, or course..."}
+              placeholder={isAdmin ? 'Search by ID, student, keyword, or course…' : 'Search your tickets…'}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#f8faf9] text-xs sm:text-sm text-gray-900 rounded-xl pl-9 pr-4 py-2.5 border border-gray-200/70 focus:outline-none focus:border-[#3ECE92]"
+              className="w-full h-9 bg-paper text-xs sm:text-sm text-ink placeholder:text-muted rounded-[var(--radius-control)] pl-9 pr-4 border border-rule-2 field-input"
+              aria-label="Search support tickets"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {(['All', 'Open', 'Under Review', 'Completed', 'Rejected'] as const).map((status) => (
               <button
+                type="button"
                 key={status}
                 onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`h-8 px-3 rounded-[var(--radius-control)] text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   statusFilter === status
-                    ? 'bg-[#121614] text-white shadow-xs'
-                    : 'bg-[#f4f6f5] text-gray-600 hover:text-gray-900'
+                    ? 'bg-brand-dark text-brand-dark-ink font-semibold'
+                    : 'bg-paper-3 text-ink-2 hover:text-ink'
                 }`}
               >
                 {status}
@@ -356,33 +345,35 @@ export default function SupportPage() {
         {/* Tickets Roster List */}
         <div className="space-y-3" id="tickets-list-container">
           {filteredTickets.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 text-center border border-[#eaedf0] shadow-xs">
-              <HelpCircle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-base font-semibold text-gray-800">
+            <div className="bg-surface rounded-[var(--radius-card)] p-12 text-center border border-rule">
+              <HelpCircle className="w-10 h-10 text-muted mx-auto mb-3 opacity-60" />
+              <p className="text-base font-semibold text-ink">
                 {baseTickets.length === 0 ? 'No tickets submitted yet' : 'No tickets found'}
               </p>
-              <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
+              <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
                 {baseTickets.length === 0
-                  ? 'You have not submitted any support tickets. Click "Create New Ticket" to report an issue or ask a question.'
-                  : 'No tickets match your filter criteria. Try clearing filters or submit a new query.'}
+                  ? 'You have not submitted any support tickets yet.'
+                  : 'No tickets match your filter criteria.'}
               </p>
               {baseTickets.length > 0 ? (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearch('');
                     setStatusFilter('All');
                   }}
-                  className="mt-4 text-xs font-semibold text-[#059669] hover:underline"
+                  className="mt-4 text-xs font-semibold text-brand-mint-text hover:underline cursor-pointer"
                 >
                   Reset all filters
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => setShowNewModal(true)}
-                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#121614] text-white hover:bg-black transition-colors"
+                  className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#3ECE92]" />
-                  <span>Create Your First Ticket</span>
+                  <Plus className="w-3.5 h-3.5 text-brand-mint" />
+                  <span>Create your first ticket</span>
                 </button>
               )}
             </div>
@@ -391,83 +382,79 @@ export default function SupportPage() {
               const isOpen = ticket.status === 'Open';
               const isUnderReview = ticket.status === 'Under Review' || ticket.status === 'In Progress';
               const isCompleted = ticket.status === 'Completed' || ticket.status === 'Resolved';
-              const isRejected = ticket.status === 'Rejected';
 
               return (
                 <div
                   key={ticket.id}
                   id={`ticket-card-${ticket.ticketCode || ticket.ticketId}`}
                   onClick={() => handleOpenTicket(ticket)}
-                  className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] card-hover cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all"
+                  className="bg-surface rounded-[var(--radius-card)] p-5 border border-rule card-hover cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-4 group"
                 >
-                  <div className="space-y-2 flex-1">
-                    {/* Header line: Ticket Code, Status, Priority, Course */}
+                  <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-mono font-bold text-gray-900 bg-gray-100 px-2.5 py-0.5 rounded-lg border border-gray-200">
+                      <span className="text-xs font-mono font-semibold text-ink bg-paper-3 px-2.5 py-0.5 rounded-[6px]">
                         {ticket.ticketCode || ticket.ticketId}
                       </span>
 
                       <span
-                        className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                           isOpen
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                            ? 'bg-warning-soft text-warning'
                             : isUnderReview
-                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                            ? 'bg-info-soft text-info'
                             : isCompleted
-                            ? 'bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                            ? 'bg-brand-mint-light text-brand-mint-text'
+                            : 'bg-error-soft text-error'
                         }`}
                       >
                         {ticket.status}
                       </span>
 
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded-[6px] ${
                           ticket.priority === 'High'
-                            ? 'bg-rose-50 text-rose-700'
+                            ? 'bg-error-soft text-error'
                             : ticket.priority === 'Medium'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-gray-100 text-gray-600'
+                            ? 'bg-warning-soft text-warning'
+                            : 'bg-paper-3 text-ink-2'
                         }`}
                       >
-                        {ticket.priority} Priority
+                        {ticket.priority} priority
                       </span>
 
-                      <span className="text-[11px] text-gray-400 font-medium">
-                        {ticket.course} • {ticket.category}
+                      <span className="text-xs text-muted">
+                        {ticket.course} ({ticket.category})
                       </span>
                     </div>
 
-                    {/* Subject & Description */}
                     <div>
-                      <h3 className="text-sm font-bold text-gray-900 group-hover:text-[#059669] transition-colors">
+                      <h3 className="text-sm font-semibold text-ink group-hover:text-brand-mint-text transition-colors">
                         {ticket.subject}
                       </h3>
-                      <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">
+                      <p className="text-xs text-muted line-clamp-1 mt-0.5">
                         {ticket.description}
                       </p>
                     </div>
 
-                    {/* Meta Indicators: Student, Faculty remarks, Student satisfaction */}
-                    <div className="flex items-center gap-3 text-[11px] text-gray-400 pt-1 flex-wrap">
-                      <span className="flex items-center gap-1.5 text-gray-600 font-medium">
-                        <User className="w-3 h-3 text-gray-400" />
+                    <div className="flex items-center gap-3 text-xs text-muted pt-1 flex-wrap">
+                      <span className="flex items-center gap-1.5 text-ink-2 font-medium">
+                        <User className="w-3.5 h-3.5 text-muted" />
                         {ticket.studentName || 'Learner'}
                       </span>
 
                       {ticket.adminRemarks && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#059669] bg-[#e8f8f0] px-2 py-0.5 rounded-md">
-                          <CheckCircle2 className="w-3 h-3 text-[#059669]" />
-                          Faculty Responded
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-mint-text bg-brand-mint-light px-2 py-0.5 rounded-full">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Faculty responded
                         </span>
                       )}
 
                       {ticket.studentFeedback && (
                         <span
-                          className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                          className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
                             ticket.studentFeedback === 'Satisfied'
-                              ? 'text-[#059669] bg-[#e8f8f0]'
-                              : 'text-amber-700 bg-amber-50 border border-amber-200'
+                              ? 'text-brand-mint-text bg-brand-mint-light'
+                              : 'text-warning bg-warning-soft'
                           }`}
                         >
                           {ticket.studentFeedback === 'Satisfied' ? (
@@ -481,17 +468,16 @@ export default function SupportPage() {
                     </div>
                   </div>
 
-                  {/* Right side stats */}
-                  <div className="flex items-center gap-4 text-xs text-gray-400 shrink-0 self-end md:self-center">
-                    <span className="flex items-center gap-1 font-mono">
+                  <div className="flex items-center gap-4 text-xs text-muted shrink-0 self-end md:self-center">
+                    <span className="flex items-center gap-1 font-mono num">
                       <Clock className="w-3.5 h-3.5" />
                       {ticket.createdAt}
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1 num">
                       <MessageCircle className="w-3.5 h-3.5" />
                       {ticket.repliesCount}
                     </span>
-                    <ChevronRight className="w-4 h-4 text-gray-300" />
+                    <ChevronRight className="w-4 h-4 text-muted" />
                   </div>
                 </div>
               );
@@ -499,67 +485,75 @@ export default function SupportPage() {
           )}
         </div>
 
-        {/* Modal: Create Ticket (Student or Faculty) */}
+        {/* Modal: Create Ticket */}
         {showNewModal && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]">
-                    <Ticket className="w-4 h-4 text-[#059669]" />
-                  </div>
+          <div
+            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+            onClick={() => setShowNewModal(false)}
+          >
+            <div
+              className="bg-surface rounded-[var(--radius-card)] max-w-xl w-full p-6 sm:p-7 shadow-lg border border-rule-2 max-h-[90dvh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-rule">
+                <div className="flex items-center gap-2.5">
+                  <Ticket className="w-5 h-5 text-brand-mint-text shrink-0" />
                   <div>
-                    <h3 className="text-lg font-bold text-gray-900">Submit Support Ticket</h3>
-                    <p className="text-xs text-gray-500">
-                      Your query will be routed directly to the faculty desk with real-time tracking.
+                    <h3 className="text-lg font-semibold text-ink">Submit support ticket</h3>
+                    <p className="text-xs text-muted">
+                      Your query will be routed directly to the faculty desk.
                     </p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowNewModal(false)}
-                  className="text-gray-400 hover:text-gray-600 text-lg font-bold p-1"
+                  className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
+                  aria-label="Close modal"
                 >
-                  ✕
+                  <XCircle className="w-4 h-4" />
                 </button>
               </div>
 
               <form onSubmit={handleCreateTicket} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Subject / Query Overview
+                  <label htmlFor="new-ticket-subject-input" className="block text-xs font-medium text-ink-2 mb-1">
+                    Subject
                   </label>
                   <input
                     type="text"
                     required
                     id="new-ticket-subject-input"
-                    placeholder="e.g. Permission error 403 when opening Module 2 graded quiz"
+                    placeholder="Permission error 403 when opening Module 2 quiz"
                     value={newSubject}
                     onChange={(e) => setNewSubject(e.target.value)}
-                    className="w-full text-xs sm:text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                    className="w-full h-10 text-sm px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Course</label>
+                    <label htmlFor="new-ticket-course" className="block text-xs font-medium text-ink-2 mb-1">Course</label>
                     <select
+                      id="new-ticket-course"
                       value={newCourse}
                       onChange={(e) => setNewCourse(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] bg-white"
+                      className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                     >
                       <option>AI-Native Project Management</option>
                       <option>Module 1: AI Foundations</option>
-                      <option>Module 2: AI Agents & Orchestration</option>
+                      <option>Module 2: AI Agents &amp; Orchestration</option>
                       <option>Module 3: AI-Native Project Management</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Category</label>
+                    <label htmlFor="new-ticket-cat" className="block text-xs font-medium text-ink-2 mb-1">Category</label>
                     <select
+                      id="new-ticket-cat"
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value as TicketCategory)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] bg-white"
+                      className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                     >
                       <option value="Academic">Academic</option>
                       <option value="Technical">Technical</option>
@@ -569,11 +563,12 @@ export default function SupportPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Priority</label>
+                    <label htmlFor="new-ticket-prio" className="block text-xs font-medium text-ink-2 mb-1">Priority</label>
                     <select
+                      id="new-ticket-prio"
                       value={newPriority}
                       onChange={(e) => setNewPriority(e.target.value as TicketPriority)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] bg-white"
+                      className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                     >
                       <option value="Low">Low</option>
                       <option value="Medium">Medium</option>
@@ -583,34 +578,34 @@ export default function SupportPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Detailed Description & Error Reproduction Steps
+                  <label htmlFor="new-ticket-description-input" className="block text-xs font-medium text-ink-2 mb-1">
+                    Description &amp; details
                   </label>
                   <textarea
                     required
                     id="new-ticket-description-input"
                     rows={4}
-                    placeholder="Provide full details, error codes, browser information, or specific timestamp in lecture..."
+                    placeholder="Provide full details, error codes, or specific lecture timestamp…"
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
-                    className="w-full text-xs sm:text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                    className="w-full text-sm p-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
                   />
                 </div>
 
-                <div className="pt-3 flex gap-3">
+                <div className="pt-2 flex gap-3">
                   <button
                     type="submit"
                     disabled={isSubmittingNew}
                     id="submit-new-ticket-btn"
-                    className="flex-1 bg-[#3ECE92] hover:bg-[#34be83] text-[#111614] font-semibold py-2.5 rounded-xl text-xs transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 h-10 bg-brand-mint hover:bg-brand-mint-hover text-brand-dark font-semibold rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                   >
-                    {isSubmittingNew ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                    <span>Submit Ticket to Faculty Desk</span>
+                    {isSubmittingNew ? <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> : <Send className="w-4 h-4" />}
+                    <span>Submit ticket</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowNewModal(false)}
-                    className="px-4 py-2.5 border border-gray-200 text-gray-700 rounded-xl text-xs hover:bg-gray-50"
+                    className="h-10 px-4 border border-rule-2 text-ink-2 rounded-[var(--radius-control)] text-xs hover:bg-paper-3 transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -622,132 +617,137 @@ export default function SupportPage() {
 
         {/* Modal: Interactive Ticket Resolution & Feedback Console */}
         {selectedTicket && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto space-y-6">
-              {/* Modal Top Bar */}
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div
+            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+            onClick={() => setSelectedTicketId(null)}
+          >
+            <div
+              className="bg-surface rounded-[var(--radius-card)] max-w-2xl w-full p-6 sm:p-7 shadow-lg border border-rule-2 max-h-[92dvh] overflow-y-auto space-y-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-rule gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono font-bold bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200">
+                  <span className="text-xs font-mono font-semibold bg-paper-3 text-ink px-2.5 py-0.5 rounded-[6px]">
                     {selectedTicket.ticketCode || selectedTicket.ticketId}
                   </span>
                   <span
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                       selectedTicket.status === 'Open'
-                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-warning-soft text-warning'
                         : selectedTicket.status === 'Under Review' || selectedTicket.status === 'In Progress'
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                        ? 'bg-info-soft text-info'
                         : selectedTicket.status === 'Completed' || selectedTicket.status === 'Resolved'
-                        ? 'bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]'
-                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        ? 'bg-brand-mint-light text-brand-mint-text'
+                        : 'bg-error-soft text-error'
                     }`}
                   >
                     {selectedTicket.status}
                   </span>
-                  <span className="text-xs text-gray-500 font-medium">
-                    {selectedTicket.category} • {selectedTicket.priority} Priority
+                  <span className="text-xs text-muted font-medium">
+                    {selectedTicket.category} ({selectedTicket.priority} priority)
                   </span>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setSelectedTicketId(null)}
-                  className="text-gray-400 hover:text-gray-600 text-base font-bold p-1"
+                  className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
+                  aria-label="Close ticket modal"
                 >
-                  ✕
+                  <XCircle className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* 1. Student Submission Audit Block */}
+              {/* Student Submission Block */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-gray-500">
-                  <div className="flex items-center gap-2 font-medium">
-                    <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-700">
+                <div className="flex items-center justify-between text-xs text-muted flex-wrap gap-2">
+                  <div className="flex items-center gap-2 font-medium text-ink-2">
+                    <div className="w-6 h-6 rounded-full bg-paper-3 flex items-center justify-center text-[11px] font-semibold text-ink">
                       {(selectedTicket.studentName || 'Alex Morgan').charAt(0)}
                     </div>
                     <span>
                       {selectedTicket.studentName || 'Learner'} ({selectedTicket.studentEmail || selectedTicket.userId})
                     </span>
                   </div>
-                  <span className="font-mono flex items-center gap-1">
+                  <span className="font-mono flex items-center gap-1 num">
                     <Clock className="w-3.5 h-3.5" />
                     Filed {selectedTicket.createdAt}
                   </span>
                 </div>
 
-                <div className="bg-[#f8faf9] rounded-2xl p-4 border border-[#eaedf0] space-y-2">
-                  <h4 className="text-sm font-bold text-gray-900">{selectedTicket.subject}</h4>
-                  <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap">
+                <div className="bg-paper rounded-[var(--radius-control)] p-4 border border-rule space-y-2">
+                  <h4 className="text-sm font-semibold text-ink">{selectedTicket.subject}</h4>
+                  <p className="text-xs text-ink-2 leading-relaxed whitespace-pre-wrap">
                     {selectedTicket.description}
                   </p>
-                  <p className="text-[11px] text-gray-400 pt-1 font-mono">
+                  <p className="text-xs text-muted pt-1">
                     Course: {selectedTicket.course}
                   </p>
                 </div>
               </div>
 
-              {/* 2. Faculty & Admin Response Section */}
-              <div className="border-t border-gray-100 pt-5 space-y-4">
+              {/* Faculty & Admin Response Section */}
+              <div className="border-t border-rule pt-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-[#059669]" />
-                    <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
-                      Faculty Remarks & Investigation Audit
+                    <Shield className="w-4 h-4 text-brand-mint-text" />
+                    <h4 className="text-sm font-semibold text-ink">
+                      Faculty remarks &amp; audit
                     </h4>
                   </div>
                   {selectedTicket.adminRespondedAt && (
-                    <span className="text-[11px] font-mono text-gray-400">
+                    <span className="text-xs font-mono text-muted num">
                       Updated {selectedTicket.adminRespondedAt}
                     </span>
                   )}
                 </div>
 
-                {/* If previously responded, display existing faculty remarks */}
                 {selectedTicket.adminRemarks && (
-                  <div className="p-4 bg-[#e8f8f0]/60 rounded-2xl border border-[#d1f4e2] text-xs space-y-1.5">
-                    <div className="flex items-center justify-between text-[#059669] font-semibold">
+                  <div className="p-4 bg-brand-mint-light/70 rounded-[var(--radius-control)] border border-brand-mint/30 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between text-brand-mint-text font-semibold">
                       <span>{selectedTicket.adminRespondedBy || 'Academic Coordinator'}</span>
-                      <span className="text-[10px] uppercase tracking-wider bg-white/80 px-2 py-0.5 rounded border border-[#d1f4e2]">
+                      <span className="text-[11px] bg-surface px-2 py-0.5 rounded-full border border-brand-mint/30">
                         {selectedTicket.status}
                       </span>
                     </div>
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                    <p className="text-ink-2 leading-relaxed whitespace-pre-wrap">
                       {selectedTicket.adminRemarks}
                     </p>
                   </div>
                 )}
 
-                {/* If ADMIN: Show Interactive Action Console */}
                 {isAdmin ? (
                   <form
                     onSubmit={handleAdminResponseSubmit}
-                    className="bg-gray-50 rounded-2xl p-4 border border-gray-200 space-y-3"
+                    className="bg-paper rounded-[var(--radius-control)] p-4 border border-rule space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-gray-800">
-                        {selectedTicket.adminRemarks ? 'Update Faculty Remarks & Status' : 'Respond to this Ticket'}
+                      <span className="text-xs font-semibold text-ink">
+                        {selectedTicket.adminRemarks ? 'Update faculty remarks & status' : 'Respond to ticket'}
                       </span>
-                      <span className="text-[11px] text-gray-500">Logged in as Faculty</span>
+                      <span className="text-xs text-muted">Faculty view</span>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">
-                        Select Ticket Resolution Status:
-                      </label>
+                      <span className="block text-xs font-medium text-ink-2 mb-1.5">
+                        Resolution status
+                      </span>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {(['Open', 'Under Review', 'Completed', 'Rejected'] as TicketStatus[]).map((status) => (
                           <button
                             type="button"
                             key={status}
                             onClick={() => setAdminStatusInput(status)}
-                            className={`py-2 px-3 text-xs font-semibold rounded-xl border transition-all text-center ${
+                            className={`h-9 px-3 text-xs font-semibold rounded-[var(--radius-control)] border transition-colors text-center cursor-pointer whitespace-nowrap ${
                               adminStatusInput === status
                                 ? status === 'Completed'
-                                  ? 'bg-[#059669] text-white border-[#059669]'
+                                  ? 'bg-brand-mint-text text-surface border-brand-mint-text'
                                   : status === 'Under Review'
-                                  ? 'bg-blue-600 text-white border-blue-600'
+                                  ? 'bg-info text-surface border-info'
                                   : status === 'Rejected'
-                                  ? 'bg-rose-600 text-white border-rose-600'
-                                  : 'bg-amber-600 text-white border-amber-600'
-                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-100'
+                                  ? 'bg-error text-surface border-error'
+                                  : 'bg-warning text-surface border-warning'
+                                : 'bg-surface text-ink-2 border-rule-2 hover:bg-paper-3'
                             }`}
                           >
                             {status}
@@ -757,8 +757,8 @@ export default function SupportPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-1">
-                        Official Faculty Remarks:
+                      <label htmlFor="admin-remarks-textarea" className="block text-xs font-medium text-ink-2 mb-1">
+                        Official faculty remarks
                       </label>
                       <textarea
                         required
@@ -766,8 +766,8 @@ export default function SupportPage() {
                         rows={3}
                         value={adminRemarksInput}
                         onChange={(e) => setAdminRemarksInput(e.target.value)}
-                        placeholder="Detail the resolution steps taken, confirmation of database update, or reason for rejection..."
-                        className="w-full text-xs p-3 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#3ECE92]"
+                        placeholder="Detail the resolution steps taken…"
+                        className="w-full text-xs p-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                       />
                     </div>
 
@@ -776,133 +776,127 @@ export default function SupportPage() {
                         type="submit"
                         disabled={isSubmittingAdmin}
                         id="submit-admin-response-btn"
-                        className="px-5 py-2.5 bg-[#121614] hover:bg-black text-white rounded-xl text-xs font-semibold transition-all shadow-xs flex items-center gap-2 disabled:opacity-50"
+                        className="h-9 px-4 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink rounded-[var(--radius-control)] text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
                         {isSubmittingAdmin ? (
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                          <RefreshCw className="w-3.5 h-3.5 motion-safe:animate-spin" />
                         ) : (
-                          <Check className="w-3.5 h-3.5 text-[#3ECE92]" />
+                          <Check className="w-3.5 h-3.5 text-brand-mint" />
                         )}
-                        <span>Save Remarks & Notify Student</span>
+                        <span>Save remarks</span>
                       </button>
                     </div>
                   </form>
                 ) : (
                   !selectedTicket.adminRemarks && (
-                    <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-center text-xs text-gray-500">
-                      <Clock className="w-4 h-4 text-gray-400 mx-auto mb-1" />
-                      Awaiting response from faculty coordinator. You will be notified once reviewed.
+                    <div className="p-4 bg-paper rounded-[var(--radius-control)] border border-rule text-center text-xs text-muted">
+                      <Clock className="w-4 h-4 mx-auto mb-1 opacity-60" />
+                      Awaiting response from faculty coordinator.
                     </div>
                   )
                 )}
               </div>
 
-              {/* 3. Student Satisfaction Review Section */}
-              <div className="border-t border-gray-100 pt-5 space-y-4">
+              {/* Student Satisfaction Review */}
+              <div className="border-t border-rule pt-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
-                    <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
-                      Student Satisfaction Feedback
+                    <Sparkles className="w-4 h-4 text-brand-mint-text" />
+                    <h4 className="text-sm font-semibold text-ink">
+                      Student satisfaction feedback
                     </h4>
                   </div>
                   {selectedTicket.studentFeedbackAt && (
-                    <span className="text-[11px] font-mono text-gray-400">
+                    <span className="text-xs font-mono text-muted num">
                       Rated {selectedTicket.studentFeedbackAt}
                     </span>
                   )}
                 </div>
 
-                {/* Feedback Summary Card if provided */}
                 {selectedTicket.studentFeedback ? (
                   <div
-                    className={`p-4 rounded-2xl border text-xs space-y-1.5 ${
+                    className={`p-4 rounded-[var(--radius-control)] border text-xs space-y-1.5 ${
                       selectedTicket.studentFeedback === 'Satisfied'
-                        ? 'bg-[#e8f8f0] border-[#d1f4e2]'
-                        : 'bg-amber-50 border-amber-200'
+                        ? 'bg-brand-mint-light border-brand-mint/30'
+                        : 'bg-warning-soft border-warning/30'
                     }`}
                   >
                     <div className="flex items-center justify-between font-semibold">
-                      <span className="flex items-center gap-1.5 text-gray-900">
+                      <span className="flex items-center gap-1.5 text-ink">
                         {selectedTicket.studentFeedback === 'Satisfied' ? (
-                          <ThumbsUp className="w-4 h-4 text-[#059669]" />
+                          <ThumbsUp className="w-4 h-4 text-brand-mint-text" />
                         ) : (
-                          <ThumbsDown className="w-4 h-4 text-amber-700" />
+                          <ThumbsDown className="w-4 h-4 text-warning" />
                         )}
-                        Student Response: {selectedTicket.studentFeedback}
+                        Response: {selectedTicket.studentFeedback}
                       </span>
-                      <span className="text-[10px] text-gray-500 font-mono">
+                      <span className="text-xs text-muted">
                         {selectedTicket.studentName || 'Student'}
                       </span>
                     </div>
 
                     {selectedTicket.studentFeedbackNote && (
-                      <p className="text-gray-700 leading-relaxed italic">
-                        &quot;{selectedTicket.studentFeedbackNote}&quot;
+                      <p className="text-ink-2 leading-relaxed italic">
+                        &ldquo;{selectedTicket.studentFeedbackNote}&rdquo;
                       </p>
                     )}
                   </div>
+                ) : !isAdmin ? (
+                  <div className="bg-paper rounded-[var(--radius-control)] p-4 border border-rule space-y-3">
+                    <div>
+                      <p className="text-xs font-semibold text-ink">
+                        Are you satisfied with the faculty response?
+                      </p>
+                      <p className="text-xs text-muted mt-0.5">
+                        Confirming helps us ensure your issue is resolved.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <button
+                        type="button"
+                        id="btn-mark-satisfied"
+                        onClick={() => handleStudentFeedbackSubmit('Satisfied')}
+                        disabled={isSubmittingFeedback}
+                        className="flex-1 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint hover:bg-brand-mint-hover text-brand-dark flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <ThumbsUp className="w-3.5 h-3.5" />
+                        <span>Satisfied</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        id="btn-mark-not-satisfied"
+                        onClick={() => handleStudentFeedbackSubmit('Not Satisfied')}
+                        disabled={isSubmittingFeedback}
+                        className="flex-1 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-surface border border-rule-2 hover:bg-paper-3 text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <ThumbsDown className="w-3.5 h-3.5 text-warning" />
+                        <span>Needs more help</span>
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      id="student-feedback-note-input"
+                      placeholder="Optional feedback comment…"
+                      value={feedbackNoteInput}
+                      onChange={(e) => setFeedbackNoteInput(e.target.value)}
+                      className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
+                    />
+                  </div>
                 ) : (
-                  // Learner hasn't submitted feedback yet
-                  !isAdmin ? (
-                    <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 space-y-3">
-                      <div>
-                        <p className="text-xs font-semibold text-gray-800">
-                          Are you satisfied with the faculty response to this query?
-                        </p>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
-                          Confirming your satisfaction helps us ensure all issues are fully resolved.
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          id="btn-mark-satisfied"
-                          onClick={() => handleStudentFeedbackSubmit('Satisfied')}
-                          disabled={isSubmittingFeedback}
-                          className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-[#3ECE92] hover:bg-[#34be83] text-[#111614] flex items-center justify-center gap-2 transition-all shadow-xs disabled:opacity-50"
-                        >
-                          <ThumbsUp className="w-4 h-4" />
-                          <span>Satisfied (Issue Resolved)</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          id="btn-mark-not-satisfied"
-                          onClick={() => handleStudentFeedbackSubmit('Not Satisfied')}
-                          disabled={isSubmittingFeedback}
-                          className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                        >
-                          <ThumbsDown className="w-4 h-4 text-amber-600" />
-                          <span>Not Satisfied (Needs More Help)</span>
-                        </button>
-                      </div>
-
-                      <div>
-                        <input
-                          type="text"
-                          id="student-feedback-note-input"
-                          placeholder="Optional feedback comment or verification note..."
-                          value={feedbackNoteInput}
-                          onChange={(e) => setFeedbackNoteInput(e.target.value)}
-                          className="w-full text-xs p-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#3ECE92]"
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 text-center text-xs text-gray-400">
-                      Student has not submitted satisfaction rating for this ticket yet.
-                    </div>
-                  )
+                  <div className="p-3 bg-paper rounded-[var(--radius-control)] border border-rule text-center text-xs text-muted">
+                    Student has not submitted a rating for this ticket yet.
+                  </div>
                 )}
               </div>
 
-              {/* Close Button */}
-              <div className="flex justify-end pt-3 border-t border-gray-100">
+              <div className="flex justify-end pt-3 border-t border-rule">
                 <button
+                  type="button"
                   onClick={() => setSelectedTicketId(null)}
-                  className="px-5 py-2.5 bg-[#121614] text-white rounded-xl text-xs font-semibold hover:bg-black transition-colors"
+                  className="h-9 px-5 bg-brand-dark text-brand-dark-ink rounded-[var(--radius-control)] text-xs font-semibold hover:bg-brand-dark-soft transition-colors cursor-pointer"
                 >
                   Close
                 </button>

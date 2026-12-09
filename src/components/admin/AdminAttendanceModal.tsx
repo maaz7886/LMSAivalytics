@@ -110,97 +110,98 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-2xl sm:max-w-3xl w-full border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#e8f8f0] text-[#059669] flex items-center justify-center border border-[#d1f4e2] shrink-0">
-              <UserCheck className="w-5 h-5 text-[#3ECE92]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-gray-900">Mark Session Attendance</h2>
-                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/55"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface rounded-[var(--radius-card)] max-w-2xl sm:max-w-3xl w-full border border-rule-2 shadow-lg overflow-hidden flex flex-col max-h-[92dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-4 border-b border-rule flex items-center justify-between shrink-0 bg-surface">
+          <div className="flex items-center gap-3 min-w-0">
+            <UserCheck className="w-5 h-5 text-brand-mint-text shrink-0" />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base font-semibold text-ink">Mark session attendance</h2>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-paper-3 text-ink-2">
                   {session.course}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 font-medium truncate max-w-md sm:max-w-lg">
-                {session.title} • {session.date} • {session.time}
+              <p className="text-xs text-muted truncate max-w-md sm:max-w-lg num">
+                {session.title} ({session.date}, {session.time})
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-[8px] text-muted hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="p-6 sm:p-7 overflow-y-auto space-y-5 flex-1">
-          {/* Success Banner */}
+        <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {savedSuccess && (
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 animate-in fade-in">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="p-3.5 rounded-[var(--radius-control)] bg-brand-mint-light border border-brand-mint/30 text-brand-mint-text flex items-center gap-3">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <div>
-                <p className="text-xs font-semibold">Attendance Saved Successfully!</p>
-                <p className="text-[11px] text-emerald-700">
-                  Student dashboards and institutional records have been updated reactively.
+                <p className="text-xs font-semibold">Attendance saved</p>
+                <p className="text-xs text-ink-2">
+                  Student dashboards and institutional records have been updated.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col justify-between">
-              <span className="text-[11px] font-semibold text-gray-500 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-gray-400" />
-                Enrolled Cohort
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule bg-paper rounded-[var(--radius-control)] border border-rule">
+            <div className="p-3.5">
+              <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5" />
+                Cohort
               </span>
-              <p className="text-lg font-bold text-gray-900 mt-1">{totalStudents}</p>
+              <p className="text-lg font-semibold text-ink mt-1 font-mono num">{totalStudents}</p>
             </div>
 
-            <div className="p-3.5 bg-emerald-50/60 rounded-2xl border border-emerald-100 flex flex-col justify-between">
-              <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="p-3.5">
+              <span className="text-xs font-medium text-brand-mint-text flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 Present
               </span>
-              <p className="text-lg font-bold text-emerald-800 mt-1">{presentCount}</p>
+              <p className="text-lg font-semibold text-ink mt-1 font-mono num">{presentCount}</p>
             </div>
 
-            <div className="p-3.5 bg-amber-50/60 rounded-2xl border border-amber-100 flex flex-col justify-between">
-              <span className="text-[11px] font-semibold text-amber-700 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-amber-600" />
+            <div className="p-3.5">
+              <span className="text-xs font-medium text-warning flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" />
                 Late
               </span>
-              <p className="text-lg font-bold text-amber-800 mt-1">{lateCount}</p>
+              <p className="text-lg font-semibold text-ink mt-1 font-mono num">{lateCount}</p>
             </div>
 
-            <div className="p-3.5 bg-rose-50/60 rounded-2xl border border-rose-100 flex flex-col justify-between">
-              <span className="text-[11px] font-semibold text-rose-700 flex items-center gap-1.5">
-                <XCircle className="w-3.5 h-3.5 text-rose-600" />
+            <div className="p-3.5">
+              <span className="text-xs font-medium text-error flex items-center gap-1.5">
+                <XCircle className="w-3.5 h-3.5" />
                 Absent
               </span>
               <div className="flex items-baseline justify-between mt-1">
-                <p className="text-lg font-bold text-rose-800">{absentCount}</p>
-                <span className="text-xs font-mono font-bold text-emerald-600">
+                <p className="text-lg font-semibold text-ink font-mono num">{absentCount}</p>
+                <span className="text-xs font-medium text-brand-mint-text num">
                   {attendanceRate}% rate
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Actions & Roster Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <div>
-              <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
-                Student Roster Attendance
+              <h4 className="text-sm font-semibold text-ink">
+                Student roster attendance
               </h4>
-              <p className="text-[11px] text-gray-400">
-                Toggle status for each student or apply quick batch presets
+              <p className="text-xs text-muted">
+                Set status per student or apply a batch action.
               </p>
             </div>
 
@@ -208,24 +209,23 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleMarkAll('PRESENT')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#059669] bg-[#e8f8f0] border border-[#d1f4e2] hover:bg-[#d8f4e6] transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-brand-mint-text bg-brand-mint-light border border-brand-mint/30 hover:bg-brand-mint/20 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>Mark All Present</span>
+                <span>Mark all present</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleMarkAll('ABSENT')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-error bg-error-soft border border-error/25 hover:bg-error/15 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Mark All Absent</span>
+                <span>Mark all absent</span>
               </button>
             </div>
           </div>
 
-          {/* Student Roster List */}
-          <div className="border border-gray-200 rounded-2xl divide-y divide-gray-100 overflow-hidden bg-white">
+          <div className="border border-rule rounded-[var(--radius-control)] divide-y divide-rule overflow-hidden bg-surface">
             {recordsList.map((rec) => {
               const initials = rec.studentName
                 .split(' ')
@@ -236,32 +236,30 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
               return (
                 <div
                   key={rec.studentEmail}
-                  className="p-3.5 sm:p-4 hover:bg-gray-50/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3.5 hover:bg-paper/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  {/* Student Info */}
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs flex items-center justify-center shrink-0 border border-gray-200/60">
+                    <div className="w-8 h-8 rounded-[8px] bg-paper-3 text-ink font-semibold text-xs flex items-center justify-center shrink-0">
                       {initials}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-gray-900 truncate">
+                      <p className="text-xs font-semibold text-ink truncate">
                         {rec.studentName}
                       </p>
-                      <p className="text-[11px] text-gray-400 font-mono truncate">
+                      <p className="text-[11px] text-muted truncate">
                         {rec.studentEmail}
                       </p>
                     </div>
                   </div>
 
-                  {/* Status Toggle Segmented Buttons */}
-                  <div className="inline-flex p-1 rounded-xl bg-gray-100/90 border border-gray-200/60 self-start sm:self-center shrink-0">
+                  <div className="inline-flex p-1 rounded-[var(--radius-control)] bg-paper-3 self-start sm:self-center shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(rec.studentEmail, 'PRESENT')}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         rec.status === 'PRESENT'
-                          ? 'bg-[#3ECE92] text-[#111614] shadow-xs font-bold'
-                          : 'text-gray-500 hover:text-gray-900'
+                          ? 'bg-brand-mint text-brand-dark'
+                          : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -271,10 +269,10 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(rec.studentEmail, 'LATE')}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         rec.status === 'LATE'
-                          ? 'bg-amber-400 text-amber-950 shadow-xs font-bold'
-                          : 'text-gray-500 hover:text-gray-900'
+                          ? 'bg-warning text-surface'
+                          : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       <Clock className="w-3.5 h-3.5" />
@@ -284,10 +282,10 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleToggleStatus(rec.studentEmail, 'ABSENT')}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         rec.status === 'ABSENT'
-                          ? 'bg-rose-500 text-white shadow-xs font-bold'
-                          : 'text-gray-500 hover:text-gray-900'
+                          ? 'bg-error text-surface'
+                          : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       <XCircle className="w-3.5 h-3.5" />
@@ -300,21 +298,20 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between shrink-0 bg-gray-50/50">
+        <div className="px-6 py-4 border-t border-rule flex items-center justify-between shrink-0 bg-paper flex-wrap gap-3">
           <div className="flex items-center gap-3">
-            <span className="text-[11px] text-gray-500 font-mono">
+            <span className="text-xs text-muted num">
               {attendedCount} of {totalStudents} students marked present
             </span>
             {onDelete && (
               <button
                 type="button"
                 onClick={() => onDelete(session)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
-                title="Delete this session from all platform areas"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-error hover:bg-error-soft border border-error/25 transition-colors cursor-pointer whitespace-nowrap"
+                title="Delete this session"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete Session</span>
+                <span>Delete session</span>
               </button>
             )}
           </div>
@@ -323,7 +320,7 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
+              className="h-9 px-4 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 hover:bg-paper-3 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -331,12 +328,10 @@ export const AdminAttendanceModal: React.FC<AdminAttendanceModalProps> = ({
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-sm transition-all active:scale-95 cursor-pointer ${
-                isSaving ? 'opacity-60 cursor-not-allowed' : ''
-              }`}
+              className="inline-flex items-center gap-2 h-9 px-5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Save className={`w-4 h-4 ${isSaving ? 'animate-spin' : ''}`} />
-              <span>{isSaving ? 'Saving to Database...' : 'Save Attendance'}</span>
+              <Save className={`w-3.5 h-3.5 ${isSaving ? 'motion-safe:animate-spin' : ''}`} />
+              <span>{isSaving ? 'Saving…' : 'Save attendance'}</span>
             </button>
           </div>
         </div>

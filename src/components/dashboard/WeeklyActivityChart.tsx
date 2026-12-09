@@ -13,7 +13,6 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
   const maxY = 8;
   const yTicks = [8, 6, 4, 2, 0];
 
-  // SVG viewBox coordinates
   const svgWidth = 800;
   const svgHeight = 180;
   const paddingLeft = 20;
@@ -24,14 +23,12 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
   const chartWidth = svgWidth - paddingLeft - paddingRight;
   const chartHeight = svgHeight - paddingTop - paddingBottom;
 
-  // Calculate points for the smooth spline line
   const points = data.map((item, idx) => {
-    const x = paddingLeft + (idx / (data.length - 1)) * chartWidth;
+    const x = paddingLeft + (idx / Math.max(1, data.length - 1)) * chartWidth;
     const y = paddingTop + chartHeight - (item.hours / maxY) * chartHeight;
     return { x, y, item, idx };
   });
 
-  // Generate cubic bezier smooth SVG path
   const generateSmoothPath = (pts: { x: number; y: number }[]) => {
     if (pts.length < 2) return '';
     let path = `M ${pts[0].x} ${pts[0].y}`;
@@ -54,33 +51,30 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
   const linePath = generateSmoothPath(points);
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] card-hover">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-800">
+    <div className="bg-surface rounded-[var(--radius-card)] p-5 sm:p-6 border border-rule">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-sm font-semibold text-ink">
           Weekly learning activity
         </h3>
-        <span className="text-xs font-mono text-gray-400 font-medium">
+        <span className="text-xs text-muted font-medium">
           Hours studied
         </span>
       </div>
 
-      {/* Chart Canvas */}
       <div className="relative w-full flex">
-        {/* Y Axis Labels */}
-        <div className="w-6 flex flex-col justify-between text-[11px] font-mono text-gray-400 pb-9 pt-4 select-none text-right pr-2">
+        <div className="w-6 flex flex-col justify-between text-[11px] font-mono text-muted pb-9 pt-4 select-none text-right pr-2 num">
           {yTicks.map((tick) => (
             <span key={tick}>{tick}</span>
           ))}
         </div>
 
-        {/* SVG Canvas Area */}
         <div className="flex-1 relative">
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             className="w-full h-48 overflow-visible select-none"
+            role="img"
+            aria-label="Weekly learning activity hours chart"
           >
-            {/* Horizontal Grid lines */}
             {yTicks.map((tick) => {
               const y = paddingTop + chartHeight - (tick / maxY) * chartHeight;
               return (
@@ -90,28 +84,25 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
                   y1={y}
                   x2={svgWidth - paddingRight}
                   y2={y}
-                  stroke="#f1f3f2"
+                  stroke="var(--color-rule)"
                   strokeWidth="1"
                 />
               );
             })}
 
-            {/* Spline Curve */}
             <path
               d={linePath}
               fill="none"
-              stroke="#5ae4a8"
+              stroke="var(--color-accent)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
-            {/* Data points and X-axis labels aligned with points */}
             {points.map((pt) => {
               const isHovered = hoveredIdx === pt.idx;
               return (
                 <g key={pt.idx}>
-                  {/* Hover Hitbox */}
                   <circle
                     cx={pt.x}
                     cy={pt.y}
@@ -122,18 +113,16 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
                     onMouseLeave={() => setHoveredIdx(null)}
                   />
 
-                  {/* Visual Circle */}
                   <circle
                     cx={pt.x}
                     cy={pt.y}
                     r={isHovered ? 5.5 : 3.5}
-                    fill="#3ece92"
-                    stroke="#ffffff"
+                    fill="var(--color-accent)"
+                    stroke="var(--color-surface)"
                     strokeWidth="2"
-                    className="transition-all duration-150 pointer-events-none"
+                    className="transition-opacity duration-150 pointer-events-none"
                   />
 
-                  {/* Tooltip on SVG */}
                   {isHovered && (
                     <g transform={`translate(${pt.x}, ${pt.y - 14})`}>
                       <rect
@@ -142,32 +131,30 @@ export const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data }
                         width="90"
                         height="24"
                         rx="6"
-                        fill="#121614"
-                        filter="drop-shadow(0 2px 4px rgba(0,0,0,0.15))"
+                        fill="var(--color-brand-dark)"
                       />
                       <text
                         x="0"
                         y="-10"
-                        fill="#ffffff"
+                        fill="var(--color-brand-dark-ink)"
                         fontSize="11"
                         fontWeight="600"
                         textAnchor="middle"
-                        fontFamily="sans-serif"
+                        fontFamily="var(--font-body)"
                       >
-                        {pt.item.week}: <tspan fill="#3ECE92">{pt.item.hours}h</tspan>
+                        {pt.item.week}: <tspan fill="var(--color-accent)">{pt.item.hours}h</tspan>
                       </text>
                     </g>
                   )}
 
-                  {/* X-axis label directly below point */}
                   <text
                     x={pt.x}
-                    y={svgHeight - 8}
-                    fill={isHovered ? '#111827' : '#9ca3af'}
+                    y={svgHeight - 6}
+                    fill={isHovered ? 'var(--color-ink)' : 'var(--color-muted)'}
                     fontSize="11"
                     fontWeight={isHovered ? '600' : '400'}
                     textAnchor="middle"
-                    fontFamily="monospace"
+                    fontFamily="var(--font-body)"
                   >
                     {pt.item.week}
                   </text>

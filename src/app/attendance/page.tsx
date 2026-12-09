@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
+  AlertTriangle,
   TrendingUp,
   Award,
   BookOpen,
@@ -190,19 +191,19 @@ export default function AttendancePage() {
   if (!isAdmin) {
     return (
       <AppShell>
-        <div className="flex flex-col items-center justify-center min-h-[55vh] text-center p-6">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 border border-amber-100">
+        <div className="flex flex-col items-center justify-center min-h-[55dvh] text-center p-6">
+          <div className="w-12 h-12 rounded-[var(--radius-card)] bg-warning-soft text-warning flex items-center justify-center mb-3 border border-warning/25">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-gray-900">Access Restricted</h2>
-          <p className="text-xs text-gray-500 mt-1 max-w-sm">
-            Attendance rosters and cohort tracking are restricted to authorized administrators. Redirecting...
+          <h2 className="text-lg font-semibold text-ink">Access restricted</h2>
+          <p className="text-xs text-muted mt-1 max-w-sm">
+            Attendance rosters and cohort tracking are restricted to faculty and administrators. Redirecting…
           </p>
           <Link
             href="/"
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#121614] hover:bg-black transition-colors"
+            className="mt-4 h-9 px-4 inline-flex items-center rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink bg-brand-dark hover:bg-brand-dark-soft transition-colors"
           >
-            Return to Dashboard
+            Return to dashboard
           </Link>
         </div>
       </AppShell>
@@ -212,183 +213,157 @@ export default function AttendancePage() {
   return (
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-14">
-        {/* Toast Notification */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-4 py-3 rounded-2xl shadow-2xl border border-gray-800 flex items-center gap-3 animate-in slide-in-from-bottom-5">
-            <div className="w-6 h-6 rounded-full bg-[#3ECE92]/20 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
-            </div>
+          <div className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-control)] shadow-lg flex items-center gap-3">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint shrink-0" />
             <span className="text-xs font-medium">{toastMessage}</span>
           </div>
         )}
 
-        {/* Header Banner */}
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        {/* Header */}
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#e8f8f0] text-[#059669] border border-[#d1f4e2]">
+            <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark">
                 <UserCheck className="w-3.5 h-3.5" />
-                Live Lecture Attendance System
+                Live lecture attendance
               </span>
-              <span className="text-xs text-gray-400 font-mono">• AI-Native Program</span>
+              <span className="text-xs text-brand-dark-ink/70">AI-Native Program</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111614]">
-              {isAdmin ? 'Session Attendance & Cohort Rosters' : 'My Live Lecture Attendance'}
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
+              Session Attendance &amp; Cohort Rosters
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl">
-              {isAdmin
-                ? 'Track student participation rates across live lectures, update session rosters with single-click actions, and review cohort streaks.'
-                : 'Review your live lecture attendance record, verified seminars, and cohort milestone progress.'}
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1 max-w-2xl">
+              Track participation rates across live lectures, update session rosters, and review cohort streaks.
             </p>
           </div>
 
           {isAdmin && (
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsScheduleModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-sm transition-all active:scale-95 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Schedule New Session</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsScheduleModalOpen(true)}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer shrink-0 self-start md:self-auto whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Schedule session</span>
+            </button>
           )}
         </div>
 
-        {/* 4 KPI Overview Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {/* 1. Overall Attendance */}
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-xs flex flex-col justify-between">
+        {/* Unified 4-Column KPI Strip */}
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-rule overflow-hidden">
+          <div className="p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500">Institution Attendance</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
-                <TrendingUp className="w-4 h-4" />
-              </div>
+              <span className="text-xs font-medium text-ink-2">Institution attendance</span>
+              <TrendingUp className="w-4 h-4 text-brand-mint-text" />
             </div>
-            <div className="mt-3">
+            <div className="mt-2.5">
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-gray-900">
+                <span className="text-2xl sm:text-3xl font-semibold text-ink font-mono num">
                   {overallInstitutionAttendance}%
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-                  Cohort Target: 80%
+                <span className="text-xs font-medium text-brand-mint-text num">
+                  Target: 80%
                 </span>
               </div>
-              <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2.5 overflow-hidden">
+              <div className="w-full bg-paper-3 rounded-full h-1.5 mt-2.5 overflow-hidden">
                 <div
-                  className="bg-[#3ECE92] h-full rounded-full transition-all duration-500"
+                  className="bg-brand-mint h-full rounded-full"
                   style={{ width: `${overallInstitutionAttendance}%` }}
                 />
               </div>
             </div>
           </div>
 
-          {/* 2. Total Sessions Tracked */}
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-xs flex flex-col justify-between">
+          <div className="p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500">Lecture Sessions</span>
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                <Calendar className="w-4 h-4" />
-              </div>
+              <span className="text-xs font-medium text-ink-2">Lecture sessions</span>
+              <Calendar className="w-4 h-4 text-muted" />
             </div>
-            <div className="mt-3">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-                  {totalSessionsCount}
-                </span>
-                <span className="text-xs text-gray-400 font-mono">Sessions</span>
-              </div>
-              <p className="text-[11px] text-gray-400 mt-1">
-                {markedSessionsCount} rosters completed & verified
-              </p>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-semibold text-ink font-mono num">
+                {totalSessionsCount}
+              </span>
+              <span className="text-xs text-muted">sessions</span>
             </div>
+            <p className="text-xs text-muted mt-1 num">
+              {markedSessionsCount} rosters verified
+            </p>
           </div>
 
-          {/* 3. Enrolled Cohort Students */}
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-xs flex flex-col justify-between">
+          <div className="p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500">Active Cohort</span>
-              <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center border border-purple-100">
-                <Users className="w-4 h-4" />
-              </div>
+              <span className="text-xs font-medium text-ink-2">Active cohort</span>
+              <Users className="w-4 h-4 text-muted" />
             </div>
-            <div className="mt-3">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-                  {totalEnrolledCount}
-                </span>
-                <span className="text-xs text-gray-400 font-mono">Enrolled</span>
-              </div>
-              <p className="text-[11px] text-gray-400 mt-1">AI-Native PM Flagship Cohort</p>
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="text-2xl sm:text-3xl font-semibold text-ink font-mono num">
+                {totalEnrolledCount}
+              </span>
+              <span className="text-xs text-muted">enrolled</span>
             </div>
+            <p className="text-xs text-muted mt-1">AI-Native PM Flagship</p>
           </div>
 
-          {/* 4. Average Attendance Count */}
-          <div className="bg-white rounded-2xl p-5 border border-[#eaedf0] shadow-xs flex flex-col justify-between">
+          <div className="p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500">Attendance Reliability</span>
-              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
-                <Award className="w-4 h-4" />
-              </div>
+              <span className="text-xs font-medium text-ink-2">Average present</span>
+              <Award className="w-4 h-4 text-brand-mint-text" />
             </div>
-            <div className="mt-3">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-                  {((overallInstitutionAttendance / 100) * totalEnrolledCount).toFixed(1)}
-                </span>
-                <span className="text-xs text-gray-400 font-mono">/ {totalEnrolledCount} Avg.</span>
-              </div>
-              <p className="text-[11px] text-emerald-600 font-semibold mt-1">
-                High learner engagement rate
-              </p>
+            <div className="mt-2.5 flex items-baseline gap-2 num">
+              <span className="text-2xl sm:text-3xl font-semibold text-ink font-mono">
+                {((overallInstitutionAttendance / 100) * totalEnrolledCount).toFixed(1)}
+              </span>
+              <span className="text-xs text-muted">/ {totalEnrolledCount} avg</span>
             </div>
+            <p className="text-xs text-brand-mint-text font-medium mt-1">
+              Cohort participation
+            </p>
           </div>
         </div>
 
         {/* Tab Switcher & Search Bar */}
-        <div className="bg-white rounded-2xl p-4 border border-[#eaedf0] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-          {/* Segmented Tabs */}
-          <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200/60 self-start md:self-center">
+        <div className="bg-surface rounded-[var(--radius-card)] p-4 border border-rule flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="inline-flex p-1 bg-paper-3 rounded-[var(--radius-control)] self-start md:self-center">
             <button
               type="button"
               onClick={() => setActiveTab('sessions')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 h-8 px-3.5 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'sessions'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-surface text-ink'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>Session Rosters ({filteredSessions.length})</span>
+              <span>Session rosters ({filteredSessions.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('students')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 h-8 px-3.5 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'students'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-surface text-ink'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Student Cohort ({filteredStudents.length})</span>
+              <span>Student cohort ({filteredStudents.length})</span>
             </button>
           </div>
 
-          {/* Search & Filters */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder={
-                  activeTab === 'sessions' ? 'Search sessions, instructors...' : 'Search student names...'
+                  activeTab === 'sessions' ? 'Search sessions, instructors…' : 'Search student names…'
                 }
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] bg-[#fafbfb]"
+                className="w-full h-9 text-xs pl-8 pr-3 rounded-[var(--radius-control)] border border-rule-2 bg-paper text-ink placeholder:text-muted field-input"
+                aria-label="Search attendance records"
               />
             </div>
 
@@ -397,10 +372,11 @@ export default function AttendancePage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="text-xs px-3 py-2 rounded-xl border border-gray-200 bg-[#fafbfb] text-gray-700 font-medium focus:outline-none focus:border-[#3ECE92]"
+                  className="h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-paper text-ink font-medium field-input"
+                  aria-label="Filter by session status"
                 >
-                  <option value="All">All Statuses</option>
-                  <option value="Live">Live Now</option>
+                  <option value="All">All statuses</option>
+                  <option value="Live">Live now</option>
                   <option value="Upcoming">Upcoming</option>
                   <option value="Closed">Closed</option>
                 </select>
@@ -408,12 +384,13 @@ export default function AttendancePage() {
                 <select
                   value={courseFilter}
                   onChange={(e) => setCourseFilter(e.target.value)}
-                  className="text-xs px-3 py-2 rounded-xl border border-gray-200 bg-[#fafbfb] text-gray-700 font-medium focus:outline-none focus:border-[#3ECE92]"
+                  className="h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-paper text-ink font-medium field-input"
+                  aria-label="Filter by module"
                 >
-                  <option value="All">All Modules</option>
+                  <option value="All">All modules</option>
                   <option value="AI-Native Project Management">AI-Native Project Management (AINPM-101)</option>
                   <option value="Module 1">Module 1: AI Foundations</option>
-                  <option value="Module 2">Module 2: AI Agents & Orchestration</option>
+                  <option value="Module 2">Module 2: AI Agents &amp; Orchestration</option>
                   <option value="Module 3">Module 3: AI-Native Project Management</option>
                 </select>
               </>
@@ -421,15 +398,15 @@ export default function AttendancePage() {
           </div>
         </div>
 
-        {/* TAB 1: Session Rosters View */}
+        {/* Tab 1: Session Rosters View */}
         {activeTab === 'sessions' && (
           <div className="space-y-4">
             {filteredSessions.length === 0 ? (
-              <div className="bg-white rounded-3xl p-12 text-center border border-[#eaedf0]">
-                <UserCheck className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-gray-900">No lecture sessions found</h3>
-                <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
-                  Try adjusting your search criteria or schedule a new lecture session.
+              <div className="bg-surface rounded-[var(--radius-card)] p-12 text-center border border-rule">
+                <UserCheck className="w-10 h-10 text-muted mx-auto mb-3 opacity-60" />
+                <h3 className="text-base font-semibold text-ink">No lecture sessions found</h3>
+                <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
+                  Adjust search filters or schedule a new lecture session.
                 </p>
               </div>
             ) : (
@@ -442,90 +419,86 @@ export default function AttendancePage() {
                   return (
                     <div
                       key={session.id}
-                      className="bg-white rounded-2xl border border-[#eaedf0] shadow-xs hover:border-[#3ECE92]/40 transition-all p-5 flex flex-col justify-between gap-4 group"
+                      className="bg-surface rounded-[var(--radius-card)] border border-rule card-hover p-5 flex flex-col justify-between gap-4 group"
                     >
                       <div>
-                        {/* Top Tags */}
                         <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <span className="text-[11px] font-semibold text-[#059669] bg-[#e8f8f0] px-2.5 py-0.5 rounded-md">
+                          <span className="text-xs font-medium text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-full">
                             {session.course}
                           </span>
 
-                          <div className="flex items-center gap-2">
-                            {isLive ? (
-                              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#5ae4a8] text-[#111614]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#111614] animate-ping" />
-                                <span>Live Now</span>
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
-                                {session.status}
-                              </span>
-                            )}
-                          </div>
+                          {isLive ? (
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-mint text-brand-dark">
+                              Live now
+                            </span>
+                          ) : (
+                            <span className="text-[11px] font-medium text-muted bg-paper-3 px-2.5 py-0.5 rounded-full">
+                              {session.status}
+                            </span>
+                          )}
                         </div>
 
-                        {/* Title & Timing */}
-                        <h3 className="text-sm font-bold text-gray-900 group-hover:text-emerald-950 transition-colors">
+                        <h3 className="text-sm font-semibold text-ink group-hover:text-brand-mint-text transition-colors">
                           {session.title}
                         </h3>
 
-                        <div className="flex items-center gap-4 text-xs text-gray-400 mt-2 font-mono">
+                        <div className="flex items-center gap-4 text-xs text-muted mt-2 num">
                           <span className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-gray-400" />
-                            {session.date} • {session.time}
+                            <Clock className="w-3.5 h-3.5" />
+                            {session.date} at {session.time}
                           </span>
+                          {session.instructor && (
+                            <span className="text-ink-2">
+                              {session.instructor}
+                            </span>
+                          )}
                         </div>
 
-                        {session.instructor && (
-                          <p className="text-xs text-gray-500 mt-1 font-medium">
-                            Instructor: <span className="text-gray-700">{session.instructor}</span>
-                          </p>
-                        )}
-
-                        {/* Attendance Progress Box */}
-                        <div className="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-100">
+                        <div className="mt-4 p-3.5 rounded-[var(--radius-control)] bg-paper border border-rule">
                           <div className="flex items-center justify-between text-xs mb-1.5">
-                            <span className="font-semibold text-gray-700 flex items-center gap-1.5">
-                              <UserCheck className="w-3.5 h-3.5 text-[#3ECE92]" />
-                              Cohort Attendance
+                            <span className="font-semibold text-ink-2 flex items-center gap-1.5">
+                              <UserCheck className="w-3.5 h-3.5 text-brand-mint-text" />
+                              Cohort attendance
                             </span>
-                            <span className="font-mono font-bold text-emerald-700">
-                              {attendance.presentCount + attendance.lateCount} / {attendance.totalEnrolled} Present ({attendance.attendanceRate}%)
+                            <span className="font-mono font-semibold text-brand-mint-text num">
+                              {attendance.presentCount + attendance.lateCount} / {attendance.totalEnrolled} ({attendance.attendanceRate}%)
                             </span>
                           </div>
 
-                          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden flex">
+                          <div className="w-full bg-paper-3 rounded-full h-2 overflow-hidden flex">
                             <div
-                              className="bg-[#3ECE92] h-full transition-all"
+                              className="bg-brand-mint h-full"
                               style={{
                                 width: `${attendance.totalEnrolled > 0 ? ((attendance.presentCount + attendance.lateCount) / attendance.totalEnrolled) * 100 : 0}%`,
                               }}
                             />
                             <div
-                              className="bg-rose-400 h-full transition-all"
+                              className="bg-error h-full"
                               style={{
                                 width: `${attendance.totalEnrolled > 0 ? (attendance.absentCount / attendance.totalEnrolled) * 100 : 0}%`,
                               }}
                             />
                           </div>
 
-                          <div className="flex items-center justify-between text-[10px] text-gray-400 mt-1.5 font-mono">
-                            <span>{attendance.presentCount} Present • {attendance.lateCount} Late • {attendance.absentCount} Absent</span>
+                          <div className="flex items-center justify-between text-[11px] text-muted mt-2 num flex-wrap gap-2">
+                            <div className="flex items-center gap-3">
+                              <span>{attendance.presentCount} present</span>
+                              <span>{attendance.lateCount} late</span>
+                              <span>{attendance.absentCount} absent</span>
+                            </div>
                             <span>Updated: {attendance.lastUpdated || 'Initial'}</span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Card Actions */}
-                      <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
+                      <div className="pt-3 border-t border-rule flex items-center justify-between gap-2.5">
                         <button
                           type="button"
                           onClick={() => setSelectedAttendanceSession(session)}
-                          className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-xs transition-all active:scale-95 cursor-pointer"
+                          className="flex-1 h-9 inline-flex items-center justify-center gap-2 px-4 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <UserCheck className="w-4 h-4" />
-                          <span>{hasAttendance ? 'Update Attendance Roster' : 'Mark Attendance'}</span>
+                          <span>{hasAttendance ? 'Update roster' : 'Mark attendance'}</span>
                         </button>
 
                         {session.meetingUrl && (
@@ -533,8 +506,9 @@ export default function AttendancePage() {
                             href={session.meetingUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-2 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors border border-gray-200"
-                            title="Open Virtual Lecture Room"
+                            className="h-9 px-2.5 inline-flex items-center justify-center rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-3 transition-colors border border-rule-2"
+                            title="Open virtual lecture room"
+                            aria-label="Open virtual lecture room"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </a>
@@ -544,8 +518,9 @@ export default function AttendancePage() {
                           <button
                             type="button"
                             onClick={() => setSessionToDelete(session)}
-                            className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors border border-rose-200 hover:border-rose-300 shrink-0 cursor-pointer"
-                            title="Delete Session from all platform areas"
+                            className="h-9 px-2.5 inline-flex items-center justify-center rounded-[var(--radius-control)] text-error hover:bg-error-soft transition-colors border border-error/25 shrink-0 cursor-pointer"
+                            title="Delete session"
+                            aria-label="Delete session"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -559,34 +534,34 @@ export default function AttendancePage() {
           </div>
         )}
 
-        {/* TAB 2: Student Cohort View */}
+        {/* Tab 2: Student Cohort View */}
         {activeTab === 'students' && (
-          <div className="bg-white rounded-3xl border border-[#eaedf0] shadow-xs overflow-hidden">
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+          <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
+            <div className="px-6 py-4 border-b border-rule flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-gray-900">Enrolled Cohort Attendance Records</h3>
-                <p className="text-xs text-gray-400">
+                <h3 className="text-base font-semibold text-ink">Enrolled cohort attendance</h3>
+                <p className="text-xs text-muted mt-0.5">
                   Individual student attendance rates and participation streaks
                 </p>
               </div>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                {cohortStudents.length} Active Learners
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-mint-light text-brand-mint-text num whitespace-nowrap">
+                {cohortStudents.length} learners
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-[#fafbfb] text-gray-400 uppercase tracking-wider font-semibold text-[11px]">
-                    <th className="py-3.5 px-6">Student</th>
-                    <th className="py-3.5 px-6">Email Address</th>
-                    <th className="py-3.5 px-6">Attended Sessions</th>
-                    <th className="py-3.5 px-6">Missed Sessions</th>
-                    <th className="py-3.5 px-6">Attendance Rate</th>
-                    <th className="py-3.5 px-6 text-right">Action</th>
+                  <tr className="border-b border-rule bg-paper text-muted font-medium text-xs">
+                    <th className="py-3 px-6">Student</th>
+                    <th className="py-3 px-6">Email</th>
+                    <th className="py-3 px-6">Attended</th>
+                    <th className="py-3 px-6">Missed</th>
+                    <th className="py-3 px-6">Attendance rate</th>
+                    <th className="py-3 px-6 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-rule">
                   {filteredStudents.map((std) => {
                     const stats = getStudentAttendance(std.studentEmail);
                     const initials = std.studentName
@@ -599,56 +574,54 @@ export default function AttendancePage() {
                     const isModerate = stats.percentage >= 60 && stats.percentage < 80;
 
                     return (
-                      <tr key={std.studentEmail} className="hover:bg-gray-50/70 transition-colors">
-                        <td className="py-4 px-6">
+                      <tr key={std.studentEmail} className="hover:bg-paper/70 transition-colors">
+                        <td className="py-3.5 px-6">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-xl bg-[#e8f8f0] text-[#059669] font-bold flex items-center justify-center border border-[#d1f4e2]/60">
+                            <div className="w-8 h-8 rounded-[8px] bg-brand-mint-light text-brand-mint-text font-semibold flex items-center justify-center shrink-0">
                               {initials}
                             </div>
-                            <span className="font-bold text-gray-900 text-xs sm:text-sm">
+                            <span className="font-semibold text-ink text-xs sm:text-sm">
                               {std.studentName}
                             </span>
                           </div>
                         </td>
 
-                        <td className="py-4 px-6 font-mono text-gray-600 text-xs">
+                        <td className="py-3.5 px-6 font-mono text-ink-2 text-xs">
                           {std.studentEmail}
                         </td>
 
-                        <td className="py-4 px-6">
-                          <span className="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/60 font-mono">
+                        <td className="py-3.5 px-6">
+                          <span className="font-semibold text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-[6px] font-mono num">
                             {stats.attendedSessions} of {stats.totalSessions}
                           </span>
                         </td>
 
-                        <td className="py-4 px-6 font-mono text-gray-600">
+                        <td className="py-3.5 px-6 text-muted num">
                           {stats.missedSessions} missed
                         </td>
 
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${
-                                isGood
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : isModerate
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-rose-100 text-rose-800'
-                              }`}
-                            >
-                              {stats.percentage}%
-                            </span>
-                          </div>
+                        <td className="py-3.5 px-6">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono num ${
+                              isGood
+                                ? 'bg-brand-mint-light text-brand-mint-text'
+                                : isModerate
+                                ? 'bg-warning-soft text-warning'
+                                : 'bg-error-soft text-error'
+                            }`}
+                          >
+                            {stats.percentage}%
+                          </span>
                         </td>
 
-                        <td className="py-4 px-6 text-right">
+                        <td className="py-3.5 px-6 text-right">
                           <button
                             type="button"
                             onClick={() => setSelectedStudentForHistory(std.studentEmail)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-medium bg-paper-3 text-ink hover:bg-rule transition-colors cursor-pointer whitespace-nowrap"
                           >
-                            <Eye className="w-3.5 h-3.5 text-gray-500" />
-                            <span>View Breakdown</span>
+                            <Eye className="w-3.5 h-3.5 text-muted" />
+                            <span>Breakdown</span>
                           </button>
                         </td>
                       </tr>
@@ -662,93 +635,104 @@ export default function AttendancePage() {
 
         {/* Schedule Event Modal */}
         {isScheduleModalOpen && (
-          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+          <div
+            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+            onClick={() => setIsScheduleModalOpen(false)}
+          >
+            <div
+              className="bg-surface rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-lg border border-rule-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-rule">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]">
-                    <Calendar className="w-4 h-4 text-[#3ECE92]" />
-                  </div>
+                  <Calendar className="w-5 h-5 text-brand-mint-text shrink-0" />
                   <div>
-                    <h3 className="text-base font-bold text-gray-900">Schedule Lecture Session</h3>
-                    <p className="text-[11px] text-gray-400">Creates lecture & initializes attendance roster</p>
+                    <h3 className="text-base font-semibold text-ink">Schedule lecture session</h3>
+                    <p className="text-xs text-muted">Creates lecture and initializes attendance roster</p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsScheduleModalOpen(false)}
-                  className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100"
+                  className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
+                  aria-label="Close modal"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
               <form onSubmit={handleScheduleSubmit} className="mt-4 space-y-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Session Title *
+                  <label htmlFor="att-new-title" className="block text-xs font-medium text-ink-2 mb-1">
+                    Session title *
                   </label>
                   <input
+                    id="att-new-title"
                     type="text"
                     required
-                    placeholder="e.g. Session 3: Neural Vector Embeddings & Similarity"
+                    placeholder="Session 3: Neural Vector Embeddings"
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                    className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Course Cohort
+                  <label htmlFor="att-new-course" className="block text-xs font-medium text-ink-2 mb-1">
+                    Course cohort
                   </label>
                   <select
+                    id="att-new-course"
                     value={newCourse}
                     onChange={(e) => setNewCourse(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] bg-white text-gray-800"
+                    className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                   >
                     <option value="AI-Native Project Management">AI-Native Project Management (Flagship)</option>
                     <option value="Module 1: AI Foundations">Module 1: AI Foundations</option>
-                    <option value="Module 2: AI Agents & Orchestration">Module 2: AI Agents & Orchestration</option>
+                    <option value="Module 2: AI Agents & Orchestration">Module 2: AI Agents &amp; Orchestration</option>
                     <option value="Module 3: AI-Native Project Management">Module 3: AI-Native Project Management</option>
                   </select>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Date</label>
+                    <label htmlFor="att-new-date" className="block text-xs font-medium text-ink-2 mb-1">Date</label>
                     <input
+                      id="att-new-date"
                       type="text"
                       required
                       placeholder="Oct 20, 2026"
                       value={newDate}
                       onChange={(e) => setNewDate(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                      className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Time</label>
+                    <label htmlFor="att-new-time" className="block text-xs font-medium text-ink-2 mb-1">Time</label>
                     <input
+                      id="att-new-time"
                       type="text"
                       required
                       placeholder="11:00 AM - 12:30 PM"
                       value={newTime}
                       onChange={(e) => setNewTime(e.target.value)}
-                      className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                      className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Virtual Meeting Link
+                  <label htmlFor="att-new-url" className="block text-xs font-medium text-ink-2 mb-1">
+                    Virtual meeting link
                   </label>
                   <input
+                    id="att-new-url"
                     type="url"
-                    placeholder="https://meet.aivalytics.com/session-..."
+                    placeholder="https://meet.aivalytics.com/session-…"
                     value={newMeetingUrl}
                     onChange={(e) => setNewMeetingUrl(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+                    className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
                   />
                 </div>
 
@@ -756,15 +740,15 @@ export default function AttendancePage() {
                   <button
                     type="button"
                     onClick={() => setIsScheduleModalOpen(false)}
-                    className="flex-1 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-xs hover:bg-gray-50"
+                    className="flex-1 h-9 border border-rule-2 text-ink-2 rounded-[var(--radius-control)] text-xs hover:bg-paper-3 transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 bg-[#3ECE92] hover:bg-[#34be83] text-[#111614] font-bold py-2.5 rounded-xl text-xs transition-colors shadow-sm cursor-pointer"
+                    className="flex-1 h-9 bg-brand-mint hover:bg-brand-mint-hover text-brand-dark font-semibold rounded-[var(--radius-control)] text-xs transition-colors cursor-pointer"
                   >
-                    Confirm & Publish
+                    Confirm &amp; publish
                   </button>
                 </div>
               </form>
@@ -774,8 +758,14 @@ export default function AttendancePage() {
 
         {/* Student History Breakdown Modal */}
         {selectedStudentForHistory && (
-          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 max-h-[85vh] flex flex-col">
+          <div
+            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+            onClick={() => setSelectedStudentForHistory(null)}
+          >
+            <div
+              className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full p-6 shadow-lg border border-rule-2 max-h-[85dvh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
               {(() => {
                 const std = cohortStudents.find(
                   (s) => s.studentEmail === selectedStudentForHistory
@@ -784,62 +774,63 @@ export default function AttendancePage() {
 
                 return (
                   <>
-                    <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+                    <div className="flex items-center justify-between pb-3 border-b border-rule">
                       <div>
-                        <h3 className="text-base font-bold text-gray-900">
-                          {std?.studentName || 'Student'} - Attendance Breakdown
+                        <h3 className="text-base font-semibold text-ink">
+                          {std?.studentName || 'Student'} attendance breakdown
                         </h3>
-                        <p className="text-xs text-gray-400 font-mono">{selectedStudentForHistory}</p>
+                        <p className="text-xs text-muted font-mono">{selectedStudentForHistory}</p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => setSelectedStudentForHistory(null)}
-                        className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100"
+                        className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
+                        aria-label="Close breakdown"
                       >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="my-4 p-4 rounded-2xl bg-[#f8faf9] border border-gray-200/80 flex items-center justify-between">
+                    <div className="my-4 p-4 rounded-[var(--radius-control)] bg-paper border border-rule flex items-center justify-between">
                       <div>
-                        <span className="text-xs text-gray-500">Overall Attendance</span>
-                        <p className="text-xl font-extrabold text-gray-900 mt-0.5">
+                        <span className="text-xs text-muted">Overall attendance</span>
+                        <p className="text-xl font-semibold text-ink mt-0.5 font-mono num">
                           {stats.percentage}%
                         </p>
                       </div>
-                      <div className="text-right text-xs">
-                        <span className="text-emerald-700 font-bold">{stats.attendedSessions} Attended</span>
-                        <span className="text-gray-400 mx-1.5">•</span>
-                        <span className="text-rose-700 font-bold">{stats.missedSessions} Missed</span>
+                      <div className="text-right text-xs flex items-center gap-3 num">
+                        <span className="text-brand-mint-text font-semibold">{stats.attendedSessions} attended</span>
+                        <span className="text-error font-semibold">{stats.missedSessions} missed</span>
                       </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto divide-y divide-gray-100 border border-gray-100 rounded-2xl">
+                    <div className="flex-1 overflow-y-auto divide-y divide-rule border border-rule rounded-[var(--radius-control)]">
                       {stats.sessionDetails.map((s, idx) => (
-                        <div key={idx} className="p-3.5 flex items-center justify-between text-xs">
-                          <div>
-                            <p className="font-semibold text-gray-900">{s.sessionTitle}</p>
-                            <p className="text-[11px] text-gray-400 font-mono">{s.date}</p>
+                        <div key={idx} className="p-3.5 flex items-center justify-between text-xs gap-3">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-ink truncate">{s.sessionTitle}</p>
+                            <p className="text-xs text-muted num">{s.date}</p>
                           </div>
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono ${
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
                               s.status === 'PRESENT'
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-brand-mint-light text-brand-mint-text'
                                 : s.status === 'LATE'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-rose-100 text-rose-800'
+                                ? 'bg-warning-soft text-warning'
+                                : 'bg-error-soft text-error'
                             }`}
                           >
-                            {s.status}
+                            {s.status === 'PRESENT' ? 'Present' : s.status === 'LATE' ? 'Late' : 'Absent'}
                           </span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="pt-4 mt-3 border-t border-gray-100 text-right">
+                    <div className="pt-4 mt-3 border-t border-rule text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedStudentForHistory(null)}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        className="h-9 px-4 rounded-[var(--radius-control)] text-xs font-semibold bg-paper-3 text-ink hover:bg-rule transition-colors cursor-pointer"
                       >
                         Close
                       </button>
@@ -851,7 +842,6 @@ export default function AttendancePage() {
           </div>
         )}
 
-        {/* Admin Attendance Marker Modal */}
         <AdminAttendanceModal
           isOpen={!!selectedAttendanceSession}
           onClose={() => setSelectedAttendanceSession(null)}
@@ -863,31 +853,33 @@ export default function AttendancePage() {
           }}
         />
 
-        {/* Delete Session Confirmation Modal */}
         {sessionToDelete && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 animate-in fade-in zoom-in-95">
-              <div className="flex items-center gap-3 pb-3 border-b border-gray-100 text-rose-600">
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center border border-rose-100 shrink-0">
-                  <Trash2 className="w-5 h-5 text-rose-600" />
-                </div>
+          <div
+            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+            onClick={() => !isDeletingSession && setSessionToDelete(null)}
+          >
+            <div
+              className="bg-surface rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-lg border border-error/30"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 pb-3 border-b border-rule">
+                <AlertTriangle className="w-5 h-5 text-error shrink-0" />
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Delete Lecture Session</h3>
-                  <p className="text-[11px] text-gray-400">Permanently removes session from all platform areas</p>
+                  <h3 className="text-base font-semibold text-ink">Delete lecture session</h3>
+                  <p className="text-xs text-muted">Permanently removes session from all rosters</p>
                 </div>
               </div>
 
-              <div className="my-4 p-4 rounded-2xl bg-rose-50/60 border border-rose-100">
-                <p className="text-xs font-semibold text-gray-900">
+              <div className="my-4 p-4 rounded-[var(--radius-control)] bg-error-soft border border-error/20">
+                <p className="text-xs font-semibold text-ink">
                   {sessionToDelete.title}
                 </p>
-                <div className="flex items-center gap-2 text-[11px] text-gray-500 mt-1 font-mono">
+                <div className="flex items-center gap-3 text-xs text-ink-2 mt-1 num">
                   <span>{sessionToDelete.course}</span>
-                  <span>•</span>
                   <span>{sessionToDelete.date}</span>
                 </div>
-                <p className="text-[11px] text-rose-700 mt-2 font-medium">
-                  ⚠️ This action cannot be undone. All associated attendance records and rosters will also be deleted from the database.
+                <p className="text-xs text-error mt-2 font-medium">
+                  This action cannot be undone. All associated attendance records will also be deleted.
                 </p>
               </div>
 
@@ -896,7 +888,7 @@ export default function AttendancePage() {
                   type="button"
                   disabled={isDeletingSession}
                   onClick={() => setSessionToDelete(null)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
+                  className="h-9 px-4 rounded-[var(--radius-control)] border border-rule-2 text-ink-2 hover:bg-paper-3 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -904,10 +896,10 @@ export default function AttendancePage() {
                   type="button"
                   disabled={isDeletingSession}
                   onClick={handleConfirmDelete}
-                  className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="h-9 px-4 rounded-[var(--radius-control)] bg-error hover:bg-error/90 text-surface text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>{isDeletingSession ? 'Deleting...' : 'Delete Permanently'}</span>
+                  <span>{isDeletingSession ? 'Deleting…' : 'Delete permanently'}</span>
                 </button>
               </div>
             </div>

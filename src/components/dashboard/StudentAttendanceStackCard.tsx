@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { SessionItem, AttendanceStatus } from '@/types';
+import { SessionItem } from '@/types';
 import { useAttendance } from '@/context/AttendanceContext';
 import {
   Calendar,
@@ -12,15 +12,9 @@ import {
   User,
   CheckCircle2,
   XCircle,
-  AlertCircle,
   Sparkles,
-  ExternalLink,
-  BookOpen,
-  Filter,
   Check,
   ChevronRight,
-  MessageSquare,
-  Award,
   X,
 } from 'lucide-react';
 
@@ -66,7 +60,6 @@ const LectureReflectionModal: React.FC<LectureReflectionModalProps> = ({
     initialReflection?.keyQuestion || ''
   );
 
-  // Close on Escape & lock body scrolling
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -92,56 +85,51 @@ const LectureReflectionModal: React.FC<LectureReflectionModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+      className="fixed inset-0 z-[9999] bg-brand-dark/55 flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35)] border border-gray-100 space-y-5 relative my-auto animate-in zoom-in-95 duration-150"
+        className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full p-6 shadow-lg space-y-5 relative my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="flex items-start justify-between pb-3 border-b border-gray-100">
+        <div className="flex items-start justify-between pb-3 border-b border-rule">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]">
-              <Sparkles className="w-4 h-4 text-[#059669]" />
-            </div>
+            <Sparkles className="w-4 h-4 text-brand-mint-text shrink-0" />
             <div>
-              <h3 className="text-base font-bold text-gray-900">Lecture Reflection & Notes</h3>
-              <p className="text-xs text-gray-400">Reflect on key learning takeaways and attendance</p>
+              <h3 className="text-base font-semibold text-ink">Lecture reflection &amp; notes</h3>
+              <p className="text-xs text-muted">Record key takeaways from this session</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 p-1 rounded-lg transition-colors cursor-pointer"
+            className="text-muted hover:text-ink p-1 rounded-[6px] hover:bg-paper-3 transition-colors cursor-pointer"
+            aria-label="Close reflection modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Session Summary Box */}
-        <div className="bg-[#f8faf9] p-4 rounded-2xl border border-gray-100 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#059669] bg-[#e8f8f0] px-2.5 py-0.5 rounded-full">
+        <div className="bg-paper p-4 rounded-[var(--radius-control)] border border-rule space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-full">
               {session.course}
             </span>
-            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${attendanceInfo.badgeBg}`}>
+            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${attendanceInfo.badgeBg}`}>
               {attendanceInfo.label}
             </span>
           </div>
-          <h4 className="text-sm font-bold text-gray-900">{session.title}</h4>
-          <div className="flex items-center gap-3 text-[11px] text-gray-500 font-mono">
-            <span>{session.date} • {session.time}</span>
-            <span>• {session.instructor || 'Faculty Member'}</span>
+          <h4 className="text-sm font-semibold text-ink">{session.title}</h4>
+          <div className="flex items-center gap-4 text-xs text-muted">
+            <span className="num">{session.date} at {session.time}</span>
+            <span>{session.instructor || 'Faculty Member'}</span>
           </div>
         </div>
 
-        {/* Reflection Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Comprehension Rating */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Comprehension & Understanding Level
+            <label className="block text-xs font-medium text-ink-2 mb-1.5">
+              Comprehension level
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(['Mastered', 'Understood', 'Needs Review'] as const).map((level) => (
@@ -149,14 +137,14 @@ const LectureReflectionModal: React.FC<LectureReflectionModalProps> = ({
                   key={level}
                   type="button"
                   onClick={() => setComprehensionInput(level)}
-                  className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all text-center cursor-pointer ${
+                  className={`py-2 px-3 rounded-[var(--radius-control)] text-xs font-semibold border transition-colors text-center cursor-pointer ${
                     comprehensionInput === level
                       ? level === 'Mastered'
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        ? 'bg-brand-mint-text text-surface border-brand-mint-text'
                         : level === 'Understood'
-                        ? 'bg-[#121614] text-white border-[#121614] shadow-xs'
-                        : 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                      : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                        ? 'bg-brand-dark text-brand-dark-ink border-brand-dark'
+                        : 'bg-warning text-surface border-warning'
+                      : 'bg-surface text-ink-2 border-rule-2 hover:bg-paper-3'
                   }`}
                 >
                   {level}
@@ -165,48 +153,47 @@ const LectureReflectionModal: React.FC<LectureReflectionModalProps> = ({
             </div>
           </div>
 
-          {/* Learning Takeaway */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Key Concept Takeaway & Summary
+            <label htmlFor="reflection-takeaway" className="block text-xs font-medium text-ink-2 mb-1">
+              Key concept takeaway
             </label>
             <textarea
+              id="reflection-takeaway"
               rows={3}
               required
-              placeholder="What was the core principle covered in this lecture? e.g. Gradient accumulation enables training large batch sizes on memory-constrained GPUs..."
+              placeholder="What was the core principle covered in this lecture?"
               value={reflectionInput}
               onChange={(e) => setReflectionInput(e.target.value)}
-              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92] leading-relaxed resize-none"
+              className="w-full text-sm p-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input leading-relaxed resize-none"
             />
           </div>
 
-          {/* Follow-up Questions / Office Hours */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
-              Follow-up Question for Faculty Office Hours (Optional)
+            <label htmlFor="reflection-question" className="block text-xs font-medium text-ink-2 mb-1">
+              Follow-up question for office hours (optional)
             </label>
             <input
+              id="reflection-question"
               type="text"
-              placeholder="e.g. Can we review the attention masking formula in office hours?"
+              placeholder="Any topic to revisit during office hours"
               value={questionInput}
               onChange={(e) => setQuestionInput(e.target.value)}
-              className="w-full text-xs p-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#3ECE92]"
+              className="w-full h-9 text-sm px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
             />
           </div>
 
-          {/* Actions */}
           <div className="flex gap-2.5 pt-2">
             <button
               type="submit"
-              className="flex-1 bg-[#121614] hover:bg-black text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95"
+              className="flex-1 h-10 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-semibold px-4 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Check className="w-3.5 h-3.5 text-[#3ECE92]" />
-              <span>Save Reflection</span>
+              <Check className="w-3.5 h-3.5 text-brand-mint" />
+              <span>Save reflection</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-medium rounded-xl cursor-pointer"
+              className="h-10 px-4 border border-rule-2 hover:bg-paper-3 text-ink-2 text-xs font-medium rounded-[var(--radius-control)] transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -236,16 +223,11 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
     [getStudentAttendance, studentEmail]
   );
 
-  // Filter state: 'All' | 'Present' | 'Absent' | 'Live'
   const [filter, setFilter] = useState<'All' | 'Present' | 'Absent' | 'Live'>('All');
-
-  // Reflection modal state
   const [selectedSessionForReflection, setSelectedSessionForReflection] = useState<SessionItem | null>(null);
   const [reflections, setReflections] = useState<Record<string, StudentReflection>>({});
-
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Load reflections on mount or when studentEmail changes
   useEffect(() => {
     if (typeof window !== 'undefined' && studentEmail) {
       try {
@@ -260,7 +242,6 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
     }
   }, [studentEmail]);
 
-  // Save reflections to localStorage
   useEffect(() => {
     if (typeof window !== 'undefined' && studentEmail && Object.keys(reflections).length > 0) {
       try {
@@ -277,7 +258,6 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Helper to determine attendance status for this specific student
   const getAttendanceInfo = useCallback(
     (session: SessionItem) => {
       const isLive = session.status === 'In Progress';
@@ -286,9 +266,9 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
       if (isLive) {
         return {
           status: 'LIVE',
-          label: '🔴 Live Now',
-          sublabel: 'In Session',
-          badgeBg: 'bg-[#5ae4a8] text-[#111614]',
+          label: 'Live now',
+          sublabel: 'In session',
+          badgeBg: 'bg-brand-mint text-brand-dark',
           isLive: true,
         };
       }
@@ -298,12 +278,11 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
           status: 'UPCOMING',
           label: 'Upcoming',
           sublabel: 'Scheduled',
-          badgeBg: 'bg-blue-50 text-blue-700 border border-blue-200',
+          badgeBg: 'bg-info-soft text-info',
           isUpcoming: true,
         };
       }
 
-      // Check attendance record from session attendance map
       const sessionAtt = getSessionAttendance(session.id);
       const emailNorm = studentEmail.toLowerCase();
       const record = sessionAtt?.records?.[emailNorm];
@@ -312,71 +291,67 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
         if (record.status === 'PRESENT') {
           return {
             status: 'PRESENT',
-            label: '✓ Present',
+            label: 'Present',
             sublabel: 'Attended (100%)',
-            badgeBg: 'bg-emerald-50 text-emerald-800 border border-emerald-200/90',
+            badgeBg: 'bg-brand-mint-light text-brand-mint-text',
           };
         }
         if (record.status === 'LATE') {
           return {
             status: 'LATE',
-            label: '⏱ Late',
-            sublabel: 'Partial Attendance',
-            badgeBg: 'bg-amber-50 text-amber-800 border border-amber-200/90',
+            label: 'Late',
+            sublabel: 'Partial attendance',
+            badgeBg: 'bg-warning-soft text-warning',
           };
         }
         return {
           status: 'ABSENT',
-          label: '✕ Absent',
-          sublabel: 'Missed Lecture',
-          badgeBg: 'bg-red-50 text-red-700 border border-red-200/90',
+          label: 'Absent',
+          sublabel: 'Missed lecture',
+          badgeBg: 'bg-error-soft text-error',
         };
       }
 
-      // Fallback: check sessionDetails in studentStats
       const detail = studentStats.sessionDetails.find((d) => d.sessionId === session.id);
       if (detail) {
         if (detail.status === 'PRESENT') {
           return {
             status: 'PRESENT',
-            label: '✓ Present',
+            label: 'Present',
             sublabel: 'Attended (100%)',
-            badgeBg: 'bg-emerald-50 text-emerald-800 border border-emerald-200/90',
+            badgeBg: 'bg-brand-mint-light text-brand-mint-text',
           };
         }
         if (detail.status === 'LATE') {
           return {
             status: 'LATE',
-            label: '⏱ Late',
-            sublabel: 'Partial Attendance',
-            badgeBg: 'bg-amber-50 text-amber-800 border border-amber-200/90',
+            label: 'Late',
+            sublabel: 'Partial attendance',
+            badgeBg: 'bg-warning-soft text-warning',
           };
         }
         return {
           status: 'ABSENT',
-          label: '✕ Absent',
-          sublabel: 'Missed Lecture',
-          badgeBg: 'bg-red-50 text-red-700 border border-red-200/90',
+          label: 'Absent',
+          sublabel: 'Missed lecture',
+          badgeBg: 'bg-error-soft text-error',
         };
       }
 
-      // Closed session without explicit attendance record: Not Attended
       return {
         status: 'ABSENT',
-        label: '✕ Not Attended',
+        label: 'Not attended',
         sublabel: 'Unrecorded',
-        badgeBg: 'bg-gray-100 text-gray-500 border border-gray-200',
+        badgeBg: 'bg-paper-3 text-muted',
       };
     },
     [getSessionAttendance, studentEmail, studentStats]
   );
 
-  // Open reflection modal
   const handleOpenReflection = (session: SessionItem) => {
     setSelectedSessionForReflection(session);
   };
 
-  // Save reflection
   const handleSaveReflection = (data: {
     takeaway: string;
     comprehension: 'Mastered' | 'Understood' | 'Needs Review';
@@ -397,11 +372,10 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
       [selectedSessionForReflection.id]: newReflection,
     }));
 
-    showToast(`Reflection for "${selectedSessionForReflection.title.slice(0, 24)}..." saved!`);
+    showToast(`Reflection for "${selectedSessionForReflection.title.slice(0, 24)}…" saved.`);
     setSelectedSessionForReflection(null);
   };
 
-  // Filter sessions
   const filteredSessions = useMemo(() => {
     return sessions.filter((session) => {
       const info = getAttendanceInfo(session);
@@ -413,45 +387,39 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
   }, [sessions, filter, getAttendanceInfo]);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] p-4 sm:p-4.5 card-hover flex flex-col justify-between relative">
-      {/* Toast Feedback */}
+    <div className="bg-surface rounded-[var(--radius-card)] border border-rule flex flex-col justify-between relative overflow-hidden">
       {toastMessage && (
-        <div className="absolute top-3 right-3 z-30 bg-[#121614] text-white px-3 py-1.5 rounded-xl text-xs font-medium shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="w-3.5 h-3.5 text-[#3ECE92]" />
+        <div className="absolute top-3 right-3 z-30 bg-brand-dark text-brand-dark-ink px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-medium shadow-lg flex items-center gap-2">
+          <CheckCircle2 className="w-3.5 h-3.5 text-brand-mint" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       <div>
         {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 pb-2 border-b border-gray-100">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]/60 shrink-0">
-              <Calendar className="w-3.5 h-3.5 text-[#3ECE92]" />
+        <div className="px-5 py-4 border-b border-rule bg-paper-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h3 className="text-base font-semibold text-ink">Events &amp; attendance</h3>
+              <span className="text-xs font-semibold frosted-mint text-brand-mint-text px-2.5 py-0.5 rounded-full num">
+                {studentStats.percentage}% attended
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h3 className="text-sm font-bold text-gray-900">Upcoming Events & Attendance</h3>
-                <span className="text-[10px] font-mono font-bold bg-[#e8f8f0] text-[#059669] px-1.5 py-0.5 rounded-full border border-[#d1f4e2]">
-                  {studentStats.percentage}% Attended
-                </span>
-              </div>
-              <p className="text-[11px] text-gray-400 leading-tight">
-                Scheduled seminars, live classes & personal attendance reflection
-              </p>
-            </div>
+            <p className="text-xs text-muted mt-0.5">
+              Scheduled lectures, live classes, and personal reflections
+            </p>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center gap-0.5 self-start sm:self-center bg-[#fafbfb] p-0.5 rounded-lg border border-gray-200/70 text-xs font-semibold">
+          <div className="flex items-center gap-1 self-start sm:self-center bg-paper-3 p-1 rounded-[var(--radius-control)]">
             {(['All', 'Present', 'Absent', 'Live'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setFilter(tab)}
-                className={`px-2 py-0.5 rounded-md transition-all text-[10.5px] cursor-pointer ${
+                className={`px-2.5 py-1 rounded-[6px] transition-colors text-xs font-medium cursor-pointer whitespace-nowrap ${
                   filter === tab
-                    ? 'bg-[#121614] text-white shadow-xs'
-                    : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100'
+                    ? 'bg-brand-dark text-brand-dark-ink'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 {tab}
@@ -462,8 +430,8 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
           </div>
         </div>
 
-        {/* Stack of Lecture Cards (divide-y stack matching admin dashboard) */}
-        <div className="divide-y divide-gray-100 max-h-[195px] overflow-y-auto pr-1">
+        {/* Sessions List */}
+        <div className="divide-y divide-rule max-h-[300px] overflow-y-auto">
           {filteredSessions.map((session) => {
             const attInfo = getAttendanceInfo(session);
             const isLive = session.status === 'In Progress';
@@ -473,110 +441,93 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
             return (
               <div
                 key={session.id}
-                className="py-2 px-1.5 hover:bg-gray-50/70 rounded-xl transition-colors flex items-start justify-between gap-3 group"
+                className="px-5 py-3.5 hover:bg-paper/70 transition-colors flex items-center justify-between gap-4 group"
               >
                 <div className="space-y-1 flex-1 min-w-0">
-                  {/* Top Badges Row */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {/* Course Badge */}
-                    <span className="text-[9.5px] font-semibold text-[#059669] bg-[#e8f8f0] px-1.5 py-0.5 rounded-md truncate max-w-[170px]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[11px] font-medium text-ink-2 truncate max-w-[200px]">
                       {session.course}
                     </span>
 
-                    {/* Type Badge */}
-                    {isLive ? (
-                      <span className="inline-flex items-center gap-1 text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#5ae4a8] text-[#111614]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#111614] animate-ping" />
-                        <span>Live Now</span>
-                      </span>
-                    ) : (
-                      <span className="text-[9.5px] font-medium text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded-md">
-                        {session.type}
-                      </span>
-                    )}
-
-                    {/* ATTENDANCE STATUS BADGE FOR THIS STUDENT */}
                     <span
-                      className={`inline-flex items-center gap-1 text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded-md transition-all shadow-2xs ${attInfo.badgeBg}`}
-                      title={`Your attendance record for this session: ${attInfo.label}`}
+                      className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${attInfo.badgeBg}`}
+                      title={`Your attendance record: ${attInfo.label}`}
                     >
-                      {attInfo.status === 'PRESENT' && <CheckCircle2 className="w-2.5 h-2.5 text-[#059669]" />}
-                      {attInfo.status === 'LATE' && <Clock className="w-2.5 h-2.5 text-amber-600" />}
-                      {attInfo.status === 'ABSENT' && <XCircle className="w-2.5 h-2.5 text-red-600" />}
+                      {attInfo.status === 'PRESENT' && <CheckCircle2 className="w-3 h-3" />}
+                      {attInfo.status === 'LATE' && <Clock className="w-3 h-3" />}
+                      {attInfo.status === 'ABSENT' && <XCircle className="w-3 h-3" />}
                       <span>{attInfo.label}</span>
                     </span>
 
-                    {/* Reflection Tag Badge if student has already recorded notes */}
                     {hasReflection && (
-                      <span
+                      <button
+                        type="button"
                         onClick={() => handleOpenReflection(session)}
-                        className="inline-flex items-center gap-1 text-[9px] font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-md border border-purple-200 cursor-pointer hover:bg-purple-100 transition-colors"
-                        title="Click to view your saved lecture reflection notes"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-mint-text bg-brand-mint-light px-2 py-0.5 rounded-full cursor-pointer hover:underline"
+                        title="View saved lecture reflection"
                       >
-                        <Sparkles className="w-2.5 h-2.5 text-purple-600" />
+                        <Sparkles className="w-3 h-3" />
                         <span>Reflected</span>
-                      </span>
+                      </button>
                     )}
                   </div>
 
-                  {/* Lecture Title */}
                   <h4
                     onClick={() => handleOpenReflection(session)}
-                    className="text-xs font-bold text-gray-900 group-hover:text-emerald-900 transition-colors cursor-pointer line-clamp-1"
+                    className="text-sm font-semibold text-ink group-hover:text-brand-mint-text transition-colors cursor-pointer truncate"
                   >
                     {session.title}
                   </h4>
 
-                  {/* Date, Time & Instructor */}
-                  <div className="flex items-center gap-2.5 text-[9.5px] text-gray-400 font-mono flex-wrap">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-2.5 h-2.5 text-gray-400" />
-                      {session.date || 'Today'} • {session.time || '11:00 AM'}
+                  <div className="flex items-center gap-4 text-xs text-muted flex-wrap">
+                    <span className="flex items-center gap-1 num">
+                      <Clock className="w-3 h-3" />
+                      {session.date || 'Today'} at {session.time || '11:00 AM'}
                     </span>
                     {session.instructor && (
                       <span className="flex items-center gap-1">
-                        <User className="w-2.5 h-2.5 text-gray-400" />
+                        <User className="w-3 h-3" />
                         {session.instructor}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Right Action Column */}
-                <div className="shrink-0 self-center flex items-center gap-1">
-                  {/* Reflection Action Button */}
+                <div className="shrink-0 flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => handleOpenReflection(session)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1 shadow-2xs cursor-pointer ${
+                    className={`h-8 px-3 rounded-[var(--radius-control)] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap border ${
                       hasReflection
-                        ? 'text-purple-800 bg-purple-50/80 hover:bg-purple-100 border border-purple-200/80'
-                        : 'text-gray-700 hover:text-emerald-800 hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300'
+                        ? 'text-brand-mint-text bg-brand-mint-light border-brand-mint/30'
+                        : 'text-ink-2 hover:text-ink hover:bg-paper-3 border-rule-2'
                     }`}
-                    title="Add or review your personal lecture reflection"
+                    title="Add or review personal lecture reflection"
                   >
-                    <Sparkles className="w-2.5 h-2.5 text-[#3ECE92]" />
+                    <Sparkles className="w-3.5 h-3.5 text-brand-mint-text" />
                     <span className="hidden sm:inline">
-                      {hasReflection ? 'Reflection' : 'Reflect'}
+                      {hasReflection ? 'Notes' : 'Reflect'}
                     </span>
                   </button>
 
-                  {/* Join Room CTA for Live Sessions */}
                   {isLive ? (
                     <button
+                      type="button"
                       onClick={() => window.open(meetUrl, '_blank', 'noopener,noreferrer')}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#3ECE92] text-[#111614] hover:bg-[#34be83] flex items-center gap-1 transition-transform hover:scale-105 shadow-sm cursor-pointer"
+                      className="h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark hover:bg-brand-mint-hover flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                       title="Join Live Google Meet Room"
                     >
-                      <Video className="w-3 h-3 fill-current" />
+                      <Video className="w-3.5 h-3.5" />
                       <span>Join Room</span>
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => handleOpenReflection(session)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
-                      title="View session record & reflections"
+                      className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
+                      aria-label="Open session reflection"
                     >
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <ChevronRight className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -585,31 +536,30 @@ export const StudentAttendanceStackCard: React.FC<StudentAttendanceStackCardProp
           })}
 
           {filteredSessions.length === 0 && (
-            <div className="py-6 text-center text-gray-400 space-y-1">
-              <Calendar className="w-7 h-7 mx-auto text-gray-300 mb-1" />
-              <p className="text-xs font-semibold text-gray-600">No sessions in this filter</p>
-              <p className="text-[11px] text-gray-400">Switch filter to &quot;All&quot; to review complete history.</p>
+            <div className="py-10 px-4 text-center text-muted space-y-1">
+              <Calendar className="w-6 h-6 mx-auto opacity-50 mb-1" />
+              <p className="text-xs font-medium text-ink-2">No sessions match this filter.</p>
+              <p className="text-xs text-muted">Select &ldquo;All&rdquo; to view your complete session history.</p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Footer Reflection Tracker Bar */}
-      <div className="pt-2 mt-1.5 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-        <span className="font-mono">
-          Attendance: <strong className="text-gray-900">{studentStats.attendedSessions}</strong> attended,{' '}
-          <strong className="text-gray-900">{studentStats.missedSessions}</strong> missed
+      {/* Footer Tracker Bar */}
+      <div className="px-5 py-3 bg-paper border-t border-rule flex items-center justify-between text-xs text-muted">
+        <span className="num">
+          Attendance: <strong className="text-ink font-semibold">{studentStats.attendedSessions}</strong> attended,{' '}
+          <strong className="text-ink font-semibold">{studentStats.missedSessions}</strong> missed
         </span>
         <Link
           href="/events"
-          className="text-xs font-semibold text-[#059669] hover:text-[#047857] flex items-center gap-1 hover:underline"
+          className="text-xs font-semibold text-brand-mint-text hover:underline flex items-center gap-1 whitespace-nowrap"
         >
-          <span>View All Seminars</span>
+          <span>All seminars</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
-      {/* Student Lecture Attendance & Reflection Modal Portalled to document.body */}
       {mounted &&
         selectedSessionForReflection &&
         createPortal(

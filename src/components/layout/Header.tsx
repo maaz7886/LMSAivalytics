@@ -26,7 +26,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
     markAsRead,
     markAllAsRead,
     cancelNotification,
-    dismissNotification,
     activeAlert,
     dismissAlert,
   } = useNotifications();
@@ -34,70 +33,72 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
   const [showNotifications, setShowNotifications] = useState(false);
 
   return (
-    <header className="sticky top-0 z-20 bg-canvas/95 backdrop-blur-md border-b border-border-subtle px-4 sm:px-8 py-3.5 flex items-center justify-between">
+    <header className="sticky top-0 z-30 forest-nano border-b border-brand-dark-border text-brand-dark-ink px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
       {/* Mobile Hamburger & Search Bar */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-md">
-        {/* Mobile Hamburger */}
         <button
+          type="button"
           onClick={onOpenMobile}
-          className="lg:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors"
+          className="lg:hidden p-2 rounded-[8px] text-brand-dark-ink/80 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer"
           aria-label="Open mobile navigation"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Global Search & Routing Engine */}
         <GlobalSearchBar />
       </div>
 
       {/* Right Navigation & Profile */}
-      <div className="flex items-center gap-3 sm:gap-5">
+      <div className="flex items-center gap-2 sm:gap-4">
         {/* Notification Bell */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => setShowNotifications(!showNotifications)}
-            className="relative p-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+            className="relative p-2 rounded-full text-brand-dark-ink/80 hover:text-brand-dark-ink hover:bg-brand-dark-soft transition-colors cursor-pointer"
             aria-label="Notifications"
+            aria-expanded={showNotifications}
             title={`${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}`}
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-[18px] h-[18px]" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white animate-pulse shadow-xs">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-error text-surface text-[11px] font-semibold rounded-full flex items-center justify-center ring-2 ring-brand-dark num">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-gray-100 py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-4 pb-2.5 border-b border-gray-100 flex items-center justify-between">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 frosted-glass rounded-[var(--radius-card)] shadow-lg py-3 z-50 text-ink">
+              <div className="px-4 pb-2.5 border-b border-rule flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-gray-900">Notifications & Bulletins</span>
+                  <span className="font-semibold text-sm text-ink">Notifications</span>
                   {unreadCount > 0 ? (
-                    <span className="text-[10px] font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-full border border-red-200">
+                    <span className="text-[11px] font-semibold bg-error-soft text-error px-2 py-0.5 rounded-full num">
                       {unreadCount} unread
                     </span>
                   ) : (
-                    <span className="text-[10px] font-medium text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
-                      All caught up
+                    <span className="text-[11px] font-medium text-muted bg-paper-3 px-2 py-0.5 rounded-full">
+                      All read
                     </span>
                   )}
                 </div>
                 {unreadCount > 0 && (
                   <button
+                    type="button"
                     onClick={markAllAsRead}
-                    className="text-[11px] font-semibold text-[#059669] hover:text-[#047857] hover:underline"
+                    className="text-xs font-semibold text-brand-mint-text hover:underline cursor-pointer whitespace-nowrap"
                   >
                     Mark all read
                   </button>
                 )}
               </div>
 
-              <div className="divide-y divide-gray-50 max-h-80 overflow-y-auto">
+              <div className="divide-y divide-rule max-h-80 overflow-y-auto">
                 {notifications.length === 0 ? (
-                  <div className="p-6 text-center text-gray-400">
-                    <Bell className="w-6 h-6 mx-auto mb-1.5 opacity-40 text-gray-300" />
-                    <p className="text-xs font-medium">No announcements or alerts right now</p>
+                  <div className="p-6 text-center text-muted">
+                    <Bell className="w-5 h-5 mx-auto mb-1.5 opacity-50" />
+                    <p className="text-xs font-medium">No announcements or alerts right now.</p>
                   </div>
                 ) : (
                   notifications.map((n) => {
@@ -108,65 +109,52 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
                       <div
                         key={n.id}
                         onClick={() => markAsRead(n.id)}
-                        className={`p-3.5 hover:bg-gray-50/90 transition-colors flex items-start gap-3 text-left cursor-pointer group relative ${
-                          n.unread ? 'bg-emerald-50/30' : ''
+                        className={`px-4 py-3 hover:bg-paper transition-colors flex items-start justify-between gap-3 text-left cursor-pointer ${
+                          n.unread ? 'bg-brand-mint-light/40' : ''
                         }`}
                       >
-                        {/* Status Dot */}
-                        <div className="mt-1 shrink-0">
-                          {isUrgent ? (
-                            <span className="w-2.5 h-2.5 rounded-full bg-red-500 block ring-4 ring-red-100" />
-                          ) : isImportant ? (
-                            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 block ring-4 ring-amber-100" />
-                          ) : (
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#3ECE92] block ring-4 ring-emerald-100" />
-                          )}
-                        </div>
-
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className={`text-xs font-bold ${n.unread ? 'text-gray-900' : 'text-gray-700'}`}>
+                              <p className={`text-xs font-semibold ${n.unread ? 'text-ink' : 'text-ink-2'}`}>
                                 {n.title}
                               </p>
                               <span
-                                className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded ${
+                                className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
                                   isUrgent
-                                    ? 'bg-red-100 text-red-700'
+                                    ? 'bg-error-soft text-error'
                                     : isImportant
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-emerald-100 text-emerald-800'
+                                    ? 'bg-warning-soft text-warning'
+                                    : 'bg-brand-mint-light text-brand-mint-text'
                                 }`}
                               >
                                 {n.priority}
                               </span>
                               {n.type === 'broadcast' && (
-                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 border border-purple-200/60">
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-paper-3 text-ink-2">
                                   Broadcast
                                 </span>
                               )}
                             </div>
 
-                            {/* Visible Cancel option on notification card */}
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 cancelNotification(n.id);
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-gray-500 hover:text-red-700 bg-gray-100/80 hover:bg-red-50 border border-gray-200 hover:border-red-200 transition-colors shrink-0 cursor-pointer shadow-2xs"
-                              title="Cancel this notification"
+                              className="p-1 rounded-[6px] text-muted hover:text-error hover:bg-error-soft transition-colors shrink-0 cursor-pointer"
+                              title="Dismiss notification"
+                              aria-label="Dismiss notification"
                             >
-                              <X className="w-3 h-3 text-gray-400 hover:text-red-500" />
-                              <span>Cancel</span>
+                              <X className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
-                          <p className="text-xs text-gray-600 mt-1 leading-relaxed break-words">
+                          <p className="text-xs text-ink-2 mt-1 leading-relaxed break-words">
                             {n.message}
                           </p>
 
-                          {/* Join Live CTA if lecture/session meeting link */}
                           {(n.actionUrl || n.type === 'session') && (
                             <div className="mt-2.5">
                               <a
@@ -177,25 +165,23 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
                                   e.stopPropagation();
                                   markAsRead(n.id);
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#121614] text-white hover:bg-black transition-all shadow-xs"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold bg-brand-dark text-brand-dark-ink hover:bg-brand-dark-soft transition-colors"
                               >
-                                <Video className="w-3.5 h-3.5 text-[#3ECE92]" />
+                                <Video className="w-3.5 h-3.5 text-brand-mint" />
                                 <span>Join Live</span>
                               </a>
                             </div>
                           )}
 
-                          <div className="flex items-center justify-between text-[10px] text-gray-400 mt-2 pt-1 border-t border-gray-100/70">
-                            <span className="font-mono">{n.time}</span>
+                          <div className="flex items-center justify-between text-[11px] text-muted mt-2 pt-1.5 border-t border-rule/60">
+                            <span className="font-mono num">{n.time}</span>
                             <div className="flex items-center gap-2">
                               {n.targetType === 'all' && (
-                                <span className="text-[9px] font-medium text-gray-400 bg-gray-100 px-1.5 py-0.2 rounded">
-                                  All Users
-                                </span>
+                                <span className="text-[11px] text-muted">All users</span>
                               )}
                               {n.unread && (
-                                <span className="text-[#059669] font-bold text-[9px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                                  New
+                                <span className="text-brand-mint-text font-semibold text-[11px]">
+                                  Unread
                                 </span>
                               )}
                             </div>
@@ -212,29 +198,31 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
 
         {/* Real-time Floating Broadcast Alert Banner */}
         {activeAlert && (
-          <div className="fixed top-18 right-4 sm:right-6 z-50 max-w-sm w-full bg-[#121614] text-white p-4 rounded-2xl shadow-2xl border border-gray-700 animate-in slide-in-from-top-4 flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#3ECE92]/20 flex items-center justify-center shrink-0 mt-0.5">
-              <BellRing className="w-4 h-4 text-[#3ECE92]" />
+          <div className="fixed top-16 right-4 sm:right-6 z-50 max-w-sm w-full frosted-glass-dark text-brand-dark-ink p-4 rounded-[var(--radius-card)] shadow-lg flex items-start gap-3">
+            <div className="w-8 h-8 rounded-[8px] bg-brand-mint/15 flex items-center justify-center shrink-0 mt-0.5">
+              <BellRing className="w-4 h-4 text-brand-mint" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-bold text-[#3ECE92] uppercase tracking-wider">
-                  {activeAlert.type === 'session' ? 'Live Classroom' : 'New Announcement'}
+                <span className="text-xs font-semibold text-brand-mint">
+                  {activeAlert.type === 'session' ? 'Live classroom' : 'Announcement'}
                 </span>
                 <span
-                  className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase ${
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
                     activeAlert.priority === 'Urgent'
-                      ? 'bg-red-500/20 text-red-300'
+                      ? 'bg-error/25 text-brand-dark-ink'
                       : activeAlert.priority === 'Important'
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-warning/25 text-brand-dark-ink'
+                      : 'bg-brand-mint/20 text-brand-mint'
                   }`}
                 >
                   {activeAlert.priority}
                 </span>
               </div>
-              <p className="text-xs font-bold text-white mt-1 leading-snug">{activeAlert.title}</p>
-              <p className="text-xs text-gray-300 mt-0.5 leading-relaxed line-clamp-3">
+              <p className="text-xs font-semibold text-brand-dark-ink mt-1 leading-snug">
+                {activeAlert.title}
+              </p>
+              <p className="text-xs text-brand-dark-ink/80 mt-0.5 leading-relaxed line-clamp-3">
                 {activeAlert.message}
               </p>
               {(activeAlert.actionUrl || activeAlert.type === 'session') && (
@@ -244,43 +232,36 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => dismissAlert()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#3ECE92] text-[#111614] hover:bg-[#34be83] transition-all shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold bg-brand-mint text-brand-dark hover:bg-brand-mint-hover transition-colors"
                   >
-                    <Video className="w-3.5 h-3.5 fill-current" />
+                    <Video className="w-3.5 h-3.5" />
                     <span>Join Live</span>
                   </a>
                 </div>
               )}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={dismissAlert}
-                className="px-2 py-1 text-[10px] font-semibold text-gray-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-md transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={dismissAlert}
-                className="p-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
-                title="Dismiss"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={dismissAlert}
+              className="p-1 text-brand-dark-ink/70 hover:text-brand-dark-ink transition-colors cursor-pointer shrink-0"
+              aria-label="Dismiss alert"
+              title="Dismiss"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
         )}
 
-        {/* User Profile Avatar Link - Clicking redirects to the profile page */}
+        {/* User Profile Avatar Link */}
         <Link
           href="/profile"
-          className="flex items-center gap-2.5 p-1 sm:pr-3 rounded-full hover:bg-gray-100 transition-colors border border-transparent hover:border-gray-200 group"
+          className="flex items-center gap-2.5 p-1 sm:pr-3 rounded-full hover:bg-brand-dark-soft transition-colors group"
           title="View My Profile"
         >
-          <div className="w-8 h-8 rounded-full bg-[#3ECE92] text-[#121614] flex items-center justify-center font-bold text-xs shadow-xs group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-full bg-brand-mint text-brand-dark flex items-center justify-center font-semibold text-xs group-hover:scale-[1.03] transition-transform">
             {user?.initials || 'LM'}
           </div>
-          <span className="text-sm font-semibold text-gray-800 hidden sm:inline-block group-hover:text-[#059669] transition-colors">
+          <span className="text-sm font-medium text-brand-dark-ink hidden sm:inline-block group-hover:text-brand-mint transition-colors">
             {user?.name || 'Profile'}
           </span>
         </Link>
@@ -289,7 +270,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
         <button
           type="button"
           onClick={() => signOut()}
-          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+          className="p-2 text-brand-dark-ink/75 hover:text-brand-dark-ink hover:bg-brand-dark-soft rounded-[8px] transition-colors cursor-pointer"
           title="Log out"
           aria-label="Log out"
         >

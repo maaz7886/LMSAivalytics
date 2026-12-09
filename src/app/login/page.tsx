@@ -17,7 +17,6 @@ export default function LoginPage() {
   const [infoMsg, setInfoMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // If already authenticated, redirect directly to dashboard
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       router.replace('/');
@@ -41,102 +40,129 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8faf9] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[430px] bg-white rounded-3xl p-8 sm:p-10 border border-[#eaedf0] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
-        {/* Brand Logo */}
-        <div className="mb-6">
-          <Logo size="md" />
-        </div>
-
-        {/* Pill Segmented Switcher */}
-        <div className="bg-[#f1f3f2] p-1 rounded-full flex items-center mb-6">
-          <button
-            type="button"
-            className="flex-1 py-2 text-xs font-semibold rounded-full bg-white text-gray-900 shadow-xs cursor-default"
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setInfoMsg('New student registration is currently by faculty invitation only. Please contact your program administrator or faculty coordinator to receive your login credentials.');
-              setErrorMsg('');
-            }}
-            className="flex-1 py-2 text-xs font-semibold rounded-full text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            Sign up
-          </button>
-        </div>
-
-        {/* Notice/Info banner if Sign up is clicked */}
-        {infoMsg && (
-          <div className="mb-4 p-3 rounded-xl bg-blue-50 text-blue-700 text-xs font-medium border border-blue-100 leading-relaxed">
-            {infoMsg}
-          </div>
-        )}
-
-        {/* Error message if any */}
-        {errorMsg && (
-          <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-xs font-medium border border-red-100">
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Auth Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="min-h-dvh bg-paper flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-12 bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
+        {/* Left Brand Context Column */}
+        <div className="md:col-span-5 forest-nano text-brand-dark-ink p-8 sm:p-10 flex flex-col justify-between gap-8">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-white rounded-xl border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 transition-all"
-              />
+            <Logo size="md" tone="light" />
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink mt-8 leading-snug">
+              AI-Native Project Management Portal
+            </h1>
+            <p className="text-sm text-brand-dark-ink/75 mt-3 leading-relaxed">
+              Access your cohort lectures, guided project submissions, attendance records, and milestone assessments in one workspace.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-[var(--radius-control)] frosted-glass-dark space-y-1.5 text-xs text-brand-dark-ink/75">
+            <p className="font-semibold text-brand-mint">Faculty-invited enrollment</p>
+            <p className="leading-relaxed">
+              Credentials are issued by your program coordinator once cohort registration is confirmed.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Sign-in Form Column */}
+        <div className="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold text-ink tracking-tight">
+              Sign in to your account
+            </h2>
+            <p className="text-sm text-muted mt-1">
+              Enter your registered email and password to continue.
+            </p>
+          </div>
+
+          {infoMsg && (
+            <div className="mb-4 p-3 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text text-xs font-medium border border-brand-mint/30 leading-relaxed">
+              {infoMsg}
             </div>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 text-sm bg-white rounded-xl border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 transition-all"
-              />
+          {errorMsg && (
+            <div
+              role="alert"
+              className="mb-4 p-3 rounded-[var(--radius-control)] bg-error-soft text-error text-xs font-medium border border-error/25"
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="login-email" className="block text-xs font-medium text-ink-2 mb-1.5">
+                Email address
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full h-10 pl-10 pr-4 text-sm bg-surface rounded-[var(--radius-control)] border border-rule-2 text-ink placeholder:text-muted field-input transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="login-password" className="block text-xs font-medium text-ink-2 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full h-10 pl-10 pr-10 text-sm bg-surface rounded-[var(--radius-control)] border border-rule-2 text-ink placeholder:text-muted field-input transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink transition-colors cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-2">
               <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                type="submit"
+                disabled={submitting || isLoading}
+                className="w-full h-10 bg-brand-mint hover:bg-brand-mint-hover text-brand-dark font-semibold px-4 rounded-[var(--radius-control)] text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <span>{submitting ? 'Signing in…' : 'Sign in'}</span>
+                {!submitting && <ChevronRight className="w-4 h-4" />}
               </button>
             </div>
-          </div>
+          </form>
 
-          {/* Submit Button */}
-          <div className="pt-2">
+          <div className="mt-6 pt-5 border-t border-rule flex items-center justify-between gap-3 text-xs text-muted">
+            <span>New to this cohort?</span>
             <button
-              type="submit"
-              disabled={submitting || isLoading}
-              className="w-full bg-[#5ae4a8] hover:bg-[#48d597] text-[#121614] font-semibold py-3 px-4 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-1.5 shadow-xs hover:shadow cursor-pointer disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                setInfoMsg('New student registration is currently by faculty invitation only. Please contact your program administrator or faculty coordinator to receive your login credentials.');
+                setErrorMsg('');
+              }}
+              className="font-medium text-brand-mint-text hover:underline cursor-pointer whitespace-nowrap"
             >
-              <span>{submitting ? 'Verifying with Supabase...' : 'Sign in >'}</span>
-              <ChevronRight className="w-4 h-4" />
+              Access details
             </button>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );

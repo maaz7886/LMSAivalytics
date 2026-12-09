@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { SessionItem } from '@/types';
 import { useAttendance } from '@/context/AttendanceContext';
 import {
-  Calendar,
   Video,
   Clock,
   Plus,
@@ -13,6 +12,7 @@ import {
   User,
   UserCheck,
   Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 
 interface AdminUpcomingEventsCardProps {
@@ -30,44 +30,38 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
   const [isDeleting, setIsDeleting] = React.useState(false);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] p-6 card-hover flex flex-col justify-between">
+    <div className="bg-surface rounded-[var(--radius-card)] border border-rule flex flex-col justify-between overflow-hidden">
       <div>
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#e8f8f0] flex items-center justify-center border border-[#d1f4e2]/60">
-              <Calendar className="w-4 h-4 text-[#3ECE92]" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-gray-900">Upcoming Events</h3>
-              <p className="text-xs text-gray-400">Scheduled seminars, exams & reviews</p>
-            </div>
+        <div className="px-5 py-4 forest-nano border-b border-brand-dark-border text-brand-dark-ink flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold text-brand-dark-ink">Upcoming events</h3>
+            <p className="text-xs text-brand-dark-ink/70 mt-0.5">Scheduled seminars, exams, and reviews</p>
           </div>
 
           {onOpenCreateModal ? (
             <button
+              type="button"
               onClick={onOpenCreateModal}
               id="admin-events-schedule-btn"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121614] text-white hover:bg-black transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold frosted-glass-dark text-brand-dark-ink hover:border-brand-mint/45 transition-colors cursor-pointer whitespace-nowrap"
               title="Launch Live Lecture"
             >
-              <Plus className="w-3.5 h-3.5 text-[#3ECE92]" />
-              <span>+ Lecture</span>
+              <Plus className="w-3.5 h-3.5 text-brand-mint" />
+              <span>Lecture</span>
             </button>
           ) : (
             <Link
               href="/attendance?action=schedule"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#121614] text-white hover:bg-black transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold frosted-glass-dark text-brand-dark-ink hover:border-brand-mint/45 transition-colors whitespace-nowrap"
               title="Schedule new session on Attendance page"
             >
-              <Plus className="w-3.5 h-3.5 text-[#3ECE92]" />
+              <Plus className="w-3.5 h-3.5 text-brand-mint" />
               <span>Schedule</span>
             </Link>
           )}
         </div>
 
-        {/* Events List */}
-        <div className="divide-y divide-gray-100 max-h-[360px] overflow-y-auto">
+        <div className="divide-y divide-rule max-h-[360px] overflow-y-auto">
           {events.map((event) => {
             const isLive = event.status === 'In Progress';
             const attendance = getSessionAttendance(event.id);
@@ -76,52 +70,50 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
             return (
               <div
                 key={event.id}
-                className="py-3.5 px-2 hover:bg-gray-50/70 rounded-xl transition-colors flex items-start justify-between gap-3"
+                className="px-5 py-3.5 hover:bg-paper/70 transition-colors flex items-start justify-between gap-3"
               >
                 <div className="space-y-1 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-semibold text-[#059669] bg-[#e8f8f0] px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-medium text-ink-2">
                       {event.course}
                     </span>
 
                     {isLive ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5ae4a8] text-[#111614]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#111614] animate-ping" />
-                        <span>Live Now</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-mint text-brand-dark">
+                        Live now
                       </span>
                     ) : (
-                      <span className="text-[10px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
-                        {event.type}
+                      <span className="text-[11px] font-medium text-muted bg-paper-3 px-2 py-0.5 rounded-full">
+                        {event.type === 'LIVE' ? 'Live' : event.type}
                       </span>
                     )}
 
-                    {/* Attendance Badge - Redirects directly to Attendance page */}
                     <Link
                       href={`/attendance?session=${event.id}`}
-                      className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 transition-colors"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-brand-mint-light text-brand-mint-text hover:underline num"
                       title="Manage session attendance on Attendance page"
                     >
-                      <UserCheck className="w-3 h-3 text-[#059669]" />
+                      <UserCheck className="w-3 h-3" />
                       <span>
                         {hasAttendance
-                          ? `${attendance.presentCount + attendance.lateCount}/${attendance.totalEnrolled} Present (${attendance.attendanceRate}%)`
-                          : 'Mark Attendance'}
+                          ? `${attendance.presentCount + attendance.lateCount}/${attendance.totalEnrolled} (${attendance.attendanceRate}%)`
+                          : 'Mark attendance'}
                       </span>
                     </Link>
                   </div>
 
-                  <h4 className="text-xs font-bold text-gray-900 truncate">
+                  <h4 className="text-sm font-semibold text-ink truncate">
                     {event.title}
                   </h4>
 
-                  <div className="flex items-center gap-3 text-[10px] text-gray-400 font-mono">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-gray-400" />
-                      {event.date} • {event.time}
+                  <div className="flex items-center gap-4 text-xs text-muted flex-wrap">
+                    <span className="flex items-center gap-1 num">
+                      <Clock className="w-3 h-3" />
+                      {event.date} at {event.time}
                     </span>
                     {event.instructor && (
                       <span className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-gray-400" />
+                        <User className="w-3 h-3" />
                         {event.instructor}
                       </span>
                     )}
@@ -131,33 +123,36 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
                 <div className="shrink-0 self-center flex items-center gap-1.5">
                   <Link
                     href={`/attendance?session=${event.id}`}
-                    className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-700 hover:text-emerald-800 hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 transition-all flex items-center gap-1.5 shadow-2xs"
+                    className="h-8 px-2.5 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 hover:text-ink hover:bg-paper-3 border border-rule-2 transition-colors flex items-center gap-1.5 whitespace-nowrap"
                     title="Update Attendance on Attendance page"
                   >
-                    <UserCheck className="w-3.5 h-3.5 text-[#3ECE92]" />
+                    <UserCheck className="w-3.5 h-3.5 text-brand-mint-text" />
                     <span className="hidden sm:inline">Attendance</span>
                   </Link>
 
                   {isLive ? (
                     <button
+                      type="button"
                       onClick={() => {
                         const url = event.meetingUrl || 'https://meet.google.com/jye-igap-skb';
                         window.open(url, '_blank', 'noopener,noreferrer');
                       }}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#3ECE92] text-[#111614] hover:bg-[#34be83] flex items-center gap-1 transition-transform hover:scale-105 shadow-sm"
+                      className="h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark hover:bg-brand-mint-hover flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                       title="Join Google Meet Live Room"
                     >
-                      <Video className="w-3 h-3 fill-current" />
+                      <Video className="w-3 h-3" />
                       <span>Join Room</span>
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => {
                         const url = event.meetingUrl || event.recordingUrl || 'https://meet.google.com/jye-igap-skb';
                         window.open(url, '_blank', 'noopener,noreferrer');
                       }}
-                      className="p-2 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                      className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
                       title="Open meeting room"
+                      aria-label="Open meeting room"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </button>
@@ -166,8 +161,9 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
                   <button
                     type="button"
                     onClick={() => setEventToDelete(event)}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Delete Session from all platform areas"
+                    className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft transition-colors cursor-pointer"
+                    title="Delete session from all platform areas"
+                    aria-label="Delete session"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -178,29 +174,31 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
       {eventToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-3 pb-3 border-b border-gray-100 text-rose-600">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center border border-rose-100 shrink-0">
-                <Trash2 className="w-5 h-5 text-rose-600" />
-              </div>
+        <div
+          className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+          onClick={() => !isDeleting && setEventToDelete(null)}
+        >
+          <div
+            className="bg-surface rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 pb-3 border-b border-rule">
+              <AlertTriangle className="w-5 h-5 text-error shrink-0" />
               <div>
-                <h3 className="text-base font-bold text-gray-900">Delete Lecture Session</h3>
-                <p className="text-[11px] text-gray-400">Permanently removes session from all platform areas</p>
+                <h3 className="text-base font-semibold text-ink">Delete lecture session</h3>
+                <p className="text-xs text-muted">Permanently removes this session and its rosters</p>
               </div>
             </div>
 
-            <div className="my-4 p-4 rounded-2xl bg-rose-50/60 border border-rose-100">
-              <p className="text-xs font-semibold text-gray-900">{eventToDelete.title}</p>
-              <div className="flex items-center gap-2 text-[11px] text-gray-500 mt-1 font-mono">
+            <div className="my-4 p-4 rounded-[var(--radius-control)] bg-error-soft border border-error/20">
+              <p className="text-xs font-semibold text-ink">{eventToDelete.title}</p>
+              <div className="flex items-center gap-3 text-xs text-ink-2 mt-1 num">
                 <span>{eventToDelete.course}</span>
-                <span>•</span>
                 <span>{eventToDelete.date}</span>
               </div>
-              <p className="text-[11px] text-rose-700 mt-2 font-medium">
-                ⚠️ This action cannot be undone. All associated attendance records and rosters will also be deleted from the database.
+              <p className="text-xs text-error mt-2 font-medium">
+                This action cannot be undone. All associated attendance records will also be removed.
               </p>
             </div>
 
@@ -209,7 +207,7 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
                 type="button"
                 disabled={isDeleting}
                 onClick={() => setEventToDelete(null)}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
+                className="h-9 px-4 rounded-[var(--radius-control)] border border-rule-2 text-ink-2 hover:bg-paper-3 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -227,10 +225,10 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
                     setIsDeleting(false);
                   }
                 }}
-                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="h-9 px-4 rounded-[var(--radius-control)] bg-error hover:bg-error/90 text-surface text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{isDeleting ? 'Deleting...' : 'Delete Permanently'}</span>
+                <span>{isDeleting ? 'Deleting…' : 'Delete permanently'}</span>
               </button>
             </div>
           </div>

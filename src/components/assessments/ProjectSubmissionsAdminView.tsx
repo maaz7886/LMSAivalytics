@@ -193,24 +193,28 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     <div className="space-y-6">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-4 py-3 rounded-xl shadow-2xl border border-gray-800 flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300">
-          <div className="w-6 h-6 rounded-full bg-[#3ECE92]/20 flex items-center justify-center">
-            <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+        >
+          <div className="w-6 h-6 rounded-full bg-brand-mint/20 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
           </div>
           <span className="text-xs font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* Admin Top Action Header */}
-      <div className="bg-white rounded-2xl p-6 border border-[#eaedf0] shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="forest-nano rounded-[var(--radius-card)] p-6 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[#e8f8f0] text-[#059669]">
-            Faculty Review & Curriculum Desk
+          <span className="px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark">
+            Faculty Review &amp; Curriculum Desk
           </span>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 mt-1">
-            Project Submissions & Assessment Management
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-brand-dark-ink mt-1.5">
+            Project Submissions &amp; Assessment Management
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-brand-dark-ink/75 mt-0.5">
             Review student deliverables, provide qualitative feedback remarks, and configure submission subparts.
           </p>
         </div>
@@ -218,98 +222,102 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         {/* Global Action CTAs */}
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
+            type="button"
             onClick={() => setIsAddSubpartModalOpen(true)}
             id="admin-add-subpart-btn"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-sm transition-all active:scale-95"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Add Submission Subpart</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsAddModuleModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 shadow-xs transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors"
           >
-            <FolderKanban className="w-4 h-4 text-gray-500" />
+            <FolderKanban className="w-4 h-4 text-brand-mint" aria-hidden="true" />
             <span>New Module</span>
           </button>
         </div>
       </div>
 
-      {/* 4 KPI Metrics Badges */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="flex items-center justify-between text-gray-500 text-xs">
+      {/* Unified 4-Column Hairline KPI Ledger */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 bg-surface rounded-[var(--radius-card)] border border-rule divide-y lg:divide-y-0 lg:divide-x divide-rule overflow-hidden">
+        <div className="p-5">
+          <div className="flex items-center justify-between text-ink-2 text-xs">
             <span>Total Subparts</span>
-            <Layers className="w-4 h-4 text-gray-400" />
+            <Layers className="w-4 h-4 text-muted" aria-hidden="true" />
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-gray-900">{stats.totalSubparts}</span>
-            <span className="text-[11px] text-gray-400">across 3 modules</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-2xl font-bold font-mono text-ink num">{stats.totalSubparts}</span>
+            <span className="text-xs text-muted">across 3 modules</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="flex items-center justify-between text-gray-500 text-xs">
+        <div className="p-5">
+          <div className="flex items-center justify-between text-ink-2 text-xs">
             <span>Total Submissions</span>
-            <Users className="w-4 h-4 text-gray-400" />
+            <Users className="w-4 h-4 text-muted" aria-hidden="true" />
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-gray-900">
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-2xl font-bold font-mono text-ink num">
               {stats.totalSubmissions}
             </span>
-            <span className="text-[11px] text-[#059669] font-medium">all learners</span>
+            <span className="text-xs text-brand-mint-text font-medium">all learners</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="flex items-center justify-between text-amber-600 text-xs">
+        <div className="p-5">
+          <div className="flex items-center justify-between text-warning text-xs">
             <span>Awaiting Review</span>
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-warning" aria-hidden="true" />
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-amber-600">{stats.pendingReview}</span>
-            <span className="text-[11px] text-amber-700 font-medium">action required</span>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-2xl font-bold font-mono text-warning num">{stats.pendingReview}</span>
+            <span className="text-xs text-warning font-medium">action required</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#eaedf0] shadow-xs">
-          <div className="flex items-center justify-between text-emerald-700 text-xs">
+        <div className="p-5">
+          <div className="flex items-center justify-between text-brand-mint-text text-xs">
             <span>Approved / Excellent</span>
-            <Award className="w-4 h-4 text-[#3ECE92]" />
+            <Award className="w-4 h-4 text-brand-mint-text" aria-hidden="true" />
           </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-[#059669]">
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-2xl font-bold font-mono text-brand-mint-text num">
               {stats.approvedCount}
             </span>
-            <span className="text-[11px] text-gray-400">graded</span>
+            <span className="text-xs text-muted">graded</span>
           </div>
         </div>
       </div>
 
       {/* Main Tab Switcher */}
-      <div className="flex items-center justify-between border-b border-gray-200 pb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between border-b border-rule pb-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
+            type="button"
             onClick={() => setActiveTab('submissions')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap transition-colors ${
               activeTab === 'submissions'
-                ? 'bg-[#121614] text-white shadow-xs'
-                : 'text-gray-500 hover:text-gray-900 bg-white border border-gray-200'
+                ? 'bg-brand-dark text-brand-dark-ink'
+                : 'text-ink-2 hover:text-ink bg-surface border border-rule'
             }`}
           >
-            Submissions Audit & Remarks ({submissions.length})
+            Submissions ({submissions.length})
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('curriculum')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap transition-colors ${
               activeTab === 'curriculum'
-                ? 'bg-[#121614] text-white shadow-xs'
-                : 'text-gray-500 hover:text-gray-900 bg-white border border-gray-200'
+                ? 'bg-brand-dark text-brand-dark-ink'
+                : 'text-ink-2 hover:text-ink bg-surface border border-rule'
             }`}
           >
-            Modules & Subparts Setup ({modules.length} Modules)
+            Curriculum Setup ({modules.length})
           </button>
         </div>
       </div>
@@ -318,18 +326,19 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
       {activeTab === 'submissions' && (
         <div className="space-y-4">
           {/* Filter Bar */}
-          <div className="p-4 bg-white rounded-2xl border border-[#eaedf0] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+          <div className="p-4 bg-surface rounded-[var(--radius-card)] border border-rule flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-gray-400 font-mono mr-1">Status:</span>
+              <span className="text-xs text-muted font-mono mr-1">Status:</span>
               {(['ALL', 'PENDING_REVIEW', 'APPROVED', 'REVISION_REQUESTED'] as const).map(
                 (status) => (
                   <button
+                    type="button"
                     key={status}
                     onClick={() => setStatusFilter(status)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    className={`px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-medium transition-colors ${
                       statusFilter === status
-                        ? 'bg-[#121614] text-white font-bold'
-                        : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'
+                        ? 'bg-brand-dark text-brand-dark-ink font-bold'
+                        : 'bg-paper-2 text-ink-2 hover:bg-paper-3 border border-rule'
                     }`}
                   >
                     {status === 'ALL'
@@ -344,11 +353,12 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <select
+                aria-label="Filter by module"
                 value={selectedModuleFilter}
                 onChange={(e) => setSelectedModuleFilter(e.target.value)}
-                className="text-xs px-3 py-2 rounded-xl border border-gray-200 bg-white outline-none"
+                className="field-input text-xs px-3 py-2 rounded-[var(--radius-control)] bg-surface"
               >
                 <option value="ALL">All Modules</option>
                 {modules.map((m) => (
@@ -359,36 +369,37 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               </select>
 
               <div className="relative w-48 sm:w-60">
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   type="text"
+                  aria-label="Search student submissions"
                   placeholder="Search student..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs pl-8 pr-3 py-2 rounded-[var(--radius-control)]"
                 />
               </div>
             </div>
           </div>
 
           {/* Submissions Table */}
-          <div className="bg-white rounded-2xl border border-[#eaedf0] shadow-xs overflow-hidden">
+          <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-[#fbfdfc] text-gray-400 font-mono text-[11px]">
-                    <th className="py-3.5 px-6 font-medium">STUDENT</th>
-                    <th className="py-3.5 px-6 font-medium">MODULE & SUBPART</th>
-                    <th className="py-3.5 px-6 font-medium">SUBMITTED FILES & LINKS</th>
-                    <th className="py-3.5 px-6 font-medium">STATUS</th>
-                    <th className="py-3.5 px-6 font-medium">SCORE</th>
-                    <th className="py-3.5 px-6 font-medium text-right">ACTION</th>
+                  <tr className="border-b border-rule bg-paper-2 text-muted font-mono text-xs">
+                    <th className="py-3.5 px-6 font-medium">Student</th>
+                    <th className="py-3.5 px-6 font-medium">Module &amp; Subpart</th>
+                    <th className="py-3.5 px-6 font-medium">Submitted Files &amp; Links</th>
+                    <th className="py-3.5 px-6 font-medium">Status</th>
+                    <th className="py-3.5 px-6 font-medium">Score</th>
+                    <th className="py-3.5 px-6 font-medium text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-rule">
                   {filteredSubmissions.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-gray-400 text-xs">
+                      <td colSpan={6} className="py-12 text-center text-muted text-xs">
                         No submissions found matching this filter.
                       </td>
                     </tr>
@@ -398,25 +409,25 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                       const sub = mod?.subparts.find((s) => s.id === subm.subpartId);
 
                       return (
-                        <tr key={subm.id} className="hover:bg-gray-50/70 transition-colors">
+                        <tr key={subm.id} className="hover:bg-paper-2 transition-colors">
                           {/* Student */}
                           <td className="py-4 px-6">
-                            <div className="font-bold text-gray-900">{subm.studentName}</div>
-                            <div className="text-[11px] text-gray-400">{subm.studentEmail}</div>
-                            <div className="text-[10px] text-gray-400 font-mono mt-0.5">
+                            <div className="font-bold text-ink">{subm.studentName}</div>
+                            <div className="text-xs text-ink-2">{subm.studentEmail}</div>
+                            <div className="text-xs text-muted font-mono mt-0.5">
                               {subm.submittedAt}
                             </div>
                           </td>
 
                           {/* Module & Subpart */}
                           <td className="py-4 px-6">
-                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink num">
                               Part {sub?.subpartCode || '1.1'}
                             </span>
-                            <div className="font-medium text-gray-800 mt-1 max-w-xs truncate">
+                            <div className="font-medium text-ink mt-1 max-w-xs truncate">
                               {sub?.title}
                             </div>
-                            <div className="text-[11px] text-gray-400">
+                            <div className="text-xs text-muted">
                               Module {mod?.moduleNumber}: {mod?.title}
                             </div>
                           </td>
@@ -427,9 +438,9 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                               {subm.files.map((f, i) => (
                                 <span
                                   key={i}
-                                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-gray-700 truncate"
+                                  className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-2 truncate"
                                 >
-                                  <FileText className="w-3.5 h-3.5 text-[#3ECE92] shrink-0" />
+                                  <FileText className="w-3.5 h-3.5 text-brand-mint-text shrink-0" aria-hidden="true" />
                                   <span className="truncate">{f.name}</span>
                                 </span>
                               ))}
@@ -443,19 +454,19 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                                     target={safe ? '_blank' : undefined}
                                     rel="noopener noreferrer"
                                     onClick={safe ? undefined : (e) => e.preventDefault()}
-                                    className={`inline-flex items-center gap-1 text-[11px] font-mono truncate ${
-                                      safe ? 'text-blue-600 hover:underline' : 'text-gray-400 cursor-not-allowed'
+                                    className={`inline-flex items-center gap-1 text-xs font-mono truncate ${
+                                      safe ? 'text-info hover:underline' : 'text-muted cursor-not-allowed'
                                     }`}
                                     title={safe ? l : 'Untrusted or unsafe link scheme blocked'}
                                   >
-                                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                     <span className="truncate">{l}</span>
                                   </a>
                                 );
                               })}
 
                               {subm.studentNotes && (
-                                <p className="text-[10px] text-gray-400 italic line-clamp-1 mt-0.5">
+                                <p className="text-xs text-muted italic line-clamp-1 mt-0.5">
                                   Note: &ldquo;{subm.studentNotes}&rdquo;
                                 </p>
                               )}
@@ -465,40 +476,41 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                           {/* Status */}
                           <td className="py-4 px-6">
                             {subm.status === 'EXCELLENT' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                                <Award className="w-3 h-3 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-success-soft text-success">
+                                <Award className="w-3 h-3" aria-hidden="true" />
                                 Excellent
                               </span>
                             ) : subm.status === 'APPROVED' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-success-soft text-success">
+                                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                                 Approved
                               </span>
                             ) : subm.status === 'REVISION_REQUESTED' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-100 text-rose-800">
-                                <AlertCircle className="w-3 h-3 text-rose-600" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-error-soft text-error">
+                                <AlertCircle className="w-3 h-3" aria-hidden="true" />
                                 Revision Req.
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-100 text-amber-800">
-                                <Clock className="w-3 h-3 text-amber-600" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-warning-soft text-warning">
+                                <Clock className="w-3 h-3" aria-hidden="true" />
                                 Pending Review
                               </span>
                             )}
                           </td>
 
                           {/* Score */}
-                          <td className="py-4 px-6 font-mono font-bold text-gray-900">
-                            {subm.score ? `${subm.score}/100` : '—'}
+                          <td className="py-4 px-6 font-mono font-bold text-ink num">
+                            {subm.score ? `${subm.score}/100` : '-'}
                           </td>
 
                           {/* Action Button */}
                           <td className="py-4 px-6 text-right">
                             <button
+                              type="button"
                               onClick={() => handleOpenEvaluate(subm)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#111614] hover:bg-black text-white shadow-xs transition-all active:scale-95"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-bold bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink transition-colors"
                             >
-                              <MessageSquare className="w-3.5 h-3.5 text-[#3ECE92]" />
+                              <MessageSquare className="w-3.5 h-3.5 text-brand-mint" aria-hidden="true" />
                               <span>{subm.adminRemarks ? 'Edit Remark' : 'Give Remark'}</span>
                             </button>
                           </td>
@@ -519,55 +531,56 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
           {modules.map((module) => (
             <div
               key={module.id}
-              className="bg-white rounded-2xl border border-[#eaedf0] shadow-xs overflow-hidden"
+              className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden"
             >
-              <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gray-50/40">
+              <div className="p-6 border-b border-rule flex flex-col md:flex-row md:items-center justify-between gap-4 bg-paper-2">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-extrabold text-[#059669] bg-[#e8f8f0] px-2.5 py-0.5 rounded-md">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-xs font-semibold text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-[var(--radius-control)]">
                       Module {module.moduleNumber} ({module.weeks})
                     </span>
-                    <span className="text-xs text-gray-400 font-mono">• {module.certificationName}</span>
+                    <span className="text-xs text-muted font-mono">{module.certificationName}</span>
                   </div>
-                  <h3 className="text-base font-bold text-gray-900">{module.title}</h3>
-                  <p className="text-xs text-gray-500">{module.subtitle}</p>
+                  <h3 className="text-base font-bold text-ink">{module.title}</h3>
+                  <p className="text-xs text-ink-2">{module.subtitle}</p>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => {
                     setSelectedModuleForSubpart(module.id);
                     setIsAddSubpartModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 shadow-xs transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-bold text-ink bg-surface border border-rule hover:bg-paper-3 transition-colors shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#3ECE92]" />
+                  <Plus className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
                   <span>Add Subpart</span>
                 </button>
               </div>
 
               {/* Subparts Table */}
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-rule">
                 {module.subparts.map((subpart) => (
                   <div
                     key={subpart.id}
-                    className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors"
+                    className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-paper-2 transition-colors"
                   >
                     <div className="space-y-1 max-w-xl">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold bg-gray-100 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs font-bold bg-paper-2 border border-rule px-2 py-0.5 rounded-[var(--radius-control)] text-ink num">
                           Part {subpart.subpartCode}
                         </span>
-                        <h4 className="text-xs sm:text-sm font-bold text-gray-900">
+                        <h4 className="text-xs sm:text-sm font-bold text-ink">
                           {subpart.title}
                         </h4>
                       </div>
-                      <p className="text-xs text-gray-500">{subpart.description}</p>
-                      <div className="flex items-center gap-1.5 pt-1">
-                        <span className="text-[10px] text-gray-400 font-mono">Accepted:</span>
+                      <p className="text-xs text-ink-2">{subpart.description}</p>
+                      <div className="flex items-center gap-1.5 pt-1 flex-wrap">
+                        <span className="text-xs text-muted font-mono">Accepted:</span>
                         {subpart.allowedFormats.map((fmt) => (
                           <span
                             key={fmt}
-                            className="text-[10px] font-mono uppercase px-1.5 py-0.2 rounded bg-gray-100 text-gray-600"
+                            className="text-xs font-mono px-1.5 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink-2"
                           >
                             {fmt}
                           </span>
@@ -577,32 +590,36 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-left md:text-right font-mono text-xs">
-                        <div className="text-gray-400 text-[10px]">DEADLINE</div>
-                        <div className="font-semibold text-gray-800">{subpart.deadline}</div>
+                        <div className="text-muted text-xs">Deadline</div>
+                        <div className="font-semibold text-ink">{subpart.deadline}</div>
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => {
                           setEditingDeadlineSubpart(subpart);
                           setNewDeadlineVal(subpart.deadline);
                         }}
-                        className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2"
                         title="Update Deadline"
+                        aria-label={`Update deadline for ${subpart.title}`}
                       >
-                        <Calendar className="w-4 h-4" />
+                        <Calendar className="w-4 h-4" aria-hidden="true" />
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           if (confirm(`Remove subpart "${subpart.title}"?`)) {
                             adminDeleteSubpart(subpart.id);
                             showToast('Subpart deleted.');
                           }
                         }}
-                        className="p-2 rounded-xl text-gray-400 hover:text-red-600 hover:bg-red-50"
+                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft"
                         title="Delete Subpart"
+                        aria-label={`Delete subpart ${subpart.title}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -615,38 +632,45 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
       {/* ================= MODAL 1: EVALUATE & GIVE REMARK ================= */}
       {evaluatingSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-xl w-full border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-eval-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-xl w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
               <div>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#e8f8f0] text-[#059669]">
+                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text">
                   Evaluator Desk
                 </span>
-                <h3 className="text-base font-bold text-gray-900 mt-1">
-                  Deliverable Review & Remarks
+                <h3 id="admin-eval-modal-title" className="text-base font-bold text-ink mt-1">
+                  Deliverable Review &amp; Remarks
                 </h3>
-                <p className="text-xs text-gray-500">
-                  Student: <strong>{evaluatingSubmission.studentName}</strong> ({evaluatingSubmission.studentEmail})
+                <p className="text-xs text-ink-2">
+                  Student: <strong className="text-ink">{evaluatingSubmission.studentName}</strong> ({evaluatingSubmission.studentEmail})
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close evaluation dialog"
                 onClick={() => setEvaluatingSubmission(null)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSaveEvaluation} className="p-6 overflow-y-auto space-y-4 flex-1">
               {/* Deliverables summary */}
-              <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 text-xs space-y-2">
-                <span className="font-semibold text-gray-700">Submitted Deliverables:</span>
+              <div className="p-3.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-xs space-y-2">
+                <span className="font-semibold text-ink">Submitted Deliverables:</span>
                 <div className="space-y-1">
                   {evaluatingSubmission.files.map((f, i) => (
-                    <div key={i} className="flex items-center gap-1.5 text-[11px] font-mono text-gray-800">
-                      <FileText className="w-3.5 h-3.5 text-[#3ECE92]" />
+                    <div key={i} className="flex items-center gap-1.5 text-xs font-mono text-ink-2">
+                      <FileText className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
                       <span>{f.name}</span>
-                      <span className="text-gray-400">({f.size})</span>
+                      <span className="text-muted">({f.size})</span>
                     </div>
                   ))}
 
@@ -656,15 +680,15 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                       <a
                         key={i}
                         href={safe ? l : '#'}
-                        target={safe ? "_blank" : undefined}
-                        rel={safe ? "noreferrer noopener" : undefined}
+                        target={safe ? '_blank' : undefined}
+                        rel={safe ? 'noreferrer noopener' : undefined}
                         onClick={safe ? undefined : (e) => e.preventDefault()}
                         title={safe ? l : 'Untrusted or invalid link blocked for security'}
-                        className={`flex items-center gap-1 text-[11px] font-mono ${
-                          safe ? 'text-blue-600 hover:underline' : 'text-gray-400 cursor-not-allowed line-through'
+                        className={`flex items-center gap-1 text-xs font-mono ${
+                          safe ? 'text-info hover:underline' : 'text-muted cursor-not-allowed line-through'
                         }`}
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{l}</span>
                       </a>
                     );
@@ -672,7 +696,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </div>
 
                 {evaluatingSubmission.studentNotes && (
-                  <p className="text-[11px] text-gray-500 italic pt-1 border-t border-gray-200/60">
+                  <p className="text-xs text-ink-2 italic pt-1 border-t border-rule">
                     Student note: &ldquo;{evaluatingSubmission.studentNotes}&rdquo;
                   </p>
                 )}
@@ -681,13 +705,13 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               {/* Status and Score */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  <label className="block text-xs font-semibold text-ink-2 mb-1">
                     Evaluation Status *
                   </label>
                   <select
                     value={evalStatus}
                     onChange={(e) => setEvalStatus(e.target.value as SubmissionReviewStatus)}
-                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-gray-200 bg-white font-medium outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] bg-surface font-medium"
                   >
                     <option value="APPROVED">Approved (Pass)</option>
                     <option value="EXCELLENT">Excellent (Distinction)</option>
@@ -697,7 +721,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  <label className="block text-xs font-semibold text-ink-2 mb-1">
                     Points Score (Out of 100) *
                   </label>
                   <input
@@ -707,15 +731,15 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                     required
                     value={evalScore}
                     onChange={(e) => setEvalScore(parseInt(e.target.value, 10) || 0)}
-                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-gray-200 font-mono font-bold outline-none focus:border-[#3ECE92]"
+                    className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] font-mono font-bold num"
                   />
                 </div>
               </div>
 
               {/* Remarks Textarea */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-gray-700">
-                  Faculty Remark & Feedback for Student *
+                <label className="block text-xs font-semibold text-ink-2">
+                  Faculty Remark &amp; Feedback for Student *
                 </label>
                 <textarea
                   rows={4}
@@ -723,24 +747,24 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="Explain why this deliverable was approved or what specific revisions are required..."
                   value={evalRemarks}
                   onChange={(e) => setEvalRemarks(e.target.value)}
-                  className="w-full text-xs p-3 rounded-xl border border-gray-200 focus:border-[#3ECE92] focus:ring-1 focus:ring-[#3ECE92] outline-none"
+                  className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
 
               {/* Actions */}
-              <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEvaluatingSubmission(null)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100"
+                  className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-sm transition-all"
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors"
                 >
-                  Save Remark & Grade
+                  Save Remark &amp; Grade
                 </button>
               </div>
             </form>
@@ -750,32 +774,41 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
       {/* ================= MODAL 2: ADD SUBMISSION SUBPART ================= */}
       {isAddSubpartModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-lg w-full border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-add-subpart-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
               <div>
-                <h3 className="text-base font-bold text-gray-900">Add Submission Subpart</h3>
-                <p className="text-xs text-gray-500">
+                <h3 id="admin-add-subpart-title" className="text-base font-bold text-ink">
+                  Add Submission Subpart
+                </h3>
+                <p className="text-xs text-ink-2">
                   Assign a new deliverable and deadline under a project module.
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close add subpart dialog"
                 onClick={() => setIsAddSubpartModalOpen(false)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateSubpart} className="p-6 overflow-y-auto space-y-4 flex-1">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Assign to Module *
                 </label>
                 <select
                   value={selectedModuleForSubpart}
                   onChange={(e) => setSelectedModuleForSubpart(e.target.value)}
-                  className="w-full text-xs px-3 py-2.5 rounded-xl border border-gray-200 bg-white outline-none"
+                  className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] bg-surface"
                 >
                   {modules.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -786,7 +819,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Subpart Title *
                 </label>
                 <input
@@ -795,12 +828,12 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="e.g. 1.4 Production Tool Deployment & Error Tracing"
                   value={newSubTitle}
                   onChange={(e) => setNewSubTitle(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Description / Task Goal *
                 </label>
                 <textarea
@@ -809,26 +842,26 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="Briefly describe what students need to produce..."
                   value={newSubDescription}
                   onChange={(e) => setNewSubDescription(e.target.value)}
-                  className="w-full text-xs p-3 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Deadline Date & Cutoff Time *
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
+                  Deadline Date &amp; Cutoff Time *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Nov 15, 2026 • 11:59 PM"
+                  placeholder="e.g. Nov 15, 2026 at 11:59 PM"
                   value={newSubDeadline}
                   onChange={(e) => setNewSubDeadline(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-ink-2 mb-1.5">
                   Allowed Submission Formats *
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -847,10 +880,10 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                             setNewSubFormats((prev) => [...prev, fmt]);
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-colors ${
+                        className={`px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-mono font-bold transition-colors ${
                           isChecked
-                            ? 'bg-[#121614] text-white shadow-xs'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            ? 'bg-brand-dark text-brand-dark-ink'
+                            : 'bg-paper-2 text-ink-2 hover:bg-paper-3 border border-rule'
                         }`}
                       >
                         {fmt}
@@ -861,7 +894,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Rubric Guidelines (One item per line)
                 </label>
                 <textarea
@@ -869,21 +902,21 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="Ensure schema adheres to Pydantic models&#10;Include video execution demo link"
                   value={newSubGuidelines}
                   onChange={(e) => setNewSubGuidelines(e.target.value)}
-                  className="w-full text-xs p-3 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
 
-              <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsAddSubpartModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100"
+                  className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780]"
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover"
                 >
                   Save Subpart
                 </button>
@@ -895,26 +928,35 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
       {/* ================= MODAL 3: ADD PROJECT MODULE ================= */}
       {isAddModuleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-lg w-full border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-add-module-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
               <div>
-                <h3 className="text-base font-bold text-gray-900">Add Project Module</h3>
-                <p className="text-xs text-gray-500">
+                <h3 id="admin-add-module-title" className="text-base font-bold text-ink">
+                  Add Project Module
+                </h3>
+                <p className="text-xs text-ink-2">
                   Define a new milestone project block in the program.
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close add module dialog"
                 onClick={() => setIsAddModuleModalOpen(false)}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateModule} className="p-6 overflow-y-auto space-y-4 flex-1">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Module Title *
                 </label>
                 <input
@@ -923,12 +965,12 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="e.g. Enterprise AI Deployment & LLMOps"
                   value={newModTitle}
                   onChange={(e) => setNewModTitle(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Subtitle / Learning Theme *
                 </label>
                 <input
@@ -937,26 +979,26 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="e.g. Scale agent pipelines with observability, telemetry, and CI/CD."
                   value={newModSubtitle}
                   onChange={(e) => setNewModSubtitle(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Timeline / Weeks *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Weeks 13–16"
+                  placeholder="e.g. Weeks 13-16"
                   value={newModWeeks}
                   onChange={(e) => setNewModWeeks(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Mini Challenge Prompt *
                 </label>
                 <textarea
@@ -965,12 +1007,12 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="e.g. Deploy an autonomous observability agent that detects drift and triggers automated rollbacks."
                   value={newModChallenge}
                   onChange={(e) => setNewModChallenge(e.target.value)}
-                  className="w-full text-xs p-3 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Deliverable Build Target *
                 </label>
                 <input
@@ -979,21 +1021,21 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   placeholder="e.g. A production-ready LLMOps monitoring pipeline."
                   value={newModBuild}
                   onChange={(e) => setNewModBuild(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
                 />
               </div>
 
-              <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-3">
+              <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsAddModuleModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100"
+                  className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780]"
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover"
                 >
                   Create Module
                 </button>
@@ -1005,27 +1047,34 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
       {/* ================= MODAL 4: EDIT DEADLINE ================= */}
       {editingDeadlineSubpart && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-sm w-full border border-gray-100 shadow-2xl p-6 space-y-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-edit-deadline-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-sm w-full shadow-lg p-6 space-y-4">
             <div>
-              <span className="text-[10px] font-mono font-bold uppercase bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+              <span className="text-xs font-mono font-semibold bg-paper-2 border border-rule text-ink-2 px-2 py-0.5 rounded-[var(--radius-control)] num">
                 Part {editingDeadlineSubpart.subpartCode}
               </span>
-              <h3 className="text-sm font-bold text-gray-900 mt-1">Update Deadline</h3>
-              <p className="text-xs text-gray-500">{editingDeadlineSubpart.title}</p>
+              <h3 id="admin-edit-deadline-title" className="text-sm font-bold text-ink mt-1.5">
+                Update Deadline
+              </h3>
+              <p className="text-xs text-ink-2">{editingDeadlineSubpart.title}</p>
             </div>
 
             <form onSubmit={handleSaveDeadline} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Cutoff Date & Time
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
+                  Cutoff Date &amp; Time
                 </label>
                 <input
                   type="text"
                   required
                   value={newDeadlineVal}
                   onChange={(e) => setNewDeadlineVal(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 font-mono outline-none focus:border-[#3ECE92]"
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
                 />
               </div>
 
@@ -1033,13 +1082,13 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingDeadlineSubpart(null)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100"
+                  className="px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780]"
+                  className="px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover"
                 >
                   Save Deadline
                 </button>

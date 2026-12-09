@@ -1,0 +1,141 @@
+@theme static {
+  /* Type scale (app screen 1.2 ratio, fixed) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+
+  /* Motion easings */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Brand & surface palette (Deep Forest Emerald + Frosted Nano-Glass + Vivid Mint OKLCH) */
+  --color-paper: oklch(96.6% 0.009 158);
+  --color-paper-2: oklch(98.7% 0.005 158);
+  --color-paper-3: oklch(93.4% 0.018 160);
+  --color-canvas: var(--color-paper);
+  --color-surface: var(--color-paper-2);
+  --color-surface-muted: var(--color-paper-3);
+
+  --color-ink: oklch(19.5% 0.025 164);
+  --color-ink-2: oklch(39.5% 0.026 162);
+  --color-muted: oklch(50.5% 0.022 162);
+
+  --color-rule: oklch(89.2% 0.015 160);
+  --color-rule-2: oklch(81.5% 0.022 160);
+  --color-border-subtle: var(--color-rule);
+
+  --color-accent: oklch(83.5% 0.172 161);
+  --color-accent-hover: oklch(77.5% 0.162 161);
+  --color-accent-soft: oklch(94.2% 0.056 160);
+  --color-accent-text: oklch(44.5% 0.105 162);
+  --color-accent-ink: oklch(19.5% 0.025 164);
+  --color-focus: oklch(72% 0.16 161);
+
+  /* Preserved brand aliases */
+  --color-brand-mint: var(--color-accent);
+  --color-brand-mint-hover: var(--color-accent-hover);
+  --color-brand-mint-light: var(--color-accent-soft);
+  --color-brand-mint-text: var(--color-accent-text);
+  --color-brand-dark: oklch(21.5% 0.038 163);
+  --color-brand-dark-soft: oklch(28.5% 0.048 162);
+  --color-brand-dark-ink: oklch(96.8% 0.006 158);
+  --color-brand-dark-border: oklch(37% 0.044 162);
+  --color-brand-dark-glass: oklch(31.5% 0.056 161 / 0.68);
+  --color-mint-glass: oklch(90.5% 0.052 160 / 0.82);
+  --color-surface-glass: oklch(88.5% 0.044 160 / 0.88);
+  --color-glass-edge: oklch(88% 0.038 160 / 0.22);
+  --color-glass-dark-shadow: oklch(12% 0.025 164 / 0.28);
+
+  /* Semantic status palette */
+  --color-success: oklch(44.5% 0.105 162);
+  --color-success-soft: oklch(94.2% 0.056 160);
+  --color-warning: oklch(55% 0.145 72);
+  --color-warning-soft: oklch(96.5% 0.024 84);
+  --color-error: oklch(52% 0.19 27);
+  --color-error-soft: oklch(96.2% 0.018 24);
+  --color-info: oklch(50% 0.12 245);
+  --color-info-soft: oklch(96.2% 0.016 245);
+
+  /* Typography */
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-outlier: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-outlier);
+
+  /* Geometry */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --tracking-display: -0.025em;
+}
+
+:root {
+  /* Legacy compatibility vars */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --surface: var(--color-paper-2);
+  --border-light: var(--color-rule);
+  --brand-mint: var(--color-accent);
+  --brand-mint-hover: var(--color-accent-hover);
+  --brand-mint-light: var(--color-accent-soft);
+  --brand-mint-text: var(--color-accent-text);
+  --sidebar-active: var(--color-brand-dark);
+
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  /* Motion durations */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Layout */
+  --container: 1400px;
+  --gutter: 32px;
+  --gap-columns: 24px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --gap-columns: 16px;
+  }
+}

@@ -203,69 +203,73 @@ export const CsvQuizUploadModal: React.FC<CsvQuizUploadModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-2xl sm:max-w-3xl w-full border border-gray-100 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/55"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface rounded-[var(--radius-card)] max-w-2xl sm:max-w-3xl w-full shadow-lg overflow-hidden flex flex-col max-h-[92dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-6 py-4 border-b border-rule flex items-center justify-between shrink-0 bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#e8f8f0] text-[#059669] flex items-center justify-center border border-[#d1f4e2] shrink-0">
-              <HelpCircle className="w-5 h-5 text-[#3ECE92]" />
-            </div>
+            <HelpCircle className="w-5 h-5 text-brand-mint-text shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-gray-900">Create Assessment via CSV</h2>
-              <p className="text-xs text-gray-500">
-                Upload question bank, configure time limit, and publish test for students.
+              <h2 className="text-base font-semibold text-ink">Create assessment via CSV</h2>
+              <p className="text-xs text-muted">
+                Upload a question bank, set a time limit, and publish to learners.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-[8px] text-muted hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content Body */}
-        <form onSubmit={handleCreateQuiz} className="p-6 sm:p-7 overflow-y-auto overflow-x-hidden space-y-5 flex-1">
-          {/* Success Banner */}
+        <form onSubmit={handleCreateQuiz} className="p-6 overflow-y-auto overflow-x-hidden space-y-5 flex-1">
           {uploadSuccess && (
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 animate-in fade-in">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="p-4 rounded-[var(--radius-control)] bg-brand-mint-light border border-brand-mint/30 text-brand-mint-text flex items-center gap-3">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <div>
-                <p className="text-xs font-semibold">Assessment Published Successfully!</p>
-                <p className="text-[11px] text-emerald-700 mt-0.5">
-                  The test is now live on the student portal with a {timeLimitMinutes}-minute timer.
+                <p className="text-xs font-semibold">Assessment published</p>
+                <p className="text-xs text-ink-2 mt-0.5 num">
+                  Now live on the learner portal with a {timeLimitMinutes}-minute timer.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Test Metadata Configuration */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
             <div className="sm:col-span-12">
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Assessment Title *
+              <label htmlFor="quiz-csv-title" className="block text-xs font-medium text-ink-2 mb-1.5">
+                Assessment title *
               </label>
               <input
+                id="quiz-csv-title"
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Session 3: Neural Vector Embeddings & Similarity"
-                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 outline-none transition-all bg-white"
+                placeholder="Session 3: Neural Vector Embeddings & Similarity"
+                className="w-full h-10 text-sm px-3.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
               />
             </div>
 
             <div className="sm:col-span-6">
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-gray-400" />
-                Course Cohort *
+              <label htmlFor="quiz-csv-course" className="block text-xs font-medium text-ink-2 mb-1.5 flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-muted" />
+                Course cohort *
               </label>
               <select
+                id="quiz-csv-course"
                 value={courseCode}
                 onChange={(e) => setCourseCode(e.target.value)}
-                className="w-full text-xs px-3 py-2.5 rounded-xl border border-gray-200 focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 outline-none bg-white font-medium text-gray-800"
+                className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface font-medium text-ink field-input"
               >
                 {coursesList.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -276,147 +280,141 @@ export const CsvQuizUploadModal: React.FC<CsvQuizUploadModalProps> = ({
             </div>
 
             <div className="sm:col-span-3">
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-gray-400" />
-                Time Limit
+              <label htmlFor="quiz-csv-time" className="block text-xs font-medium text-ink-2 mb-1.5 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-muted" />
+                Time limit
               </label>
               <div className="relative">
                 <input
+                  id="quiz-csv-time"
                   type="number"
                   min="1"
                   max="180"
                   required
                   value={timeLimitMinutes}
                   onChange={(e) => setTimeLimitMinutes(parseInt(e.target.value, 10) || 15)}
-                  className="w-full text-xs px-3 py-2.5 rounded-xl border border-gray-200 focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 outline-none pr-11 font-mono font-bold text-gray-900"
+                  className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface pr-11 font-mono font-semibold text-ink field-input num"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400 font-medium pointer-events-none">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted pointer-events-none">
                   mins
                 </span>
               </div>
             </div>
 
             <div className="sm:col-span-3">
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5 flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-gray-400" />
+              <label htmlFor="quiz-csv-pass" className="block text-xs font-medium text-ink-2 mb-1.5 flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-muted" />
                 Passing %
               </label>
               <div className="relative">
                 <input
+                  id="quiz-csv-pass"
                   type="number"
                   min="30"
                   max="100"
                   required
                   value={passingPercentage}
                   onChange={(e) => setPassingPercentage(parseInt(e.target.value, 10) || 70)}
-                  className="w-full text-xs px-3 py-2.5 rounded-xl border border-gray-200 focus:border-[#3ECE92] focus:ring-2 focus:ring-[#3ECE92]/20 outline-none pr-8 font-mono font-bold text-gray-900"
+                  className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface pr-8 font-mono font-semibold text-ink field-input num"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-gray-400 font-medium pointer-events-none">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-muted pointer-events-none">
                   %
                 </span>
               </div>
             </div>
           </div>
 
-          {/* CSV Template Download & Upload Box */}
-          <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200/80 space-y-2.5">
+          <div className="p-4 rounded-[var(--radius-control)] bg-paper border border-rule space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <p className="text-xs font-bold text-gray-800">CSV Question Bank Schema</p>
-                <span className="px-2 py-0.5 text-[10px] font-mono font-semibold bg-[#e8f8f0] text-[#059669] rounded-md border border-[#d1f4e2]">
-                  8 Columns
+                <p className="text-xs font-semibold text-ink">CSV question bank schema</p>
+                <span className="px-2 py-0.5 text-[11px] font-medium bg-brand-mint-light text-brand-mint-text rounded-full">
+                  8 columns
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleDownloadSample}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 shadow-xs transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors shrink-0 cursor-pointer whitespace-nowrap"
                 >
-                  <Download className="w-3.5 h-3.5 text-gray-500" />
+                  <Download className="w-3.5 h-3.5 text-muted" />
                   <span>Template</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleLoadSample}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#059669] bg-[#e8f8f0] border border-[#d1f4e2] hover:bg-[#d8f4e6] transition-colors shrink-0"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-brand-mint-text bg-brand-mint-light border border-brand-mint/30 hover:bg-brand-mint/20 transition-colors shrink-0 cursor-pointer whitespace-nowrap"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#059669]" />
-                  <span>Load Sample</span>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Load sample</span>
                 </button>
               </div>
             </div>
 
-            <div className="bg-white px-3 py-2 rounded-xl border border-gray-200/80 font-mono text-[11px] text-gray-600 overflow-x-auto whitespace-nowrap">
-              <span className="text-[#059669] font-bold">questionNumber</span>,{' '}
-              <span className="text-gray-800 font-medium">questionText</span>,{' '}
-              <span className="text-blue-600">optionA</span>,{' '}
-              <span className="text-blue-600">optionB</span>,{' '}
-              <span className="text-blue-600">optionC</span>,{' '}
-              <span className="text-blue-600">optionD</span>,{' '}
-              <span className="text-amber-600 font-bold">correctOption</span>,{' '}
-              <span className="text-purple-600">explanation</span>
+            <div className="bg-surface px-3 py-2 rounded-[6px] border border-rule font-mono text-[11px] text-ink-2 overflow-x-auto whitespace-nowrap">
+              <span className="text-brand-mint-text font-semibold">questionNumber</span>,{' '}
+              <span className="text-ink font-medium">questionText</span>,{' '}
+              <span>optionA</span>, <span>optionB</span>, <span>optionC</span>, <span>optionD</span>,{' '}
+              <span className="text-warning font-semibold">correctOption</span>,{' '}
+              <span>explanation</span>
             </div>
           </div>
 
-          {/* Upload Dropzone */}
-          <div className="relative border-2 border-dashed border-gray-300 hover:border-[#3ECE92] rounded-2xl p-6 text-center transition-all bg-white hover:bg-gray-50/50 group cursor-pointer">
+          <div className="relative border-2 border-dashed border-rule-2 hover:border-brand-mint rounded-[var(--radius-card)] p-6 text-center transition-colors bg-surface hover:bg-paper group cursor-pointer">
             <input
               type="file"
               accept=".csv"
               onChange={handleFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              aria-label="Upload CSV question file"
             />
             <div className="flex flex-col items-center pointer-events-none">
-              <div className="w-12 h-12 rounded-2xl bg-gray-100 group-hover:bg-[#e8f8f0] flex items-center justify-center transition-colors mb-2.5">
-                <Upload className="w-6 h-6 text-gray-400 group-hover:text-[#3ECE92]" />
-              </div>
-              <p className="text-xs font-bold text-gray-800">
-                {fileName ? fileName : 'Click or drag & drop CSV question file here'}
+              <Upload className="w-6 h-6 text-muted group-hover:text-brand-mint-text mb-2 transition-colors" />
+              <p className="text-xs font-semibold text-ink">
+                {fileName ? fileName : 'Click or drag & drop CSV question file'}
               </p>
-              <p className="text-[11px] text-gray-400 mt-1">
-                Supports UTF-8 CSV with multiple choice questions (Options A, B, C, D)
+              <p className="text-[11px] text-muted mt-1">
+                UTF-8 CSV with multiple-choice options A, B, C, D
               </p>
             </div>
           </div>
 
-          {/* Error Notice */}
           {parseError && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+            <div className="p-3.5 rounded-[var(--radius-control)] bg-error-soft border border-error/25 text-error flex items-center gap-2 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{parseError}</span>
             </div>
           )}
 
-          {/* Parsed Preview Table */}
           {parsedPreview.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#3ECE92]" />
-                  Preview Parsed Questions ({parsedPreview.length} questions)
+                <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-brand-mint-text" />
+                  Preview parsed questions ({parsedPreview.length})
                 </span>
-                <span className="text-[11px] font-mono text-gray-500">
-                  Total Points: {parsedPreview.length * 5} pts
+                <span className="text-xs text-muted num">
+                  Total: {parsedPreview.length * 5} pts
                 </span>
               </div>
 
-              <div className="border border-gray-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto divide-y divide-gray-100 bg-white">
+              <div className="border border-rule rounded-[var(--radius-control)] overflow-hidden max-h-56 overflow-y-auto divide-y divide-rule bg-surface">
                 {parsedPreview.map((q, idx) => (
-                  <div key={idx} className="p-3 text-xs hover:bg-gray-50">
+                  <div key={idx} className="p-3 text-xs hover:bg-paper">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="font-medium text-gray-800">
-                        <span className="font-mono font-bold text-[#3ECE92] mr-1.5">
+                      <div className="font-medium text-ink">
+                        <span className="font-mono font-semibold text-brand-mint-text mr-1.5 num">
                           Q{q.questionNumber}.
                         </span>
                         {q.questionText}
                       </div>
-                      <span className="shrink-0 px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-emerald-100 text-emerald-800">
-                        Correct: {q.correctOption}
+                      <span className="shrink-0 px-2 py-0.5 rounded-full font-semibold text-[11px] bg-brand-mint-light text-brand-mint-text">
+                        Answer: {q.correctOption}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-1.5 mt-2 text-[11px] text-gray-600 pl-4">
+                    <div className="grid grid-cols-2 gap-1.5 mt-2 text-[11px] text-ink-2 pl-4">
                       <div>A: {q.options.A}</div>
                       <div>B: {q.options.B}</div>
                       <div>C: {q.options.C}</div>
@@ -428,22 +426,21 @@ export const CsvQuizUploadModal: React.FC<CsvQuizUploadModalProps> = ({
             </div>
           )}
 
-          {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
+              className="h-9 px-4 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 hover:bg-paper-3 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isProcessing || parsedPreview.length === 0}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-[#111614] bg-[#3ECE92] hover:bg-[#34b780] shadow-sm disabled:opacity-40 disabled:hover:bg-[#3ECE92] transition-all flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+              className="h-9 px-5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <FileSpreadsheet className="w-4 h-4" />
-              <span>Confirm & Publish Assessment ({parsedPreview.length} Questions)</span>
+              <span>Publish ({parsedPreview.length} questions)</span>
             </button>
           </div>
         </form>

@@ -15,8 +15,8 @@ import {
   ExternalLink,
   Radio,
   CheckCircle2,
-  ChevronRight,
   Trash2,
+  AlertTriangle,
 } from 'lucide-react';
 
 export default function EventsPage() {
@@ -34,11 +34,10 @@ export default function EventsPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const liveSessions = sessions.filter(s => s.status === 'In Progress');
-  const upcomingSessions = sessions.filter(s => s.status === 'Upcoming');
-  const pastSessions = sessions.filter(s => s.status === 'Closed');
+  const liveSessions = sessions.filter((s) => s.status === 'In Progress');
+  const upcomingSessions = sessions.filter((s) => s.status === 'Upcoming');
 
-  const filteredSessions = sessions.filter(session => {
+  const filteredSessions = sessions.filter((session) => {
     if (filter === 'Live') return session.status === 'In Progress';
     if (filter === 'Upcoming') return session.status === 'Upcoming';
     if (filter === 'Past') return session.status === 'Closed';
@@ -66,118 +65,121 @@ export default function EventsPage() {
     <AppShell>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="forest-nano rounded-[var(--radius-card)] px-6 py-5 border border-brand-dark-border text-brand-dark-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111614]">
-              Live Sessions & Academic Events
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
+              Live Sessions &amp; Academic Events
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
-              Join interactive real-time seminars, faculty office hours, and review archived video recordings.
+            <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
+              Join interactive seminars, faculty office hours, and review archived recordings.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 self-start sm:self-center">
             {liveSessions.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-red-700 text-xs font-bold border border-red-200 animate-pulse">
-                <span className="w-2 h-2 rounded-full bg-red-600" />
-                {liveSessions.length} Session{liveSessions.length > 1 ? 's' : ''} Live Now
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error text-surface text-xs font-semibold num">
+                {liveSessions.length} live now
               </span>
             )}
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#e8f8f0] text-[#059669]">
-              {sessions.length} Total Sessions
+            <span className="text-xs font-semibold px-3 py-1 rounded-full frosted-glass-dark text-brand-mint num">
+              {sessions.length} sessions
             </span>
           </div>
         </div>
 
-        {/* Featured Banner: Live Session Active Now or Next Upcoming */}
-        {featured ? (
-          <div className={`rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border ${
-            featured.status === 'In Progress'
-              ? 'bg-gradient-to-r from-[#170a0a] via-[#1f1214] to-[#121614] border-red-500/40 ring-1 ring-red-500/30'
-              : 'bg-gradient-to-r from-[#121614] to-[#1c2420] border-gray-800'
-          }`}>
-            <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        {/* Featured Session Strip */}
+        {featured && (
+          <div
+            className={`rounded-[var(--radius-card)] p-6 sm:p-7 forest-nano text-brand-dark-ink border border-brand-dark-border border-l-4 ${
+              featured.status === 'In Progress' ? 'border-l-error' : 'border-l-brand-mint'
+            }`}
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   {featured.status === 'In Progress' ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-500 text-white shadow-lg shadow-red-500/30 animate-pulse">
-                      <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                      <span>LIVE CLASSROOM IN SESSION</span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error text-surface">
+                      Live classroom in session
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#3ECE92] text-[#111614]">
-                      <span>Upcoming Academic Session</span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint text-brand-dark">
+                      Upcoming academic session
                     </span>
                   )}
-                  <span className="text-xs font-mono text-gray-400">{featured.course}</span>
+                  <span className="text-xs text-brand-dark-ink/75 font-medium">{featured.course}</span>
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-bold">
+                <h2 className="text-xl sm:text-2xl font-semibold text-brand-dark-ink">
                   {featured.title}
                 </h2>
 
-                <p className="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
-                  Interactive real-time lecture session with live Q&amp;A and faculty discussion. All enrolled students are encouraged to attend.
+                <p className="text-xs sm:text-sm text-brand-dark-ink/75 max-w-xl leading-relaxed">
+                  Interactive real-time lecture session with Q&amp;A and faculty discussion.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-300 pt-2 font-mono">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-brand-dark-ink/80 pt-1">
                   {featured.status === 'In Progress' && (
-                    <span suppressHydrationWarning className="flex items-center gap-1.5 text-red-400 font-bold bg-red-950/60 px-2.5 py-1 rounded-lg border border-red-800/50">
-                      <Clock className="w-3.5 h-3.5 text-red-400" />
-                      Expires in: {getRemainingTimeText(featured)}
+                    <span
+                      suppressHydrationWarning
+                      className="flex items-center gap-1.5 text-brand-mint font-semibold num"
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                      Expires in {getRemainingTimeText(featured)}
                     </span>
                   )}
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#3ECE92]" />
-                    {featured.date || 'Today'} • {featured.duration || '60m'}
+                  <span className="flex items-center gap-1.5 num">
+                    <Clock className="w-3.5 h-3.5 text-brand-mint" />
+                    {featured.date || 'Today'}, {featured.duration || '60m'}
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#3ECE92]" />
+                    <User className="w-3.5 h-3.5 text-brand-mint" />
                     {featured.instructor || 'Faculty Member'}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
                 <button
+                  type="button"
                   onClick={() => handleJoin(featured)}
-                  className={`font-bold px-6 py-3.5 rounded-2xl text-sm transition-all duration-200 flex items-center gap-2 shadow-lg hover:scale-105 active:scale-95 shrink-0 ${
+                  className={`h-10 font-semibold px-5 rounded-[var(--radius-control)] text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                     featured.status === 'In Progress'
-                      ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/30'
-                      : 'bg-[#3ECE92] hover:bg-[#34be83] text-[#111614] shadow-[#3ECE92]/20'
+                      ? 'bg-error hover:bg-error/90 text-surface'
+                      : 'bg-brand-mint hover:bg-brand-mint-hover text-brand-dark'
                   }`}
                 >
-                  <Video className="w-4 h-4 fill-current" />
-                  <span>Join Live Google Meet</span>
-                  <ExternalLink className="w-3.5 h-3.5 ml-1 opacity-70" />
+                  <Video className="w-4 h-4" />
+                  <span>Join Google Meet</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                 </button>
 
                 {isAdmin && (
                   <button
                     type="button"
                     onClick={() => setSessionToDelete(featured)}
-                    className="p-3.5 rounded-2xl bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 hover:text-white transition-colors flex items-center gap-2 text-sm font-semibold shrink-0 cursor-pointer"
-                    title="Delete Session from Platform"
+                    className="h-10 px-4 rounded-[var(--radius-control)] frosted-glass-dark hover:bg-error/25 text-brand-dark-ink hover:text-surface transition-colors flex items-center gap-2 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+                    title="Delete session"
                   >
                     <Trash2 className="w-4 h-4" />
-                    <span className="hidden sm:inline">Delete Session</span>
+                    <span className="hidden sm:inline">Delete</span>
                   </button>
                 )}
               </div>
             </div>
           </div>
-        ) : null}
+        )}
 
         {/* Filter Navigation */}
-        <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
-          {(['All', 'Live', 'Upcoming', 'Past'] as const).map(tab => (
+        <div className="flex items-center gap-1.5 border-b border-rule pb-3">
+          {(['All', 'Live', 'Upcoming', 'Past'] as const).map((tab) => (
             <button
               key={tab}
+              type="button"
               onClick={() => setFilter(tab)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              className={`h-8 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 filter === tab
-                  ? 'bg-[#111614] text-white shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-brand-dark text-brand-dark-ink'
+                  : 'text-ink-2 hover:text-ink hover:bg-paper-3'
               }`}
             >
               {tab} {tab === 'Live' && liveSessions.length > 0 && `(${liveSessions.length})`}
@@ -194,78 +196,83 @@ export default function EventsPage() {
             return (
               <div
                 key={session.id}
-                className={`bg-white rounded-2xl p-5 border shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-all flex flex-col justify-between ${
+                className={`bg-surface rounded-[var(--radius-card)] p-5 border flex flex-col justify-between transition-colors ${
                   isLive
-                    ? 'border-red-300 ring-2 ring-red-100'
+                    ? 'border-error/60'
                     : isClosed
-                    ? 'border-gray-200 opacity-90'
-                    : 'border-[#eaedf0] hover:border-gray-300'
+                    ? 'border-rule opacity-90'
+                    : 'border-rule hover:border-rule-2'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-semibold text-[#059669] bg-[#e8f8f0] px-2.5 py-0.5 rounded-full truncate max-w-[180px]">
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <span className="text-xs font-medium text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-full truncate max-w-[180px]">
                       {session.course}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${
                         isLive
-                          ? 'bg-red-500 text-white animate-pulse'
+                          ? 'bg-error text-surface'
                           : isClosed
-                          ? 'bg-gray-100 text-gray-500'
-                          : 'bg-emerald-50 text-emerald-700'
+                          ? 'bg-paper-3 text-muted'
+                          : 'bg-brand-mint-light text-brand-mint-text'
                       }`}
                     >
-                      {isLive ? '🔴 LIVE NOW' : session.status}
+                      {isLive ? 'Live now' : session.status}
                     </span>
                   </div>
 
-                  <h4 className="text-base font-bold text-gray-900 mt-2 line-clamp-2">
+                  <h4 className="text-base font-semibold text-ink mt-2 line-clamp-2">
                     {session.title}
                   </h4>
 
-                  <div className="mt-4 space-y-1.5 text-xs text-gray-500 font-mono">
-                    <div className="flex items-center gap-2">
-                      <CalendarIcon className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  <div className="mt-4 space-y-1.5 text-xs text-muted">
+                    <div className="flex items-center gap-2 num">
+                      <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
                       <span>{session.date || 'Today'}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                      <span suppressHydrationWarning>{isLive ? getRemainingTimeText(session) : session.duration || '60m'}</span>
+                    <div className="flex items-center gap-2 num">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <span suppressHydrationWarning>
+                        {isLive ? getRemainingTimeText(session) : session.duration || '60m'}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <User className="w-3.5 h-3.5 shrink-0" />
                       <span>{session.instructor || 'Faculty Member'}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+                <div className="mt-5 pt-4 border-t border-rule flex items-center justify-between gap-2">
                   {isLive ? (
                     <button
+                      type="button"
                       onClick={() => handleJoin(session)}
-                      className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
+                      className="flex-1 h-9 bg-error hover:bg-error/90 text-surface font-semibold px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
                     >
                       <Video className="w-3.5 h-3.5" />
-                      <span>Join Live Meet</span>
-                      <ExternalLink className="w-3 h-3 ml-0.5" />
+                      <span>Join live meet</span>
+                      <ExternalLink className="w-3 h-3" />
                     </button>
                   ) : isClosed ? (
                     <button
+                      type="button"
                       onClick={() => alert(`Archived recording for: ${session.title}`)}
-                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
+                      className="flex-1 h-9 bg-paper-3 hover:bg-rule text-ink font-medium px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       <Play className="w-3.5 h-3.5" />
-                      <span>Watch Archive</span>
+                      <span>Watch archive</span>
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => handleJoin(session)}
-                      className="flex-1 bg-[#111614] hover:bg-black text-white font-semibold py-2 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
+                      className="flex-1 h-9 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-semibold px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
-                      <Video className="w-3.5 h-3.5" />
-                      <span>Open Meeting Room</span>
-                      <ExternalLink className="w-3 h-3 ml-0.5" />
+                      <Video className="w-3.5 h-3.5 text-brand-mint" />
+                      <span>Open meeting room</span>
+                      <ExternalLink className="w-3 h-3" />
                     </button>
                   )}
 
@@ -273,8 +280,9 @@ export default function EventsPage() {
                     <button
                       type="button"
                       onClick={() => setSessionToDelete(session)}
-                      className="p-2 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors border border-rose-200 hover:border-rose-300 shrink-0 cursor-pointer"
-                      title="Delete Session from all platform areas"
+                      className="h-9 px-2.5 rounded-[var(--radius-control)] text-error hover:bg-error-soft transition-colors border border-error/25 shrink-0 cursor-pointer"
+                      title="Delete session"
+                      aria-label="Delete session"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -286,44 +294,45 @@ export default function EventsPage() {
         </div>
 
         {filteredSessions.length === 0 && (
-          <div className="bg-white rounded-2xl p-12 text-center border border-dashed border-gray-300">
-            <Radio className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-gray-700">No sessions match this filter</h3>
-            <p className="text-xs text-gray-400 mt-1">Check back later or switch filter to view all lectures.</p>
+          <div className="bg-surface rounded-[var(--radius-card)] p-12 text-center border border-dashed border-rule-2">
+            <Radio className="w-8 h-8 text-muted mx-auto mb-2 opacity-60" />
+            <h3 className="text-base font-semibold text-ink">No sessions match this filter</h3>
+            <p className="text-xs text-muted mt-1">Switch filter tabs to view all scheduled or archived sessions.</p>
           </div>
         )}
 
-        {/* Toast Feedback */}
         {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-50 bg-[#121614] text-white px-5 py-3 rounded-2xl shadow-2xl border border-gray-800 text-xs font-semibold flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
-            <CheckCircle2 className="w-4 h-4 text-[#3ECE92]" />
+          <div className="fixed bottom-6 right-6 z-50 bg-brand-dark text-brand-dark-ink px-5 py-3 rounded-[var(--radius-control)] shadow-lg border border-brand-mint/30 text-xs font-medium flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-brand-mint" />
             <span>{toastMessage}</span>
           </div>
         )}
 
-        {/* Delete Confirmation Modal */}
         {sessionToDelete && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 animate-in fade-in zoom-in-95">
-              <div className="flex items-center gap-3 pb-3 border-b border-gray-100 text-rose-600">
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center border border-rose-100 shrink-0">
-                  <Trash2 className="w-5 h-5 text-rose-600" />
-                </div>
+          <div
+            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
+            onClick={() => !isDeleting && setSessionToDelete(null)}
+          >
+            <div
+              className="bg-surface rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-lg border border-error/30"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 pb-3 border-b border-rule">
+                <AlertTriangle className="w-5 h-5 text-error shrink-0" />
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">Delete Lecture Session</h3>
-                  <p className="text-[11px] text-gray-400">Permanently removes session from all platform areas</p>
+                  <h3 className="text-base font-semibold text-ink">Delete lecture session</h3>
+                  <p className="text-xs text-muted">Permanently removes session from all rosters</p>
                 </div>
               </div>
 
-              <div className="my-4 p-4 rounded-2xl bg-rose-50/60 border border-rose-100">
-                <p className="text-xs font-semibold text-gray-900">{sessionToDelete.title}</p>
-                <div className="flex items-center gap-2 text-[11px] text-gray-500 mt-1 font-mono">
+              <div className="my-4 p-4 rounded-[var(--radius-control)] bg-error-soft border border-error/20">
+                <p className="text-xs font-semibold text-ink">{sessionToDelete.title}</p>
+                <div className="flex items-center gap-3 text-xs text-ink-2 mt-1 num">
                   <span>{sessionToDelete.course}</span>
-                  <span>•</span>
                   <span>{sessionToDelete.date}</span>
                 </div>
-                <p className="text-[11px] text-rose-700 mt-2 font-medium">
-                  ⚠️ This action cannot be undone. All associated attendance records and rosters will also be deleted from the database.
+                <p className="text-xs text-error mt-2 font-medium">
+                  This action cannot be undone. All associated attendance records will also be deleted.
                 </p>
               </div>
 
@@ -332,7 +341,7 @@ export default function EventsPage() {
                   type="button"
                   disabled={isDeleting}
                   onClick={() => setSessionToDelete(null)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
+                  className="h-9 px-4 rounded-[var(--radius-control)] border border-rule-2 text-ink-2 hover:bg-paper-3 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -352,10 +361,10 @@ export default function EventsPage() {
                       setIsDeleting(false);
                     }
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="h-9 px-4 rounded-[var(--radius-control)] bg-error hover:bg-error/90 text-surface text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>{isDeleting ? 'Deleting...' : 'Delete Permanently'}</span>
+                  <span>{isDeleting ? 'Deleting…' : 'Delete permanently'}</span>
                 </button>
               </div>
             </div>

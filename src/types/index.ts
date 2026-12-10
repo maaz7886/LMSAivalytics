@@ -138,14 +138,25 @@ export interface SupportTicket {
   studentFeedbackAt?: string | null;
 }
 
+export interface CertificateToolGroup {
+  label: string;
+  items: string;
+}
+
 export interface CertificateItem {
   id: string;
   title: string;
+  certificationLabel?: string;
   issueDate: string;
   credentialId: string;
   status: 'Issued' | 'Pending';
   grade: string;
   skills?: string[];
+  whatYouLearn?: string;
+  tools?: CertificateToolGroup[];
+  caseStudies?: string;
+  projects?: string;
+  outcome?: string;
   description?: string;
   issuer?: string;
   program?: string;

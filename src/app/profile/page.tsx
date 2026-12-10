@@ -9,6 +9,7 @@ import { useAttendance } from '@/context/AttendanceContext';
 import { useCourses } from '@/context/CourseContext';
 import { useEnrollment } from '@/context/EnrollmentContext';
 import { mockCertificates } from '@/data/mockData';
+import { buildCertification04Item } from '@/data/certificatesData';
 import { CertificateItem } from '@/types';
 import { CertificateModal } from '@/components/profile/CertificateModal';
 import { EditProfileModal } from '@/components/profile/EditProfileModal';
@@ -141,21 +142,14 @@ export default function ProfilePage() {
           'Execution leadership, Tiered Autonomy Framework, Narrow-First Playbook, LLM-as-a-Judge validation, and live defense of production AI-native project.',
         skills: ['Tiered Autonomy', 'Narrow-First Playbook', 'LLM-as-a-Judge', 'Delivery Governance', 'GTM Execution'],
       },
-      {
-        id: 'cert_4',
-        title: 'Enterprise AI Production & Capstone Honors Certified',
-        issueDate: allCoreCompleted ? 'Recently Issued' : 'Target: Graduation',
+      buildCertification04Item({
+        issued: allCoreCompleted,
         credentialId: allCoreCompleted
-          ? `AIV-CERT-2026-HON-${studentSuffix}`
-          : 'AIV-CERT-2026-HON-PENDING',
-        status: allCoreCompleted ? 'Issued' : 'Pending',
-        grade: allCoreCompleted ? '100% (Honors)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Full-program distinction awarded upon completing all executive curriculum modules, integrated agent workflows, and final production defense.',
-        skills: ['Production AI Systems', 'End-to-End Delivery', 'Multi-Agent Ops', 'Quality Governance', 'Capstone Honors'],
-      },
+          ? `AIV-CERT-2026-PM-${studentSuffix}`
+          : 'AIV-CERT-2026-PM-PENDING',
+        issueDate: allCoreCompleted ? 'Recently Issued' : 'Target: Graduation',
+        grade: allCoreCompleted ? '100% (Distinction)' : 'In Progress',
+      }),
     ];
   }, [modules, isLessonCompleted, user]);
 
@@ -579,6 +573,11 @@ export default function ProfilePage() {
                       <h3 className="text-base font-semibold text-ink leading-snug">
                         {cert.title}
                       </h3>
+                      {cert.certificationLabel && (
+                        <p className="text-xs font-medium text-brand-mint-text mt-1 leading-snug">
+                          {cert.certificationLabel}
+                        </p>
+                      )}
                       <p className="text-[11px] font-mono text-muted mt-1 num">
                         ID: {cert.credentialId}
                       </p>
@@ -589,23 +588,92 @@ export default function ProfilePage() {
                       <span className="font-semibold text-brand-mint-text">{cert.grade}</span>
                     </div>
 
-                    {cert.description && (
-                      <p className="text-xs text-ink-2 leading-relaxed line-clamp-3">
-                        {cert.description}
-                      </p>
-                    )}
+                    {cert.whatYouLearn ? (
+                      <div className="space-y-2.5 text-xs">
+                        <div className="bg-paper rounded-[var(--radius-control)] px-3 py-2 border border-rule space-y-1">
+                          <span className="font-semibold text-ink">What you learn:</span>{' '}
+                          <span className="text-ink-2">{cert.whatYouLearn}</span>
+                        </div>
 
-                    {cert.skills && cert.skills.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                        {cert.skills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
-                          >
-                            {skill}
-                          </span>
-                        ))}
+                        {cert.skills && cert.skills.length > 0 && (
+                          <div className="space-y-1.5">
+                            <span className="font-semibold text-ink block">Key skills:</span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {cert.skills.map((skill) => (
+                                <span
+                                  key={skill}
+                                  className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {cert.tools && cert.tools.length > 0 && (
+                          <div className="space-y-1.5 pt-0.5">
+                            <span className="font-semibold text-ink block">Tools:</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {cert.tools.map((group) => (
+                                <div
+                                  key={group.label}
+                                  className="bg-paper rounded-[var(--radius-control)] px-2.5 py-1.5 border border-rule"
+                                >
+                                  <span className="text-[11px] font-semibold text-ink block">
+                                    {group.label}:
+                                  </span>
+                                  <span className="text-[11px] text-ink-2 leading-snug">
+                                    {group.items}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {cert.caseStudies && (
+                          <p className="text-ink-2 leading-relaxed">
+                            <span className="font-semibold text-ink">Case studies:</span>{' '}
+                            {cert.caseStudies}
+                          </p>
+                        )}
+
+                        {cert.projects && (
+                          <p className="text-ink-2 leading-relaxed">
+                            <span className="font-semibold text-ink">Projects:</span>{' '}
+                            {cert.projects}
+                          </p>
+                        )}
+
+                        {cert.outcome && (
+                          <div className="bg-brand-mint-light/55 rounded-[var(--radius-control)] px-3 py-2 border border-brand-mint/40 text-ink">
+                            <span className="font-semibold text-brand-mint-text">Outcome:</span>{' '}
+                            <span className="text-ink-2 font-medium">{cert.outcome}</span>
+                          </div>
+                        )}
                       </div>
+                    ) : (
+                      <>
+                        {cert.description && (
+                          <p className="text-xs text-ink-2 leading-relaxed line-clamp-3">
+                            {cert.description}
+                          </p>
+                        )}
+
+                        {cert.skills && cert.skills.length > 0 && (
+                          <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                            {cert.skills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
 

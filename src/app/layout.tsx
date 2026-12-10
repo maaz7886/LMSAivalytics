@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
@@ -9,6 +9,7 @@ import { AttendanceProvider } from '@/context/AttendanceContext';
 import { EnrollmentProvider } from '@/context/EnrollmentContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { SupportTicketProvider } from '@/context/SupportTicketContext';
+import { PwaRegistrar } from '@/components/pwa/PwaRegistrar';
 
 import { CourseProvider } from '@/context/CourseContext';
 
@@ -24,9 +25,21 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500', '600', '700'],
 });
 
+export const viewport: Viewport = {
+  themeColor: '#0b241c',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: 'AIvalytics LMS - Learning Management System',
   description: 'Enterprise Course Management and AI Learning Analytics Platform',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'AIvalytics',
+  },
   icons: {
     icon: [
       { url: '/icon.png?v=3', type: 'image/png' },
@@ -51,6 +64,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-paper text-ink font-sans" suppressHydrationWarning>
         <AuthProvider>
+          <PwaRegistrar />
           <SidebarProvider>
             <CourseProvider>
               <TestProvider>

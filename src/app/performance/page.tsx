@@ -148,9 +148,19 @@ export default function PerformancePage() {
                   <h4 className="text-sm font-semibold text-ink leading-snug">
                     {cert.title}
                   </h4>
+                  {cert.certificationLabel && (
+                    <p className="text-[11px] font-medium text-brand-mint-text mt-1 leading-snug">
+                      {cert.certificationLabel}
+                    </p>
+                  )}
                   <p className="text-xs font-mono text-muted mt-1 num">
                     ID: {cert.credentialId}
                   </p>
+                  {cert.outcome && (
+                    <p className="text-[11px] text-ink-2 mt-2 leading-relaxed">
+                      <span className="font-semibold text-ink">Outcome:</span> {cert.outcome}
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Course, CurriculumModule, CourseSubmodule } from '@/types';
 import {
   flagshipCourse,
@@ -108,47 +108,61 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, []);
 
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
+  const [lessonProgress, setLessonProgress] = useState<{ ownerId: string | null; ids: string[] }>({
+    ownerId: null,
+    ids: [],
+  });
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const userId = user?.id;
+  const activeUserIdRef = useRef<string | undefined>(userId);
+  activeUserIdRef.current = userId;
   const userLessonKey = userId ? `aivalytics_lms_completed_lessons_${userId}` : null;
 
-  // Hydrate per-user completed lessons immediately when active user resolves
+  const completedLessonIds = useMemo(
+    () => (userId && lessonProgress.ownerId === userId ? lessonProgress.ids : []),
+    [userId, lessonProgress]
+  );
+
+  // Hydrate per-user completed lessons atomically when active user changes
   useEffect(() => {
-    if (!userLessonKey || typeof window === 'undefined') {
-      setCompletedLessonIds([]);
+    if (!userId || !userLessonKey || typeof window === 'undefined') {
+      setLessonProgress({ ownerId: null, ids: [] });
       return;
     }
+
+    let cachedIds: string[] = [];
     try {
       const stored = localStorage.getItem(userLessonKey);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) setCompletedLessonIds(parsed);
+        if (Array.isArray(parsed)) cachedIds = parsed;
       }
     } catch {
       // Ignore cache read error
     }
-  }, [userLessonKey]);
+    setLessonProgress({ ownerId: userId, ids: cachedIds });
+  }, [userId, userLessonKey]);
 
-  // Sync to localStorage
+  // Persist modules and per-user lesson progress only when ownerId matches the active user
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(MODULES_STORAGE_KEY, JSON.stringify(modules));
-        if (userLessonKey) {
-          localStorage.setItem(userLessonKey, JSON.stringify(completedLessonIds));
+        if (userId && userLessonKey && lessonProgress.ownerId === userId) {
+          localStorage.setItem(userLessonKey, JSON.stringify(lessonProgress.ids));
         }
       } catch (err) {
         console.error('Failed to cache course state:', err);
       }
     }
-  }, [modules, completedLessonIds, userLessonKey]);
+  }, [modules, lessonProgress, userId, userLessonKey]);
 
   // Fetch course, modules, lessons and user progress in parallel from Supabase Postgres
   const fetchCourseDataFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured || !userId) {
+    const targetUserId = userId;
+    if (!isSupabaseConfigured || !targetUserId) {
       setIsLoading(false);
       return;
     }
@@ -191,8 +205,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           supabase
             .from('UserLessonProgress')
             .select('lessonId, completed')
-            .eq('userId', userId),
+            .eq('userId', targetUserId),
         ]);
+
+      if (activeUserIdRef.current !== targetUserId) return;
 
       if (courseErr) {
         console.warn('Supabase course fetch notice:', courseErr.message);
@@ -235,11 +251,11 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setModules(sortedModules);
       }
 
-      if (!progErr && progressData) {
+      if (!progErr && progressData && activeUserIdRef.current === targetUserId) {
         const completedIds = progressData
           .filter((p: any) => p.completed)
           .map((p: any) => p.lessonId);
-        setCompletedLessonIds(completedIds);
+        setLessonProgress({ ownerId: targetUserId, ids: completedIds });
       }
     } catch (err) {
       console.error('Failed to sync course data from DB:', err);
@@ -315,20 +331,26 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Learner Action: Toggle lesson completion with DB persistence
   const toggleLessonComplete = async (lessonId: string) => {
+    if (!user?.id) return;
+    const targetUserId = user.id;
     const isCurrentlyDone = completedLessonIds.includes(lessonId);
     const nextCompleted = !isCurrentlyDone;
 
-    // 1. Optimistic update
-    setCompletedLessonIds((prev) =>
-      isCurrentlyDone ? prev.filter((id) => id !== lessonId) : [...prev, lessonId]
-    );
+    // 1. Optimistic update scoped to current owner
+    setLessonProgress((prev) => {
+      const currentIds = prev.ownerId === targetUserId ? prev.ids : [];
+      const nextIds = currentIds.includes(lessonId)
+        ? currentIds.filter((id) => id !== lessonId)
+        : [...currentIds, lessonId];
+      return { ownerId: targetUserId, ids: nextIds };
+    });
 
     // 2. Persist to UserLessonProgress in Supabase
-    if (isSupabaseConfigured && user?.id) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('UserLessonProgress').upsert(
           {
-            userId: user.id,
+            userId: targetUserId,
             lessonId,
             completed: nextCompleted,
             completedAt: nextCompleted ? new Date().toISOString() : null,

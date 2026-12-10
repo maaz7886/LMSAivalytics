@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '@/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
@@ -62,30 +62,16 @@ async function resolveUserFromDb(authUser: {
         department: dbUser.department || undefined,
       };
     }
+
+    // Account no longer exists in LMS User table (e.g. deleted by admin)
+    if (!error && !dbUser) {
+      return null;
+    }
   } catch (err) {
     console.error('Failed to resolve user from DB:', err);
   }
 
-  // Fallback: user exists in Supabase Auth but NOT in User table.
-  // Create a minimal profile from auth metadata.
-  const fullName =
-    (authUser.user_metadata?.full_name as string) || email.split('@')[0] || 'User';
-  const initials = fullName
-    .split(' ')
-    .filter(Boolean)
-    .map((n: string) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-
-  return {
-    id: authUser.id,
-    name: fullName,
-    email,
-    initials: initials || 'U',
-    role: 'learner', // Default to learner — admin access requires DB-level role assignment
-    term: undefined,
-  };
+  return null;
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -98,15 +84,14 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): 
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Start with null on both server and client to guarantee identical initial SSR render tree
+  // Start unauthenticated until Supabase verifies the active session (fail-closed)
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const hasHydratedCacheRef = useRef<boolean>(false);
   const router = useRouter();
 
-  // Sync user state to localStorage ONLY after initial cache hydration completes
+  // Keep user state synced for convenience display only; never used to bypass session verification
   useEffect(() => {
-    if (!hasHydratedCacheRef.current || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     if (user) {
       localStorage.setItem('aivalytics_active_user', JSON.stringify(user));
     } else {
@@ -115,61 +100,60 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    let hasCachedUser = false;
-
-    // Immediately hydrate cached user on client mount without blocking UI behind a spinner
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('aivalytics_active_user');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.email) {
-            setUser(parsed);
-            setIsLoading(false);
-            hasCachedUser = true;
-          }
-        }
-      } catch (err) {
-        console.error('Error loading saved user from localStorage', err);
-      }
-    }
-    hasHydratedCacheRef.current = true;
+    let cancelled = false;
 
     async function initSupabaseSession() {
       if (!isSupabaseConfigured || !supabase) {
-        setIsLoading(false);
+        if (!cancelled) {
+          setUser(null);
+          setIsLoading(false);
+        }
         return;
       }
 
       try {
         const {
-          data: { session },
+          data: { user: authUser },
           error,
-        } = await withTimeout(supabase.auth.getSession(), 5000, 'Supabase getSession');
-        if (error) {
-          console.error('Supabase session retrieval error:', error.message);
+        } = await withTimeout(supabase.auth.getUser(), 5000, 'Supabase getUser');
+
+        if (cancelled) return;
+
+        if (error || !authUser) {
+          if (error) {
+            await supabase.auth.signOut().catch(() => {});
+          }
           setUser(null);
-        } else if (session?.user) {
-          const resolved = await withTimeout(
-            resolveUserFromDb(session.user),
-            5000,
-            'User profile lookup'
-          );
+          return;
+        }
+
+        const resolved = await withTimeout(
+          resolveUserFromDb(authUser),
+          5000,
+          'User profile lookup'
+        );
+        if (!cancelled) {
+          if (!resolved) {
+            await supabase.auth.signOut().catch(() => {});
+          }
           setUser(resolved);
-        } else {
-          setUser(null);
         }
       } catch (err) {
-        console.error('Failed to initialize Supabase session:', err);
-        if (!hasCachedUser) setUser(null);
+        // Fail closed: clear user on session verification error or timeout
+        console.error('Failed to verify Supabase session:', err);
+        if (!cancelled) {
+          setUser(null);
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
 
     initSupabaseSession();
 
-    // Subscribe to live Supabase Auth state changes (skip duplicate INITIAL_SESSION / token refresh re-queries)
+    // Subscribe to live Supabase Auth state changes
     if (isSupabaseConfigured && supabase) {
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
         async (event, session) => {
@@ -181,16 +165,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setIsLoading(false);
             return;
           }
-          const resolved = await resolveUserFromDb(session.user);
-          setUser(resolved);
-          setIsLoading(false);
+          try {
+            const resolved = await withTimeout(
+              resolveUserFromDb(session.user),
+              5000,
+              'Auth state profile lookup'
+            );
+            setUser(resolved);
+          } catch (err) {
+            console.error('Auth state verification error:', err);
+            setUser(null);
+          } finally {
+            setIsLoading(false);
+          }
         }
       );
 
       return () => {
+        cancelled = true;
         subscription.unsubscribe();
       };
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Pure Supabase Auth signInWithPassword
@@ -214,6 +213,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (data.user) {
         const resolved = await resolveUserFromDb(data.user);
+        if (!resolved) {
+          await supabase.auth.signOut().catch(() => {});
+          setUser(null);
+          setIsLoading(false);
+          return {
+            success: false,
+            error: 'Account has been deactivated or removed. Please contact your administrator.',
+          };
+        }
         setUser(resolved);
       }
 

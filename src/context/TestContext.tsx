@@ -123,7 +123,7 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
           isAdmin || !userEmail ? attemptQuery : attemptQuery.eq('studentEmail', userEmail),
         ]);
 
-      if (!quizError && quizData && quizData.length > 0) {
+      if (!quizError && quizData) {
         const formatted: Quiz[] = quizData.map((q: any) => {
           const questions: QuizQuestion[] = (q.questions || [])
             .sort((a: any, b: any) => a.questionNumber - b.questionNumber)
@@ -438,8 +438,10 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (isSupabaseConfigured) {
       try {
-        await supabase.from('QuizQuestion').delete().eq('quizId', quizId);
-        await supabase.from('QuizAttempt').delete().eq('quizId', quizId);
+        await Promise.all([
+          supabase.from('QuizQuestion').delete().eq('quizId', quizId),
+          supabase.from('QuizAttempt').delete().eq('quizId', quizId),
+        ]);
         await supabase.from('Quiz').delete().eq('id', quizId);
       } catch (err) {
         console.error('Error deleting Quiz from DB:', err);

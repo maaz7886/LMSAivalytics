@@ -13,7 +13,7 @@ interface EnrollmentContextType {
   pendingCount: number;
   isLoading: boolean;
   importStudents: (newStudents: ImportedStudent[]) => Promise<void>;
-  deleteStudent: (id: string) => Promise<void>;
+  deleteStudent: (id: string) => Promise<{ success: boolean; error?: string }>;
   toggleStudentStatus: (id: string) => Promise<void>;
   exportStudentsToCsv: () => void;
   refreshEnrollments: () => Promise<void>;
@@ -206,16 +206,45 @@ export const EnrollmentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   };
 
-  // Delete student enrollment
-  const deleteStudent = async (studentId: string) => {
+  // Permanently delete student account (Auth + User + cascading enrollment/records)
+  const deleteStudent = async (
+    studentId: string
+  ): Promise<{ success: boolean; error?: string }> => {
     setStudents((prev) => prev.filter((s) => s.id !== studentId));
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) return { success: true };
 
     try {
-      await supabase.from('Enrollment').delete().eq('userId', studentId);
+      const { data: authSessionData } = await supabase.auth.getSession();
+      const accessToken = authSessionData?.session?.access_token;
+
+      const headers: Record<string, string> = {};
+      if (accessToken) {
+        headers['Authorization'] = `Bearer ${accessToken}`;
+      }
+
+      const res = await fetch(`/api/admin/students?id=${encodeURIComponent(studentId)}`, {
+        method: 'DELETE',
+        headers,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        await fetchEnrollmentsFromDb();
+        return {
+          success: false,
+          error: data.error || 'Failed to delete student account.',
+        };
+      }
+
+      return { success: true };
     } catch (err) {
-      console.error('Error deleting student enrollment from DB:', err);
+      console.error('Error deleting student account from DB:', err);
+      await fetchEnrollmentsFromDb();
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Failed to delete student account.',
+      };
     }
   };
 

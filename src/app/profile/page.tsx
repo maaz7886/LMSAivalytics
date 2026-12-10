@@ -8,8 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useAttendance } from '@/context/AttendanceContext';
 import { useCourses } from '@/context/CourseContext';
 import { useEnrollment } from '@/context/EnrollmentContext';
-import { mockCertificates } from '@/data/mockData';
-import { buildCertification04Item } from '@/data/certificatesData';
+import { buildStudentCertificates } from '@/data/certificatesData';
 import { CertificateItem } from '@/types';
 import { CertificateModal } from '@/components/profile/CertificateModal';
 import { EditProfileModal } from '@/components/profile/EditProfileModal';
@@ -79,79 +78,15 @@ export default function ProfilePage() {
   };
 
   // Dynamic user credentials based on real curriculum completion
-  const dynamicCertificates: CertificateItem[] = React.useMemo(() => {
-    const mod1Completed =
-      modules[0] &&
-      modules[0].submodules.length > 0 &&
-      modules[0].submodules.every((s) => isLessonCompleted(s.id));
-    const mod2Completed =
-      modules[1] &&
-      modules[1].submodules.length > 0 &&
-      modules[1].submodules.every((s) => isLessonCompleted(s.id));
-    const mod3Completed =
-      modules[2] &&
-      modules[2].submodules.length > 0 &&
-      modules[2].submodules.every((s) => isLessonCompleted(s.id));
-    const allCoreCompleted = Boolean(mod1Completed && mod2Completed && mod3Completed);
-
-    const studentSuffix = user?.id ? user.id.slice(0, 4).toUpperCase() : 'STD';
-
-    return [
-      {
-        id: 'cert_1',
-        title: 'AI Foundations Certified',
-        issueDate: mod1Completed ? 'Recently Issued' : 'Target: Month 1',
-        credentialId: mod1Completed
-          ? `AIV-CERT-2026-FND-${studentSuffix}`
-          : 'AIV-CERT-2026-FND-PENDING',
-        status: mod1Completed ? 'Issued' : 'Pending',
-        grade: mod1Completed ? '100% (Distinction)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Verified mastery in modern LLM reasoning, tokens, context windows, CTID & CO-STAR frameworks, SOP engineering, and single-agent architecture.',
-        skills: ['Context Engineering', 'CTID Framework', 'SOP Engineering', 'AI Builder Stack', 'Agent Architecture'],
-      },
-      {
-        id: 'cert_2',
-        title: 'AI Agents & Orchestration Certified',
-        issueDate: mod2Completed ? 'Recently Issued' : 'Target: Month 2',
-        credentialId: mod2Completed
-          ? `AIV-CERT-2026-AGN-${studentSuffix}`
-          : 'AIV-CERT-2026-AGN-PENDING',
-        status: mod2Completed ? 'Issued' : 'Pending',
-        grade: mod2Completed ? '100% (Distinction)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Design and deployment of multi-agent business automation topologies, webhook error boundaries, n8n production workflows, and enterprise RAG pipelines.',
-        skills: ['Multi-Agent Systems', 'n8n Orchestration', 'RAG Architecture', 'Webhooks', 'Memory Systems'],
-      },
-      {
-        id: 'cert_3',
-        title: 'AI-Native Project Management Certified (Executive Capstone)',
-        issueDate: mod3Completed ? 'Recently Issued' : 'Target: Month 3',
-        credentialId: mod3Completed
-          ? `AIV-CERT-2026-NPM-${studentSuffix}`
-          : 'AIV-CERT-2026-NPM-PENDING',
-        status: mod3Completed ? 'Issued' : 'Pending',
-        grade: mod3Completed ? '100% (Distinction)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Execution leadership, Tiered Autonomy Framework, Narrow-First Playbook, LLM-as-a-Judge validation, and live defense of production AI-native project.',
-        skills: ['Tiered Autonomy', 'Narrow-First Playbook', 'LLM-as-a-Judge', 'Delivery Governance', 'GTM Execution'],
-      },
-      buildCertification04Item({
-        issued: allCoreCompleted,
-        credentialId: allCoreCompleted
-          ? `AIV-CERT-2026-PM-${studentSuffix}`
-          : 'AIV-CERT-2026-PM-PENDING',
-        issueDate: allCoreCompleted ? 'Recently Issued' : 'Target: Graduation',
-        grade: allCoreCompleted ? '100% (Distinction)' : 'In Progress',
+  const dynamicCertificates: CertificateItem[] = React.useMemo(
+    () =>
+      buildStudentCertificates({
+        modules,
+        isLessonCompleted,
+        userId: user?.id,
       }),
-    ];
-  }, [modules, isLessonCompleted, user]);
+    [modules, isLessonCompleted, user?.id]
+  );
 
   // Filtered certificates
   const filteredCertificates = dynamicCertificates.filter((cert) => {

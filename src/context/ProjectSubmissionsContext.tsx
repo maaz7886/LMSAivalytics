@@ -14,6 +14,8 @@ import {
   initialProjectSubmissions,
 } from '@/data/projectSubmissionsData';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { useAuth } from '@/context/AuthContext';
+import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface SubmitProjectParams {
   moduleId: string;
@@ -82,6 +84,9 @@ const SUBMISSIONS_STORAGE_KEY = 'aivalytics_lms_project_submissions_v2';
 export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { user, role } = useAuth();
+  const userId = user?.id;
+  const isAdmin = role === 'admin' || user?.role === 'admin';
   const [modules, setModules] = useState<ProjectModule[]>(initialProjectModules);
   const [submissions, setSubmissions] = useState<StudentProjectSubmission[]>([]);
 
@@ -128,9 +133,9 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     }
   }, [modules, submissions]);
 
-  // Fetch project modules and submissions from Supabase Postgres
+  // Fetch project modules and submissions in parallel (scoped to learner unless admin)
   const fetchProjectsFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !userId) {
       setIsLoading(false);
       return;
     }
@@ -138,30 +143,39 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     try {
       setIsLoading(true);
 
-      const { data: moduleData, error: modError } = await supabase
-        .from('ProjectModule')
-        .select(`
-          id,
-          title,
-          subtitle,
-          weeks,
-          miniChallenge,
-          deliverableBuild,
-          certificationName,
-          order,
-          subparts:ProjectSubpart (
-            id,
-            subpartCode,
-            title,
-            description,
-            deadline,
-            allowedFormats,
-            maxPoints,
-            guidelines,
-            order
-          )
-        `)
-        .order('order', { ascending: true });
+      const submissionsQuery = supabase
+        .from('ProjectSubmission')
+        .select('*')
+        .order('submittedAt', { ascending: false });
+
+      const [{ data: moduleData, error: modError }, { data: subData, error: subError }] =
+        await Promise.all([
+          supabase
+            .from('ProjectModule')
+            .select(`
+              id,
+              title,
+              subtitle,
+              weeks,
+              miniChallenge,
+              deliverableBuild,
+              certificationName,
+              order,
+              subparts:ProjectSubpart (
+                id,
+                subpartCode,
+                title,
+                description,
+                deadline,
+                allowedFormats,
+                maxPoints,
+                guidelines,
+                order
+              )
+            `)
+            .order('order', { ascending: true }),
+          isAdmin ? submissionsQuery : submissionsQuery.eq('studentId', userId),
+        ]);
 
       if (!modError && moduleData && moduleData.length > 0) {
         const formattedModules: ProjectModule[] = moduleData.map((m: any, idx: number) => ({
@@ -192,13 +206,7 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         setModules(formattedModules);
       }
 
-      // Fetch Submissions
-      const { data: subData, error: subError } = await supabase
-        .from('ProjectSubmission')
-        .select('*')
-        .order('submittedAt', { ascending: false });
-
-      if (!subError && subData && subData.length > 0) {
+      if (!subError && subData) {
         const formattedSubmissions: StudentProjectSubmission[] = subData.map((s: any) => ({
           id: s.id,
           moduleId: s.moduleId,
@@ -237,31 +245,33 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId, isAdmin]);
 
-  // Realtime subscription
+  // Realtime subscription (debounced)
   useEffect(() => {
     fetchProjectsFromDb();
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !userId) return;
 
+    const debouncedRefresh = createDebouncedTrigger(fetchProjectsFromDb, 450);
     const channel = supabase
       .channel('realtime:projects')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ProjectModule' }, () => {
-        fetchProjectsFromDb();
+        debouncedRefresh.trigger();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ProjectSubpart' }, () => {
-        fetchProjectsFromDb();
+        debouncedRefresh.trigger();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ProjectSubmission' }, () => {
-        fetchProjectsFromDb();
+        debouncedRefresh.trigger();
       })
       .subscribe();
 
     return () => {
+      debouncedRefresh.cancel();
       supabase.removeChannel(channel);
     };
-  }, [fetchProjectsFromDb]);
+  }, [fetchProjectsFromDb, userId]);
 
   // Derived Stats
   const totalSubparts = useMemo(

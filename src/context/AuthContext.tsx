@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { User, UserRole } from '@/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
@@ -88,35 +88,52 @@ async function resolveUserFromDb(authUser: {
   };
 }
 
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs)
+    ),
+  ]);
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Start with null on both server and client to guarantee identical initial SSR render tree
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const hasHydratedCacheRef = useRef<boolean>(false);
   const router = useRouter();
 
-  // Sync user state to localStorage whenever it changes
+  // Sync user state to localStorage ONLY after initial cache hydration completes
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (user) {
-        localStorage.setItem('aivalytics_active_user', JSON.stringify(user));
-      } else {
-        localStorage.removeItem('aivalytics_active_user');
-      }
+    if (!hasHydratedCacheRef.current || typeof window === 'undefined') return;
+    if (user) {
+      localStorage.setItem('aivalytics_active_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('aivalytics_active_user');
     }
   }, [user]);
 
   useEffect(() => {
-    // Immediately read cached user from localStorage on client mount
+    let hasCachedUser = false;
+
+    // Immediately hydrate cached user on client mount without blocking UI behind a spinner
     if (typeof window !== 'undefined') {
       try {
         const saved = localStorage.getItem('aivalytics_active_user');
         if (saved) {
-          setUser(JSON.parse(saved));
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.email) {
+            setUser(parsed);
+            setIsLoading(false);
+            hasCachedUser = true;
+          }
         }
       } catch (err) {
         console.error('Error loading saved user from localStorage', err);
       }
     }
+    hasHydratedCacheRef.current = true;
 
     async function initSupabaseSession() {
       if (!isSupabaseConfigured || !supabase) {
@@ -125,20 +142,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        // Query live Supabase Auth session
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const {
+          data: { session },
+          error,
+        } = await withTimeout(supabase.auth.getSession(), 5000, 'Supabase getSession');
         if (error) {
           console.error('Supabase session retrieval error:', error.message);
           setUser(null);
         } else if (session?.user) {
-          const resolved = await resolveUserFromDb(session.user);
+          const resolved = await withTimeout(
+            resolveUserFromDb(session.user),
+            5000,
+            'User profile lookup'
+          );
           setUser(resolved);
         } else {
           setUser(null);
         }
       } catch (err) {
         console.error('Failed to initialize Supabase session:', err);
-        setUser(null);
+        if (!hasCachedUser) setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -146,16 +169,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     initSupabaseSession();
 
-    // Subscribe to live Supabase Auth state changes (sign in, sign out, token refresh)
+    // Subscribe to live Supabase Auth state changes (skip duplicate INITIAL_SESSION / token refresh re-queries)
     if (isSupabaseConfigured && supabase) {
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
-        async (_event, session) => {
-          if (session?.user) {
-            const resolved = await resolveUserFromDb(session.user);
-            setUser(resolved);
-          } else {
-            setUser(null);
+        async (event, session) => {
+          if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+            return;
           }
+          if (event === 'SIGNED_OUT' || !session?.user) {
+            setUser(null);
+            setIsLoading(false);
+            return;
+          }
+          const resolved = await resolveUserFromDb(session.user);
+          setUser(resolved);
           setIsLoading(false);
         }
       );

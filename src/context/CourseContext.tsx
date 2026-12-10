@@ -10,6 +10,7 @@ import {
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { toYouTubeEmbedUrl } from '@/lib/videoUtils';
+import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface AdminAddModuleParams {
   courseId?: string;
@@ -111,7 +112,25 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const userLessonKey = user?.id ? `aivalytics_lms_completed_lessons_${user.id}` : null;
+  const userId = user?.id;
+  const userLessonKey = userId ? `aivalytics_lms_completed_lessons_${userId}` : null;
+
+  // Hydrate per-user completed lessons immediately when active user resolves
+  useEffect(() => {
+    if (!userLessonKey || typeof window === 'undefined') {
+      setCompletedLessonIds([]);
+      return;
+    }
+    try {
+      const stored = localStorage.getItem(userLessonKey);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) setCompletedLessonIds(parsed);
+      }
+    } catch {
+      // Ignore cache read error
+    }
+  }, [userLessonKey]);
 
   // Sync to localStorage
   useEffect(() => {
@@ -127,9 +146,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [modules, completedLessonIds, userLessonKey]);
 
-  // Fetch course, modules, lessons and user progress from Supabase Postgres
+  // Fetch course, modules, lessons and user progress in parallel from Supabase Postgres
   const fetchCourseDataFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !userId) {
       setIsLoading(false);
       return;
     }
@@ -137,37 +156,43 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       setIsLoading(true);
 
-      // 1. Fetch Course with modules and lessons
-      const { data: courseRows, error: courseErr } = await supabase
-        .from('Course')
-        .select(`
-          id,
-          code,
-          title,
-          description,
-          category,
-          modules:CourseModule (
-            id,
-            title,
-            subtitle,
-            weeks,
-            certificationName,
-            order,
-            courseId,
-            lessons:Lesson (
+      const [{ data: courseRows, error: courseErr }, { data: progressData, error: progErr }] =
+        await Promise.all([
+          supabase
+            .from('Course')
+            .select(`
               id,
+              code,
               title,
               description,
-              order,
-              durationMin,
-              videoUrl,
-              type,
-              moduleId
-            )
-          )
-        `)
-        .eq('code', 'AINPM-101')
-        .maybeSingle();
+              category,
+              modules:CourseModule (
+                id,
+                title,
+                subtitle,
+                weeks,
+                certificationName,
+                order,
+                courseId,
+                lessons:Lesson (
+                  id,
+                  title,
+                  description,
+                  order,
+                  durationMin,
+                  videoUrl,
+                  type,
+                  moduleId
+                )
+              )
+            `)
+            .eq('code', 'AINPM-101')
+            .maybeSingle(),
+          supabase
+            .from('UserLessonProgress')
+            .select('lessonId, completed')
+            .eq('userId', userId),
+        ]);
 
       if (courseErr) {
         console.warn('Supabase course fetch notice:', courseErr.message);
@@ -185,7 +210,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               duration: `${l.durationMin || 45}m`,
               videoUrl: (l.videoUrl && toYouTubeEmbedUrl(l.videoUrl)) || l.videoUrl || 'https://example.com/videos/module-1-lesson',
               type: l.type || 'video',
-              isCompleted: false, // Computed below with user progress
+              isCompleted: false,
               order: l.order || lIdx + 1,
               takeaways: ['Key framework application & execution best practices.'],
               resources: [
@@ -210,51 +235,41 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setModules(sortedModules);
       }
 
-      // 2. Fetch UserLessonProgress if user is logged in
-      if (user?.id) {
-        const { data: progressData, error: progErr } = await supabase
-          .from('UserLessonProgress')
-          .select('lessonId, completed')
-          .eq('userId', user.id);
-
-        if (!progErr && progressData) {
-          const completedIds = progressData
-            .filter((p: any) => p.completed)
-            .map((p: any) => p.lessonId);
-          setCompletedLessonIds(completedIds);
-        } else {
-          setCompletedLessonIds([]);
-        }
-      } else {
-        setCompletedLessonIds([]);
+      if (!progErr && progressData) {
+        const completedIds = progressData
+          .filter((p: any) => p.completed)
+          .map((p: any) => p.lessonId);
+        setCompletedLessonIds(completedIds);
       }
     } catch (err) {
       console.error('Failed to sync course data from DB:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
-  // Realtime subscription for CourseModule and Lesson changes
+  // Realtime subscription for CourseModule and Lesson changes (debounced)
   useEffect(() => {
     fetchCourseDataFromDb();
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !userId) return;
 
+    const debouncedRefresh = createDebouncedTrigger(fetchCourseDataFromDb, 450);
     const channel = supabase
       .channel('realtime:curriculum')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'CourseModule' }, () => {
-        fetchCourseDataFromDb();
+        debouncedRefresh.trigger();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'Lesson' }, () => {
-        fetchCourseDataFromDb();
+        debouncedRefresh.trigger();
       })
       .subscribe();
 
     return () => {
+      debouncedRefresh.cancel();
       supabase.removeChannel(channel);
     };
-  }, [fetchCourseDataFromDb]);
+  }, [fetchCourseDataFromDb, userId]);
 
   // Derived metrics
   const allSubmodules = useMemo(() => modules.flatMap((m) => m.submodules), [modules]);

@@ -30,6 +30,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   enablePrerenderSourceMaps: false,
+  images: {
+    unoptimized: true,
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },

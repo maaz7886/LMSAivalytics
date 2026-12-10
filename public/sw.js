@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aivalytics-lms-v1';
+const CACHE_NAME = 'aivalytics-lms-v2';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_ASSETS = [
@@ -9,6 +9,9 @@ const PRECACHE_ASSETS = [
   '/logo-mark.png?v=3',
   '/favicon.ico?v=3',
 ];
+
+const isLocalDevHost =
+  self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -30,14 +33,17 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-function isCacheableStaticAsset(url) {
-  return (
-    url.pathname.startsWith('/_next/static/') ||
+function isCacheableBrandOrStaticAsset(url) {
+  if (
     url.pathname.startsWith('/icon') ||
     url.pathname.startsWith('/logo') ||
     url.pathname === '/apple-icon.png' ||
     url.pathname === '/favicon.ico'
-  );
+  ) {
+    return true;
+  }
+  // Never cache mutable local dev chunks in Next dev mode
+  return !isLocalDevHost && url.pathname.startsWith('/_next/static/');
 }
 
 self.addEventListener('fetch', (event) => {
@@ -59,8 +65,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable Next static bundles & brand assets: cache-first with background refresh
-  if (isCacheableStaticAsset(url)) {
+  // Immutable Next production static bundles & brand assets: cache-first
+  if (isCacheableBrandOrStaticAsset(url)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(request);

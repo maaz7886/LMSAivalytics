@@ -197,15 +197,27 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [user]);
 
   // Supabase Realtime & Postgres Synchronization Engine
+  const userId = user?.id;
+  const userRole = user?.role;
+
   useEffect(() => {
-    // 1. Fetch initial notifications from Supabase Postgres
+    if (!userId) {
+      setDbNotifications([]);
+      return;
+    }
+
+    // 1. Fetch initial notifications from Supabase Postgres (scoped for learners)
     const fetchInitial = async () => {
       try {
-        const { data, error } = await supabase
+        const baseQuery = supabase
           .from('Notification')
           .select('*')
           .order('createdAt', { ascending: false })
           .limit(30);
+
+        const { data, error } = await (userRole === 'admin'
+          ? baseQuery
+          : baseQuery.or(`userId.is.null,userId.eq.${userId}`));
 
         if (error) {
           console.warn('Supabase fetch initial notifications notice:', error.message);
@@ -304,7 +316,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [userId, userRole]);
 
   // Send Broadcast function (callable by Admin)
   const sendBroadcast = useCallback(

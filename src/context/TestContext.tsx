@@ -4,6 +4,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Quiz, QuizQuestion, StudentQuizAttempt, QuizStats } from '@/types';
 import { initialQuizzes, initialQuizAttempts } from '@/data/quizMockData';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { useAuth } from '@/context/AuthContext';
+import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface CreateQuizFromCsvParams {
   title: string;
@@ -36,6 +38,10 @@ const QUIZZES_STORAGE_KEY = 'aivalytics_lms_quizzes_v2';
 const ATTEMPTS_STORAGE_KEY = 'aivalytics_lms_attempts_v2';
 
 export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, role } = useAuth();
+  const userId = user?.id;
+  const userEmail = user?.email;
+  const isAdmin = role === 'admin' || user?.role === 'admin';
   const [quizzes, setQuizzes] = useState<Quiz[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -80,9 +86,9 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [quizzes, attempts]);
 
-  // Fetch quizzes and attempts from Supabase Postgres
+  // Fetch quizzes and attempts in parallel from Supabase Postgres (scoped to learner unless admin)
   const fetchQuizzesFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !userId) {
       setIsLoading(false);
       return;
     }
@@ -90,25 +96,32 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
 
-      const { data: quizData, error: quizError } = await supabase
-        .from('Quiz')
-        .select(`
-          id,
-          title,
-          courseCode,
-          courseName,
-          timeLimitMinutes,
-          passingPercentage,
-          description,
-          questions:QuizQuestion (
+      const attemptQuery = supabase
+        .from('QuizAttempt')
+        .select('*')
+        .order('completedAt', { ascending: false });
+
+      const [{ data: quizData, error: quizError }, { data: attemptData, error: attemptError }] =
+        await Promise.all([
+          supabase.from('Quiz').select(`
             id,
-            questionNumber,
-            questionText,
-            optionsJson,
-            correctOption,
-            explanation
-          )
-        `);
+            title,
+            courseCode,
+            courseName,
+            timeLimitMinutes,
+            passingPercentage,
+            description,
+            questions:QuizQuestion (
+              id,
+              questionNumber,
+              questionText,
+              optionsJson,
+              correctOption,
+              explanation
+            )
+          `),
+          isAdmin || !userEmail ? attemptQuery : attemptQuery.eq('studentEmail', userEmail),
+        ]);
 
       if (!quizError && quizData && quizData.length > 0) {
         const formatted: Quiz[] = quizData.map((q: any) => {
@@ -137,9 +150,9 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
             questions,
             createdAt: 'Recently updated',
             status: 'Published' as const,
-            totalAttempts: 12,
-            avgScore: 84,
-            passRate: 91,
+            totalAttempts: 0,
+            avgScore: 0,
+            passRate: 0,
             description: q.description || '',
           };
         });
@@ -147,13 +160,7 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setQuizzes(formatted);
       }
 
-      // Fetch attempts
-      const { data: attemptData, error: attemptError } = await supabase
-        .from('QuizAttempt')
-        .select('*')
-        .order('completedAt', { ascending: false });
-
-      if (!attemptError && attemptData && attemptData.length > 0) {
+      if (!attemptError && attemptData) {
         const formattedAttempts: StudentQuizAttempt[] = attemptData.map((a: any) => ({
           id: a.id,
           quizId: a.quizId,
@@ -184,28 +191,30 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId, userEmail, isAdmin]);
 
-  // Realtime subscription
+  // Realtime subscription (debounced)
   useEffect(() => {
     fetchQuizzesFromDb();
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !userId) return;
 
+    const debouncedRefresh = createDebouncedTrigger(fetchQuizzesFromDb, 450);
     const channel = supabase
       .channel('realtime:quizzes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'Quiz' }, () => {
-        fetchQuizzesFromDb();
+        debouncedRefresh.trigger();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'QuizAttempt' }, () => {
-        fetchQuizzesFromDb();
+        debouncedRefresh.trigger();
       })
       .subscribe();
 
     return () => {
+      debouncedRefresh.cancel();
       supabase.removeChannel(channel);
     };
-  }, [fetchQuizzesFromDb]);
+  }, [fetchQuizzesFromDb, userId]);
 
   // Derived Quiz Statistics
   const totalQuizzes = quizzes.length;
@@ -213,10 +222,10 @@ export const TestProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const avgScore =
     attempts.length > 0
       ? Math.round(attempts.reduce((sum, a) => sum + a.score, 0) / attempts.length)
-      : 85;
+      : 0;
   const passedAttempts = attempts.filter((a) => a.passed).length;
   const passRate =
-    attempts.length > 0 ? Math.round((passedAttempts / attempts.length) * 100) : 90;
+    attempts.length > 0 ? Math.round((passedAttempts / attempts.length) * 100) : 0;
 
   const stats: QuizStats = useMemo(
     () => ({

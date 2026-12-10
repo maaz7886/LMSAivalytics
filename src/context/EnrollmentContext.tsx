@@ -3,6 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { ImportedStudent } from '@/types';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { useAuth } from '@/context/AuthContext';
+import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface EnrollmentContextType {
   students: ImportedStudent[];
@@ -22,6 +24,9 @@ const EnrollmentContext = createContext<EnrollmentContextType | undefined>(undef
 const ENROLLMENT_STORAGE_KEY = 'aivalytics_enrollment_v2';
 
 export const EnrollmentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, role } = useAuth();
+  const userId = user?.id;
+  const isAdmin = role === 'admin' || user?.role === 'admin';
   const [students, setStudents] = useState<ImportedStudent[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -49,36 +54,58 @@ export const EnrollmentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [students]);
 
-  // Fetch from Supabase Postgres
+  // Fetch from Supabase Postgres (scoped to learner's own enrollment unless admin)
   const fetchEnrollmentsFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !userId) {
       setIsLoading(false);
       return;
     }
 
     try {
       setIsLoading(true);
-      const { data, error } = await supabase
+      const baseQuery = supabase
         .from('Enrollment')
-        .select(`
-          id,
-          status,
-          enrolledAt,
-          progress,
-          user:User (
-            id,
-            fullName,
-            email,
-            term,
-            password
-          ),
-          course:Course (
-            id,
-            code,
-            title
-          )
-        `)
+        .select(
+          isAdmin
+            ? `
+              id,
+              status,
+              enrolledAt,
+              progress,
+              user:User (
+                id,
+                fullName,
+                email,
+                term,
+                password
+              ),
+              course:Course (
+                id,
+                code,
+                title
+              )
+            `
+            : `
+              id,
+              status,
+              enrolledAt,
+              progress,
+              user:User (
+                id,
+                fullName,
+                email,
+                term
+              ),
+              course:Course (
+                id,
+                code,
+                title
+              )
+            `
+        )
         .order('enrolledAt', { ascending: false });
+
+      const { data, error } = await (isAdmin ? baseQuery : baseQuery.eq('userId', userId));
 
       if (error) {
         console.warn('Supabase Enrollment fetch error:', error.message);
@@ -119,25 +146,27 @@ export const EnrollmentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId, isAdmin]);
 
-  // Supabase Realtime Subscription
+  // Supabase Realtime Subscription (debounced)
   useEffect(() => {
     fetchEnrollmentsFromDb();
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !userId) return;
 
+    const debouncedRefresh = createDebouncedTrigger(fetchEnrollmentsFromDb, 450);
     const channel = supabase
       .channel('realtime:enrollments')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'Enrollment' }, () => {
-        fetchEnrollmentsFromDb();
+        debouncedRefresh.trigger();
       })
       .subscribe();
 
     return () => {
+      debouncedRefresh.cancel();
       supabase.removeChannel(channel);
     };
-  }, [fetchEnrollmentsFromDb]);
+  }, [fetchEnrollmentsFromDb, userId]);
 
   // Import students via CSV or manual add
   const importStudents = async (newStudents: ImportedStudent[]) => {

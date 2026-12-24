@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useCourses } from '@/context/CourseContext';
 import { CurriculumModule, CourseSubmodule } from '@/types';
-import { toYouTubeEmbedUrl, getVideoEmbedInfo, isYouTubeUrl } from '@/lib/videoUtils';
+import { toYouTubeEmbedUrl, getVideoEmbedInfo, isYouTubeUrl, isHttpUrl } from '@/lib/videoUtils';
 import Link from 'next/link';
 import {
   Layers,
@@ -41,11 +41,14 @@ export const AdminCurriculumView: React.FC = () => {
   } = useCourses();
 
   // Toast feedback state
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastState, setToastState] = useState<{ text: string; kind: 'success' | 'error' } | null>(
+    null
+  );
+  const [isSaving, setIsSaving] = useState(false);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
+  const showToast = (text: string, kind: 'success' | 'error' = 'success') => {
+    setToastState({ text, kind });
+    setTimeout(() => setToastState(null), 4000);
   };
 
   // Modal States
@@ -75,6 +78,7 @@ export const AdminCurriculumView: React.FC = () => {
   const [newSubDesc, setNewSubDesc] = useState('');
   const [newSubDuration, setNewSubDuration] = useState('45m');
   const [newSubVideoUrl, setNewSubVideoUrl] = useState('');
+  const [newSubNotesUrl, setNewSubNotesUrl] = useState('');
   const [newSubType, setNewSubType] = useState<'video' | 'interactive' | 'challenge' | 'reading'>('video');
   const [newSubTakeaways, setNewSubTakeaways] = useState('');
 
@@ -83,6 +87,7 @@ export const AdminCurriculumView: React.FC = () => {
   const [editSubDesc, setEditSubDesc] = useState('');
   const [editSubDuration, setEditSubDuration] = useState('');
   const [editSubVideoUrl, setEditSubVideoUrl] = useState('');
+  const [editSubNotesUrl, setEditSubNotesUrl] = useState('');
   const [editSubType, setEditSubType] = useState<'video' | 'interactive' | 'challenge' | 'reading'>('video');
   const [editSubTakeaways, setEditSubTakeaways] = useState('');
 
@@ -144,13 +149,21 @@ export const AdminCurriculumView: React.FC = () => {
     setNewSubTitle('');
     setNewSubDesc('');
     setNewSubDuration('45m');
+    setNewSubVideoUrl('');
+    setNewSubNotesUrl('');
     setNewSubTakeaways('');
     setIsAddSubmoduleModalOpen(true);
   };
 
-  const handleCreateSubmodule = (e: React.FormEvent) => {
+  const handleCreateSubmodule = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSubTitle.trim()) return;
+    if (!newSubTitle.trim() || isSaving) return;
+
+    const trimmedNotesUrl = newSubNotesUrl.trim();
+    if (trimmedNotesUrl && !isHttpUrl(trimmedNotesUrl)) {
+      showToast('Please enter a valid http:// or https:// Google Drive file link.', 'error');
+      return;
+    }
 
     const takeawaysArray = newSubTakeaways
       .split('\n')
@@ -161,18 +174,27 @@ export const AdminCurriculumView: React.FC = () => {
       ? toYouTubeEmbedUrl(newSubVideoUrl.trim()) || newSubVideoUrl.trim()
       : '';
 
-    adminAddSubmodule({
-      moduleId: selectedModuleIdForSub,
-      title: newSubTitle.trim(),
-      description: newSubDesc.trim(),
-      duration: newSubDuration.trim() || '45m',
-      videoUrl: embedUrl,
-      type: newSubType,
-      takeaways: takeawaysArray,
-    });
+    try {
+      setIsSaving(true);
+      await adminAddSubmodule({
+        moduleId: selectedModuleIdForSub,
+        title: newSubTitle.trim(),
+        description: newSubDesc.trim(),
+        duration: newSubDuration.trim() || '45m',
+        videoUrl: embedUrl,
+        notesUrl: trimmedNotesUrl,
+        type: newSubType,
+        takeaways: takeawaysArray,
+      });
 
-    setIsAddSubmoduleModalOpen(false);
-    showToast(`Sub-module "${newSubTitle.slice(0, 30)}" added successfully!`);
+      setIsAddSubmoduleModalOpen(false);
+      showToast(`Sub-module "${newSubTitle.slice(0, 30)}" added successfully!`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to add sub-module.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Handlers for Sub-module Editing
@@ -184,13 +206,20 @@ export const AdminCurriculumView: React.FC = () => {
     // If it has a YouTube URL, ensure it is presented cleanly as embed URL
     const embedUrl = sub.videoUrl ? toYouTubeEmbedUrl(sub.videoUrl) || sub.videoUrl : '';
     setEditSubVideoUrl(embedUrl);
+    setEditSubNotesUrl(sub.notesUrl || '');
     setEditSubType(sub.type || 'video');
     setEditSubTakeaways((sub.takeaways || []).join('\n'));
   };
 
-  const handleSaveEditSubmodule = (e: React.FormEvent) => {
+  const handleSaveEditSubmodule = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingSubmodule || !editSubTitle.trim()) return;
+    if (!editingSubmodule || !editSubTitle.trim() || isSaving) return;
+
+    const trimmedNotesUrl = editSubNotesUrl.trim();
+    if (trimmedNotesUrl && !isHttpUrl(trimmedNotesUrl)) {
+      showToast('Please enter a valid http:// or https:// Google Drive file link.', 'error');
+      return;
+    }
 
     const takeawaysArray = editSubTakeaways
       .split('\n')
@@ -201,18 +230,27 @@ export const AdminCurriculumView: React.FC = () => {
       ? toYouTubeEmbedUrl(editSubVideoUrl.trim()) || editSubVideoUrl.trim()
       : '';
 
-    adminEditSubmodule({
-      submoduleId: editingSubmodule.id,
-      title: editSubTitle.trim(),
-      description: editSubDesc.trim(),
-      duration: editSubDuration.trim(),
-      videoUrl: embedUrl,
-      type: editSubType,
-      takeaways: takeawaysArray,
-    });
+    try {
+      setIsSaving(true);
+      await adminEditSubmodule({
+        submoduleId: editingSubmodule.id,
+        title: editSubTitle.trim(),
+        description: editSubDesc.trim(),
+        duration: editSubDuration.trim(),
+        videoUrl: embedUrl,
+        notesUrl: trimmedNotesUrl,
+        type: editSubType,
+        takeaways: takeawaysArray,
+      });
 
-    setEditingSubmodule(null);
-    showToast(`Sub-module updated successfully!`);
+      setEditingSubmodule(null);
+      showToast(`Sub-module updated successfully!`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update sub-module.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteSubmodule = (sub: CourseSubmodule) => {
@@ -225,16 +263,26 @@ export const AdminCurriculumView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toast Notification */}
-      {toastMessage && (
+      {toastState && (
         <div
-          role="status"
+          role={toastState.kind === 'error' ? 'alert' : 'status'}
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+          className={`fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300 ${
+            toastState.kind === 'error' ? 'border border-error/50' : ''
+          }`}
         >
-          <div className="w-6 h-6 rounded-full bg-brand-mint/20 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
+          <div
+            className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+              toastState.kind === 'error' ? 'bg-error/20' : 'bg-brand-mint/20'
+            }`}
+          >
+            {toastState.kind === 'error' ? (
+              <X className="w-4 h-4 text-error" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
+            )}
           </div>
-          <span className="text-xs font-medium">{toastMessage}</span>
+          <span className="text-xs font-medium">{toastState.text}</span>
         </div>
       )}
 
@@ -882,6 +930,29 @@ export const AdminCurriculumView: React.FC = () => {
                 )}
               </div>
 
+              <div className="space-y-1.5">
+                <label className="block text-ink-2 font-semibold">
+                  Notes / Study Guide Link (Google Drive)
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+                  value={newSubNotesUrl}
+                  onChange={(e) => setNewSubNotesUrl(e.target.value)}
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] font-mono"
+                />
+                {newSubNotesUrl.trim() && isHttpUrl(newSubNotesUrl) ? (
+                  <p className="text-xs text-success flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Drive link will be attached to the lecture Download button.</span>
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted">
+                    Paste a shareable Google Drive file link (set sharing to &ldquo;Anyone with the link&rdquo; so learners can view and download notes).
+                  </p>
+                )}
+              </div>
+
               <div>
                 <label className="block text-ink-2 font-semibold mb-1">
                   Key Takeaways (one per line)
@@ -905,9 +976,10 @@ export const AdminCurriculumView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors"
+                  disabled={isSaving}
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors disabled:opacity-60"
                 >
-                  Add Sub-Module
+                  {isSaving ? 'Adding...' : 'Add Sub-Module'}
                 </button>
               </div>
             </form>
@@ -1072,6 +1144,42 @@ export const AdminCurriculumView: React.FC = () => {
                 )}
               </div>
 
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="block text-ink-2 font-semibold">
+                    Notes / Study Guide Link (Google Drive)
+                  </label>
+                  {editSubNotesUrl.trim() && isHttpUrl(editSubNotesUrl) && (
+                    <a
+                      href={editSubNotesUrl.trim()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-mono font-bold text-brand-mint-text hover:underline inline-flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      Open Link
+                    </a>
+                  )}
+                </div>
+                <input
+                  type="url"
+                  placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+                  value={editSubNotesUrl}
+                  onChange={(e) => setEditSubNotesUrl(e.target.value)}
+                  className="field-input w-full px-3 py-2 rounded-[var(--radius-control)] font-mono"
+                />
+                {editSubNotesUrl.trim() && isHttpUrl(editSubNotesUrl) ? (
+                  <p className="text-xs text-success flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Drive link will be attached to the lecture Download button.</span>
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted">
+                    Paste a shareable Google Drive file link (set sharing to &ldquo;Anyone with the link&rdquo; so learners can view and download notes).
+                  </p>
+                )}
+              </div>
+
               <div>
                 <label className="block text-ink-2 font-semibold mb-1">
                   Key Takeaways (one per line)
@@ -1094,9 +1202,10 @@ export const AdminCurriculumView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors"
+                  disabled={isSaving}
+                  className="px-4 py-2 rounded-[var(--radius-control)] bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-bold transition-colors disabled:opacity-60"
                 >
-                  Save Changes
+                  {isSaving ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>

@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 import path from 'path';
 
 const securityHeaders = [
@@ -67,4 +68,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const createNextConfig = (phase: string): NextConfig => ({
+  ...nextConfig,
+  // Exclude live Turbopack dev cache from macOS iCloud Desktop sync (.nosync)
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev.nosync' : '.next',
+});
+
+export default createNextConfig;

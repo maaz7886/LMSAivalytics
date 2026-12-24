@@ -92,7 +92,7 @@ model CourseModule {
 }
 
 model Lesson {
-  id          String               @id @default(uuid())
+  id          String               @id @default(dbgenerated("(gen_random_uuid())::text"))
   moduleId    String
   module      CourseModule         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   title       String
@@ -100,6 +100,7 @@ model Lesson {
   order       Int
   durationMin Int                  @default(30)
   videoUrl    String?
+  notesUrl    String?
   type        String               @default("video") // "video" | "interactive" | "challenge" | "reading"
 
   progress    UserLessonProgress[]
@@ -249,7 +250,7 @@ model QuizAttempt {
 }
 
 model ProjectModule {
-  id                String           @id @default(uuid())
+  id                String           @id @default(dbgenerated("(gen_random_uuid())::text"))
   courseId          String?
   title             String
   subtitle          String           @default("")
@@ -265,23 +266,57 @@ model ProjectModule {
 }
 
 model ProjectSubpart {
-  id             String              @id @default(uuid())
+  id             String              @id @default(dbgenerated("(gen_random_uuid())::text"))
   moduleId       String
   module         ProjectModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   subpartCode    String              @default("")
   title          String
   description    String              @default("")
+  labUrl         String?
   deadline       String              @default("")
   allowedFormats String[]            @default(["pdf", "link"])
   maxPoints      Int                 @default(100)
   guidelines     String[]            @default([])
   order          Int                 @default(1)
 
+  milestones     ProjectMilestone[]
+  progress       ProjectMilestoneProgress[]
   submissions    ProjectSubmission[]
+
+  @@index([moduleId, order])
+}
+
+model ProjectMilestone {
+  id          String                     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  subpartId   String
+  subpart     ProjectSubpart             @relation(fields: [subpartId], references: [id], onDelete: Cascade)
+  title       String
+  description String                     @default("")
+  order       Int                        @default(1)
+  createdAt   DateTime                   @default(now())
+
+  progress    ProjectMilestoneProgress[]
+
+  @@index([subpartId, order])
+}
+
+model ProjectMilestoneProgress {
+  id          String           @id @default(dbgenerated("(gen_random_uuid())::text"))
+  subpartId   String
+  subpart     ProjectSubpart   @relation(fields: [subpartId], references: [id], onDelete: Cascade)
+  milestoneId String
+  milestone   ProjectMilestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  userId      String
+  completed   Boolean          @default(false)
+  completedAt DateTime?
+  updatedAt   DateTime         @updatedAt @default(now())
+
+  @@unique([userId, milestoneId])
+  @@index([userId, subpartId])
 }
 
 model ProjectSubmission {
-  id               String          @id @default(uuid())
+  id               String          @id @default(dbgenerated("(gen_random_uuid())::text"))
   moduleId         String
   module           ProjectModule   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   subpartId        String

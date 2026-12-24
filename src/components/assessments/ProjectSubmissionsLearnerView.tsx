@@ -29,12 +29,28 @@ import {
   Plus,
   RefreshCw,
   Send,
+  FlaskConical,
+  CheckSquare,
+  Square,
+  ListTodo,
 } from 'lucide-react';
 import { isSafeUrl } from '@/lib/videoUtils';
+import {
+  buildSimulatorHandoffUrl,
+  isAllowedRedirectTarget,
+  resolveLocalFriendlyLabUrl,
+} from '@/lib/supabase/client';
 
 export const ProjectSubmissionsLearnerView: React.FC = () => {
   const { user } = useAuth();
-  const { modules, getStudentSubpartSubmission, submitProject } = useProjectSubmissions();
+  const {
+    modules,
+    getStudentSubpartSubmission,
+    submitProject,
+    toggleMilestoneComplete,
+    isMilestoneCompleted,
+    getSubpartProgress,
+  } = useProjectSubmissions();
 
   const studentEmail = user?.email || '';
   const studentName = user?.name || 'Learner';
@@ -120,30 +136,36 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
     setUploadedFiles((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSubmitDeliverable = (e: React.FormEvent) => {
+  const handleSubmitDeliverable = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeSubpartModal) return;
+    if (!activeSubpartModal || isSubmitting) return;
 
     if (uploadedFiles.length === 0 && linksList.length === 0) {
       alert('Please upload at least one document/file or provide a live project link.');
       return;
     }
 
-    setIsSubmitting(true);
-    submitProject({
-      moduleId: activeSubpartModal.module.id,
-      subpartId: activeSubpartModal.subpart.id,
-      studentId: user?.id || '',
-      studentName,
-      studentEmail,
-      files: uploadedFiles,
-      links: linksList,
-      studentNotes,
-    });
+    try {
+      setIsSubmitting(true);
+      await submitProject({
+        moduleId: activeSubpartModal.module.id,
+        subpartId: activeSubpartModal.subpart.id,
+        studentId: user?.id || '',
+        studentName,
+        studentEmail,
+        files: uploadedFiles,
+        links: linksList,
+        studentNotes,
+      });
 
-    setIsSubmitting(false);
-    showToast(`Deliverable for "${activeSubpartModal.subpart.title}" submitted successfully!`);
-    setActiveSubpartModal(null);
+      showToast(`Deliverable for "${activeSubpartModal.subpart.title}" submitted successfully!`);
+      setActiveSubpartModal(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to submit deliverable.';
+      alert(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Progress metrics
@@ -305,6 +327,14 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
                   <div className="space-y-3">
                     {moduleSubparts.map((subpart) => {
                       const submission = getStudentSubpartSubmission(studentEmail, subpart.id);
+                      const progress = getSubpartProgress(subpart, studentEmail);
+                      const milestones = subpart.milestones || [];
+                      const resolvedLabUrl =
+                        subpart.labUrl && isSafeUrl(subpart.labUrl)
+                          ? resolveLocalFriendlyLabUrl(subpart.labUrl)
+                          : null;
+                      const safeLabUrl =
+                        resolvedLabUrl && isSafeUrl(resolvedLabUrl) ? resolvedLabUrl : null;
 
                       return (
                         <div
@@ -312,11 +342,17 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
                           className="bg-surface rounded-[var(--radius-card)] p-4 sm:p-5 border border-rule hover:border-rule-2 transition-colors space-y-4"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div className="space-y-1">
+                            <div className="space-y-1 flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-mono text-xs font-bold text-ink bg-paper-2 px-2 py-0.5 rounded-[var(--radius-control)] border border-rule num">
                                   Part {subpart.subpartCode}
                                 </span>
+                                {safeLabUrl && (
+                                  <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text">
+                                    <FlaskConical className="w-3 h-3" aria-hidden="true" />
+                                    Simulator Lab
+                                  </span>
+                                )}
                                 <span className="text-xs text-muted font-mono num">
                                   Max: {subpart.maxPoints} pts
                                 </span>
@@ -342,7 +378,7 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
                               </p>
                             </div>
 
-                            {/* Status Pill & Action Button */}
+                            {/* Status Pill & Action Buttons (Start Lab + Submit) */}
                             <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
                               {submission ? (
                                 submission.status === 'EXCELLENT' ? (
@@ -369,36 +405,158 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
                               ) : (
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-paper-2 text-ink-2 border border-rule">
                                   <Clock className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
-                                  Pending Submission
+                                  {progress.percent === 100 ? 'Lab Ready for Submission' : 'In Progress'}
                                 </span>
                               )}
 
-                              <button
-                                type="button"
-                                onClick={() => handleOpenSubmissionModal(module, subpart)}
-                                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap transition-colors ${
-                                  submission && submission.status === 'REVISION_REQUESTED'
-                                    ? 'bg-error hover:opacity-90 text-surface'
-                                    : submission
-                                    ? 'bg-paper-2 hover:bg-paper-3 text-ink border border-rule'
-                                    : 'bg-brand-mint hover:bg-brand-mint-hover text-brand-dark'
-                                }`}
-                              >
-                                {submission?.status === 'REVISION_REQUESTED' ? (
-                                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                                ) : (
-                                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {safeLabUrl && (
+                                  <a
+                                    href={safeLabUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => {
+                                      const parsed = isAllowedRedirectTarget(safeLabUrl);
+                                      if (!parsed?.externalUrl) return;
+                                      e.preventDefault();
+                                      const win = window.open('about:blank', '_blank', 'noopener,noreferrer');
+                                      void buildSimulatorHandoffUrl(parsed.externalUrl).then((launchUrl) => {
+                                        if (win) {
+                                          win.location.href = launchUrl;
+                                        } else {
+                                          window.location.href = launchUrl;
+                                        }
+                                      });
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap bg-brand-dark text-brand-mint hover:bg-brand-dark-soft transition-colors"
+                                  >
+                                    <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Start Lab</span>
+                                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                                  </a>
                                 )}
-                                <span>
-                                  {submission?.status === 'REVISION_REQUESTED'
-                                    ? 'Resubmit Fixes'
-                                    : submission
-                                    ? 'Update Deliverable'
-                                    : 'Submit Deliverable'}
-                                </span>
-                              </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenSubmissionModal(module, subpart)}
+                                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                                    submission && submission.status === 'REVISION_REQUESTED'
+                                      ? 'bg-error hover:opacity-90 text-surface'
+                                      : submission
+                                      ? 'bg-paper-2 hover:bg-paper-3 text-ink border border-rule'
+                                      : 'bg-brand-mint hover:bg-brand-mint-hover text-brand-dark'
+                                  }`}
+                                >
+                                  {submission?.status === 'REVISION_REQUESTED' ? (
+                                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                                  ) : (
+                                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                                  )}
+                                  <span>
+                                    {submission?.status === 'REVISION_REQUESTED'
+                                      ? 'Resubmit Fixes'
+                                      : submission
+                                      ? 'Update Deliverable'
+                                      : 'Submit Deliverable'}
+                                  </span>
+                                </button>
+                              </div>
                             </div>
                           </div>
+
+                          {/* Per-Project Progress Bar */}
+                          <div className="bg-paper rounded-[var(--radius-control)] p-3 border border-rule space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-semibold text-ink flex items-center gap-1.5">
+                                <ListTodo className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
+                                <span>Project Completion Progress</span>
+                              </span>
+                              <span className="font-mono font-semibold text-brand-mint-text num">
+                                {milestones.length > 0
+                                  ? `${progress.completed}/${progress.total} tasks (${progress.percent}%)`
+                                  : `${progress.percent}%`}
+                              </span>
+                            </div>
+                            <div
+                              className="w-full h-2 bg-paper-3 rounded-full overflow-hidden"
+                              role="progressbar"
+                              aria-valuenow={progress.percent}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              aria-label={`${subpart.title} completion progress`}
+                            >
+                              <div
+                                className="h-full bg-brand-mint rounded-full transition-all duration-300"
+                                style={{ width: `${progress.percent}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Project Milestones Checklist (Task Management Format) */}
+                          {milestones.length > 0 && (
+                            <div className="bg-paper rounded-[var(--radius-control)] border border-rule overflow-hidden">
+                              <div className="px-3.5 py-2.5 border-b border-rule flex items-center justify-between bg-paper-2">
+                                <span className="text-xs font-semibold text-ink">
+                                  Project Milestones &amp; Tasks
+                                </span>
+                                <span className="text-[11px] font-mono text-muted num">
+                                  Synced with Simulator Lab DB
+                                </span>
+                              </div>
+                              <ul className="divide-y divide-rule">
+                                {milestones.map((ms) => {
+                                  const checked = isMilestoneCompleted(ms.id);
+                                  return (
+                                    <li key={ms.id}>
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleMilestoneComplete(subpart.id, ms.id)}
+                                        aria-pressed={checked}
+                                        className="w-full px-3.5 py-2.5 flex items-start justify-between gap-3 text-left hover:bg-paper-2 transition-colors cursor-pointer"
+                                      >
+                                        <div className="flex items-start gap-2.5 min-w-0">
+                                          {checked ? (
+                                            <CheckSquare
+                                              className="w-4 h-4 text-brand-mint-text shrink-0 mt-0.5"
+                                              aria-hidden="true"
+                                            />
+                                          ) : (
+                                            <Square
+                                              className="w-4 h-4 text-muted shrink-0 mt-0.5"
+                                              aria-hidden="true"
+                                            />
+                                          )}
+                                          <div className="min-w-0">
+                                            <div
+                                              className={`text-xs font-medium leading-snug ${
+                                                checked ? 'line-through text-muted' : 'text-ink'
+                                              }`}
+                                            >
+                                              {ms.order}. {ms.title}
+                                            </div>
+                                            {ms.description && (
+                                              <p className="text-[11px] text-muted mt-0.5 leading-snug">
+                                                {ms.description}
+                                              </p>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <span
+                                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                                            checked
+                                              ? 'bg-brand-mint-light text-brand-mint-text'
+                                              : 'bg-paper-3 text-muted'
+                                          }`}
+                                        >
+                                          {checked ? 'Done' : 'Pending'}
+                                        </span>
+                                      </button>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          )}
 
                           {/* Submission Details & Admin Feedback Box */}
                           {submission && (

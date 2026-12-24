@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '@/types';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { supabase, isSupabaseConfigured, syncSharedSessionCookieNow } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
@@ -24,15 +24,28 @@ async function resolveUserFromDb(authUser: {
   email?: string;
   user_metadata?: Record<string, unknown>;
 }): Promise<User | null> {
-  const email = authUser.email || '';
+  const email = authUser.email?.toLowerCase().trim() || '';
 
   try {
-    // Query the User table for this auth user's profile & role
-    const { data: dbUser, error } = await supabase
+    // Match `public."User".id === auth.uid()` first, falling back to exact email
+    let { data: dbUser, error } = await supabase
       .from('User')
       .select('id, email, fullName, role, avatarUrl, term, phone, location, cohort, bio, headline, department')
-      .eq('email', email.toLowerCase())
+      .eq('id', authUser.id)
       .maybeSingle();
+
+    if ((!dbUser || error) && email) {
+      const escapedEmail = email.replace(/[\\%_]/g, '\\$&');
+      const byEmail = await supabase
+        .from('User')
+        .select('id, email, fullName, role, avatarUrl, term, phone, location, cohort, bio, headline, department')
+        .ilike('email', escapedEmail)
+        .maybeSingle();
+      if (!byEmail.error && byEmail.data) {
+        dbUser = byEmail.data;
+        error = null;
+      }
+    }
 
     if (!error && dbUser) {
       // Map Prisma Role enum (ADMIN/LEARNER/INSTRUCTOR) to app UserRole (admin/learner)
@@ -135,6 +148,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!cancelled) {
           if (!resolved) {
             await supabase.auth.signOut().catch(() => {});
+          } else {
+            syncSharedSessionCookieNow();
           }
           setUser(resolved);
         }
@@ -222,6 +237,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             error: 'Account has been deactivated or removed. Please contact your administrator.',
           };
         }
+        syncSharedSessionCookieNow();
         setUser(resolved);
       }
 

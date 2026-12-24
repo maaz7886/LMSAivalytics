@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useProjectSubmissions } from '@/context/ProjectSubmissionsContext';
 import {
   ProjectModule,
@@ -30,8 +30,85 @@ import {
   Send,
   Edit2,
   ChevronRight,
+  FlaskConical,
+  ListTodo,
 } from 'lucide-react';
 import { isSafeUrl } from '@/lib/videoUtils';
+
+interface DraftMilestone {
+  id?: string;
+  title: string;
+  description: string;
+}
+
+const MilestoneListEditor: React.FC<{
+  items: DraftMilestone[];
+  onChange: (next: DraftMilestone[]) => void;
+}> = ({ items, onChange }) => {
+  const handleAdd = () => onChange([...items, { title: '', description: '' }]);
+  const handleRemove = (idx: number) => onChange(items.filter((_, i) => i !== idx));
+  const handleUpdate = (idx: number, field: 'title' | 'description', val: string) =>
+    onChange(items.map((item, i) => (i === idx ? { ...item, [field]: val } : item)));
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="block text-xs font-semibold text-ink-2">
+          Project Milestones (Task checklist)
+        </label>
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-mint-text hover:underline cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Add task</span>
+        </button>
+      </div>
+
+      {items.length === 0 ? (
+        <p className="text-[11px] text-muted bg-paper-2 rounded-[var(--radius-control)] px-3 py-2 border border-rule">
+          No milestone tasks added yet. Click &ldquo;Add task&rdquo; to track project checklist steps.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {items.map((item, idx) => (
+            <div
+              key={idx}
+              className="p-2.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule space-y-1.5"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono text-muted num shrink-0">#{idx + 1}</span>
+                <input
+                  type="text"
+                  placeholder="Milestone task title (e.g. Initialize simulator workspace)"
+                  value={item.title}
+                  onChange={(e) => handleUpdate(idx, 'title', e.target.value)}
+                  className="field-input flex-1 text-xs px-2.5 py-1.5 rounded-[var(--radius-control)] bg-surface"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemove(idx)}
+                  className="p-1 text-muted hover:text-error cursor-pointer"
+                  aria-label={`Remove milestone ${idx + 1}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <input
+                type="text"
+                placeholder="Optional short description or instructions"
+                value={item.description}
+                onChange={(e) => handleUpdate(idx, 'description', e.target.value)}
+                className="field-input w-full text-[11px] px-2.5 py-1 rounded-[var(--radius-control)] bg-surface"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const ProjectSubmissionsAdminView: React.FC = () => {
   const {
@@ -40,6 +117,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     stats,
     adminAddModule,
     adminAddSubpart,
+    adminUpdateSubpart,
     adminDeleteSubpart,
     adminUpdateDeadline,
     adminGiveRemark,
@@ -59,7 +137,11 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
   const [editingDeadlineSubpart, setEditingDeadlineSubpart] = useState<ProjectSubpart | null>(
     null
   );
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [editingSubpartConfig, setEditingSubpartConfig] = useState<ProjectSubpart | null>(null);
+  const [toastState, setToastState] = useState<{ text: string; kind: 'success' | 'error' } | null>(
+    null
+  );
+  const [isSaving, setIsSaving] = useState(false);
 
   // New Module Form State
   const [newModTitle, setNewModTitle] = useState('');
@@ -72,8 +154,15 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
   const [selectedModuleForSubpart, setSelectedModuleForSubpart] = useState<string>(
     modules[0]?.id || 'mod_1'
   );
+
+  useEffect(() => {
+    if (modules.length > 0 && !modules.some((m) => m.id === selectedModuleForSubpart)) {
+      setSelectedModuleForSubpart(modules[0].id);
+    }
+  }, [modules, selectedModuleForSubpart]);
   const [newSubTitle, setNewSubTitle] = useState('');
   const [newSubDescription, setNewSubDescription] = useState('');
+  const [newSubLabUrl, setNewSubLabUrl] = useState('');
   const [newSubDeadline, setNewSubDeadline] = useState('Nov 15, 2026 • 11:59 PM');
   const [newSubFormats, setNewSubFormats] = useState<SubmissionFileType[]>([
     'pdf',
@@ -81,6 +170,15 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     'link',
   ]);
   const [newSubGuidelines, setNewSubGuidelines] = useState('');
+  const [newSubMilestones, setNewSubMilestones] = useState<DraftMilestone[]>([
+    { title: '', description: '' },
+  ]);
+
+  // Edit Lab URL & Milestones Form State
+  const [editSubTitle, setEditSubTitle] = useState('');
+  const [editSubDescription, setEditSubDescription] = useState('');
+  const [editSubLabUrl, setEditSubLabUrl] = useState('');
+  const [editSubMilestones, setEditSubMilestones] = useState<DraftMilestone[]>([]);
 
   // Evaluating Form State
   const [evalRemarks, setEvalRemarks] = useState('');
@@ -90,9 +188,9 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
   // Deadline Edit State
   const [newDeadlineVal, setNewDeadlineVal] = useState('');
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
+  const showToast = (text: string, kind: 'success' | 'error' = 'success') => {
+    setToastState({ text, kind });
+    setTimeout(() => setToastState(null), 5000);
   };
 
   // Open evaluation modal
@@ -104,78 +202,169 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
   };
 
   // Submit evaluation remark
-  const handleSaveEvaluation = (e: React.FormEvent) => {
+  const handleSaveEvaluation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!evaluatingSubmission) return;
+    if (!evaluatingSubmission || isSaving) return;
 
-    adminGiveRemark({
-      submissionId: evaluatingSubmission.id,
-      remarks: evalRemarks.trim(),
-      status: evalStatus,
-      score: Number(evalScore),
-      evaluatorName: 'Admin Faculty',
-    });
+    try {
+      setIsSaving(true);
+      await adminGiveRemark({
+        submissionId: evaluatingSubmission.id,
+        remarks: evalRemarks.trim(),
+        status: evalStatus,
+        score: Number(evalScore),
+        evaluatorName: 'Admin Faculty',
+      });
 
-    showToast(`Remark saved for ${evaluatingSubmission.studentName}!`);
-    setEvaluatingSubmission(null);
+      showToast(`Remark saved for ${evaluatingSubmission.studentName}!`);
+      setEvaluatingSubmission(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to save remark.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Create Module
-  const handleCreateModule = (e: React.FormEvent) => {
+  const handleCreateModule = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newModTitle.trim()) return;
+    if (!newModTitle.trim() || isSaving) return;
 
-    adminAddModule({
-      title: newModTitle.trim(),
-      subtitle: newModSubtitle.trim(),
-      weeks: newModWeeks.trim(),
-      miniChallenge: newModChallenge.trim(),
-      deliverableBuild: newModBuild.trim(),
-    });
+    try {
+      setIsSaving(true);
+      const created = await adminAddModule({
+        title: newModTitle.trim(),
+        subtitle: newModSubtitle.trim(),
+        weeks: newModWeeks.trim(),
+        miniChallenge: newModChallenge.trim(),
+        deliverableBuild: newModBuild.trim(),
+      });
 
-    setNewModTitle('');
-    setNewModSubtitle('');
-    setNewModChallenge('');
-    setNewModBuild('');
-    setIsAddModuleModalOpen(false);
-    showToast('New project module created successfully!');
+      setSelectedModuleForSubpart(created.id);
+      setNewModTitle('');
+      setNewModSubtitle('');
+      setNewModChallenge('');
+      setNewModBuild('');
+      setIsAddModuleModalOpen(false);
+      showToast('New project module saved to database!');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to create project module.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Create Subpart
-  const handleCreateSubpart = (e: React.FormEvent) => {
+  const handleCreateSubpart = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSubTitle.trim()) return;
+    if (!newSubTitle.trim() || isSaving) return;
+
+    const trimmedUrl = newSubLabUrl.trim();
+    if (trimmedUrl && !isSafeUrl(trimmedUrl)) {
+      showToast('Please enter a valid http:// or https:// Simulator Lab URL.', 'error');
+      return;
+    }
 
     const guidelinesArray = newSubGuidelines
       .split('\n')
       .map((g) => g.trim())
       .filter((g) => g.length > 0);
 
-    adminAddSubpart({
-      moduleId: selectedModuleForSubpart,
-      title: newSubTitle.trim(),
-      description: newSubDescription.trim(),
-      deadline: newSubDeadline.trim(),
-      allowedFormats: newSubFormats,
-      maxPoints: 100,
-      guidelines: guidelinesArray,
-    });
+    try {
+      setIsSaving(true);
+      await adminAddSubpart({
+        moduleId: selectedModuleForSubpart,
+        title: newSubTitle.trim(),
+        description: newSubDescription.trim(),
+        labUrl: trimmedUrl || undefined,
+        deadline: newSubDeadline.trim(),
+        allowedFormats: newSubFormats,
+        maxPoints: 100,
+        guidelines: guidelinesArray,
+        milestones: newSubMilestones
+          .map((m) => ({ title: m.title.trim(), description: m.description.trim() }))
+          .filter((m) => m.title.length > 0),
+      });
 
-    setNewSubTitle('');
-    setNewSubDescription('');
-    setNewSubGuidelines('');
-    setIsAddSubpartModalOpen(false);
-    showToast('New submission subpart added to module!');
+      setNewSubTitle('');
+      setNewSubDescription('');
+      setNewSubLabUrl('');
+      setNewSubGuidelines('');
+      setNewSubMilestones([{ title: '', description: '' }]);
+      setIsAddSubpartModalOpen(false);
+      showToast('New project subpart & lab configuration saved to database!');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to save project subpart.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleOpenEditSubpart = (sp: ProjectSubpart) => {
+    setEditingSubpartConfig(sp);
+    setEditSubTitle(sp.title);
+    setEditSubDescription(sp.description);
+    setEditSubLabUrl(sp.labUrl || '');
+    setEditSubMilestones(
+      (sp.milestones || []).map((ms) => ({
+        id: ms.id,
+        title: ms.title,
+        description: ms.description || '',
+      }))
+    );
+  };
+
+  const handleSaveSubpartConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSubpartConfig || !editSubTitle.trim() || isSaving) return;
+
+    const trimmedUrl = editSubLabUrl.trim();
+    if (trimmedUrl && !isSafeUrl(trimmedUrl)) {
+      showToast('Please enter a valid http:// or https:// Simulator Lab URL.', 'error');
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      await adminUpdateSubpart({
+        subpartId: editingSubpartConfig.id,
+        title: editSubTitle.trim(),
+        description: editSubDescription.trim(),
+        labUrl: trimmedUrl || null,
+        milestones: editSubMilestones
+          .map((m) => ({ id: m.id, title: m.title.trim(), description: m.description.trim() }))
+          .filter((m) => m.title.length > 0),
+      });
+
+      showToast(`Updated Simulator Lab & milestones for "${editSubTitle.trim()}"!`);
+      setEditingSubpartConfig(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update project configuration.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Update Deadline
-  const handleSaveDeadline = (e: React.FormEvent) => {
+  const handleSaveDeadline = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingDeadlineSubpart || !newDeadlineVal.trim()) return;
+    if (!editingDeadlineSubpart || !newDeadlineVal.trim() || isSaving) return;
 
-    adminUpdateDeadline(editingDeadlineSubpart.id, newDeadlineVal.trim());
-    showToast(`Deadline updated for ${editingDeadlineSubpart.title}!`);
-    setEditingDeadlineSubpart(null);
+    try {
+      setIsSaving(true);
+      await adminUpdateDeadline(editingDeadlineSubpart.id, newDeadlineVal.trim());
+      showToast(`Deadline updated for ${editingDeadlineSubpart.title}!`);
+      setEditingDeadlineSubpart(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update deadline.';
+      showToast(msg, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Filter Submissions
@@ -192,16 +381,28 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toast Feedback */}
-      {toastMessage && (
+      {toastState && (
         <div
-          role="status"
+          role={toastState.kind === 'error' ? 'alert' : 'status'}
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[60] frosted-glass-dark text-brand-dark-ink px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300"
+          className={`fixed bottom-6 right-6 z-[60] frosted-glass-dark px-4 py-3 rounded-[var(--radius-card)] shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300 ${
+            toastState.kind === 'error'
+              ? 'border border-error/50 text-brand-dark-ink'
+              : 'text-brand-dark-ink'
+          }`}
         >
-          <div className="w-6 h-6 rounded-full bg-brand-mint/20 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
+          <div
+            className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+              toastState.kind === 'error' ? 'bg-error/20' : 'bg-brand-mint/20'
+            }`}
+          >
+            {toastState.kind === 'error' ? (
+              <AlertCircle className="w-4 h-4 text-error" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-brand-mint" aria-hidden="true" />
+            )}
           </div>
-          <span className="text-xs font-medium">{toastMessage}</span>
+          <span className="text-xs font-medium">{toastState.text}</span>
         </div>
       )}
 
@@ -251,7 +452,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-ink num">{stats.totalSubparts}</span>
-            <span className="text-xs text-muted">across 3 modules</span>
+            <span className="text-xs text-muted">across {modules.length} modules</span>
           </div>
         </div>
 
@@ -585,6 +786,24 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                             {fmt}
                           </span>
                         ))}
+                        {subpart.milestones && subpart.milestones.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink-2 num">
+                            <ListTodo className="w-3 h-3 text-brand-mint-text" aria-hidden="true" />
+                            {subpart.milestones.length} milestones
+                          </span>
+                        )}
+                        {subpart.labUrl && isSafeUrl(subpart.labUrl) && (
+                          <a
+                            href={subpart.labUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text hover:underline"
+                          >
+                            <FlaskConical className="w-3 h-3" aria-hidden="true" />
+                            <span className="max-w-[220px] truncate">{subpart.labUrl}</span>
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                        )}
                       </div>
                     </div>
 
@@ -596,11 +815,21 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
                       <button
                         type="button"
+                        onClick={() => handleOpenEditSubpart(subpart)}
+                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 cursor-pointer"
+                        title="Edit Lab URL & Milestones"
+                        aria-label={`Edit lab link and milestones for ${subpart.title}`}
+                      >
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => {
                           setEditingDeadlineSubpart(subpart);
                           setNewDeadlineVal(subpart.deadline);
                         }}
-                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2"
+                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 cursor-pointer"
                         title="Update Deadline"
                         aria-label={`Update deadline for ${subpart.title}`}
                       >
@@ -609,13 +838,22 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => {
-                          if (confirm(`Remove subpart "${subpart.title}"?`)) {
-                            adminDeleteSubpart(subpart.id);
-                            showToast('Subpart deleted.');
+                        disabled={isSaving}
+                        onClick={async () => {
+                          if (!confirm(`Remove subpart "${subpart.title}"?`)) return;
+                          try {
+                            setIsSaving(true);
+                            await adminDeleteSubpart(subpart.id);
+                            showToast('Subpart deleted from database.');
+                          } catch (err: unknown) {
+                            const msg =
+                              err instanceof Error ? err.message : 'Failed to delete subpart.';
+                            showToast(msg, 'error');
+                          } finally {
+                            setIsSaving(false);
                           }
                         }}
-                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft"
+                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft disabled:opacity-50"
                         title="Delete Subpart"
                         aria-label={`Delete subpart ${subpart.title}`}
                       >
@@ -762,9 +1000,10 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors disabled:opacity-60"
                 >
-                  Save Remark &amp; Grade
+                  {isSaving ? 'Saving...' : 'Save Remark & Grade'}
                 </button>
               </div>
             </form>
@@ -848,6 +1087,27 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-ink-2 mb-1">
+                  External Simulator Lab URL (Optional)
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://demo.simulation.aivalytics.com/"
+                  value={newSubLabUrl}
+                  onChange={(e) => setNewSubLabUrl(e.target.value)}
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
+                />
+                <p className="text-[11px] text-muted mt-1">
+                  Learners see a &ldquo;Start Lab&rdquo; button linking directly to this sibling simulator workspace.
+                </p>
+              </div>
+
+              <MilestoneListEditor
+                items={newSubMilestones}
+                onChange={setNewSubMilestones}
+              />
+
+              <div>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Deadline Date &amp; Cutoff Time *
                 </label>
                 <input
@@ -916,9 +1176,10 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover disabled:opacity-60"
                 >
-                  Save Subpart
+                  {isSaving ? 'Saving...' : 'Save Subpart'}
                 </button>
               </div>
             </form>
@@ -1035,9 +1296,10 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover disabled:opacity-60"
                 >
-                  Create Module
+                  {isSaving ? 'Creating...' : 'Create Module'}
                 </button>
               </div>
             </form>
@@ -1088,9 +1350,104 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover"
+                  disabled={isSaving}
+                  className="px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover disabled:opacity-60"
                 >
-                  Save Deadline
+                  {isSaving ? 'Saving...' : 'Save Deadline'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL 5: EDIT LAB URL & MILESTONES ================= */}
+      {editingSubpartConfig && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-edit-lab-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
+        >
+          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
+              <div>
+                <span className="text-xs font-mono font-semibold bg-brand-mint-light text-brand-mint-text px-2 py-0.5 rounded-[var(--radius-control)] num">
+                  Part {editingSubpartConfig.subpartCode}
+                </span>
+                <h3 id="admin-edit-lab-title" className="text-base font-bold text-ink mt-1">
+                  Configure Simulator Lab &amp; Milestones
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close edit lab dialog"
+                onClick={() => setEditingSubpartConfig(null)}
+                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveSubpartConfig} className="p-6 overflow-y-auto space-y-4 flex-1">
+              <div>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
+                  Project Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editSubTitle}
+                  onChange={(e) => setEditSubTitle(e.target.value)}
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
+                  Description *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editSubDescription}
+                  onChange={(e) => setEditSubDescription(e.target.value)}
+                  className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">
+                  External Simulator Lab URL
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://demo.simulation.aivalytics.com/"
+                  value={editSubLabUrl}
+                  onChange={(e) => setEditSubLabUrl(e.target.value)}
+                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
+                />
+              </div>
+
+              <MilestoneListEditor
+                items={editSubMilestones}
+                onChange={setEditSubMilestones}
+              />
+
+              <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEditingSubpartConfig(null)}
+                  className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover cursor-pointer disabled:opacity-60"
+                >
+                  {isSaving ? 'Saving...' : 'Save Configuration'}
                 </button>
               </div>
             </form>

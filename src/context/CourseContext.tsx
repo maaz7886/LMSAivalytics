@@ -34,6 +34,7 @@ interface AdminAddSubmoduleParams {
   description: string;
   duration?: string;
   videoUrl?: string;
+  notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   takeaways?: string[];
 }
@@ -44,6 +45,7 @@ interface AdminEditSubmoduleParams {
   description: string;
   duration?: string;
   videoUrl?: string;
+  notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   takeaways?: string[];
 }
@@ -195,6 +197,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   order,
                   durationMin,
                   videoUrl,
+                  notesUrl,
                   type,
                   moduleId
                 )
@@ -225,12 +228,17 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               description: l.description || '',
               duration: `${l.durationMin || 45}m`,
               videoUrl: (l.videoUrl && toYouTubeEmbedUrl(l.videoUrl)) || l.videoUrl || 'https://example.com/videos/module-1-lesson',
+              notesUrl: l.notesUrl || undefined,
               type: l.type || 'video',
               isCompleted: false,
               order: l.order || lIdx + 1,
               takeaways: ['Key framework application & execution best practices.'],
               resources: [
-                { name: `${l.title.replace(/\s+/g, '_')}_Study_Guide.pdf`, url: '#', size: '1.8 MB' },
+                {
+                  name: `${l.title.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+                  url: l.notesUrl || '',
+                  size: l.notesUrl ? 'Google Drive notes' : '1.8 MB',
+                },
               ],
             }));
 
@@ -483,6 +491,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description,
     duration = '45m',
     videoUrl,
+    notesUrl,
     type = 'video',
     takeaways = [],
   }: AdminAddSubmoduleParams): Promise<CourseSubmodule> => {
@@ -494,6 +503,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const normalizedVideoUrl = videoUrl?.trim()
       ? toYouTubeEmbedUrl(videoUrl.trim()) || videoUrl.trim()
       : '';
+    const cleanedNotesUrl = notesUrl?.trim() || undefined;
 
     const newSubmodule: CourseSubmodule = {
       id: tempId,
@@ -503,15 +513,21 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       description: description.trim(),
       duration: `${durationMin}m`,
       videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
+      notesUrl: cleanedNotesUrl,
       type,
       isCompleted: false,
       order: currentSubCount,
       takeaways: takeaways.length > 0 ? takeaways : ['Key framework application & execution best practices.'],
       resources: [
-        { name: `${title.replace(/\s+/g, '_')}_Study_Guide.pdf`, url: '#', size: '1.8 MB' },
+        {
+          name: `${title.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+          url: cleanedNotesUrl || '',
+          size: cleanedNotesUrl ? 'Google Drive notes' : '1.8 MB',
+        },
       ],
     };
 
+    const previousModules = modules;
     setModules((prev) =>
       prev.map((m) => {
         if (m.id !== moduleId) return m;
@@ -523,40 +539,46 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
 
     if (isSupabaseConfigured) {
-      try {
-        const { data: dbLesson, error } = await supabase
-          .from('Lesson')
-          .insert({
-            moduleId,
-            title: title.trim(),
-            description: description.trim(),
-            durationMin,
-            videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
-            type,
-            order: currentSubCount,
-          })
-          .select()
-          .single();
+      const generatedId =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : tempId;
 
-        if (!error && dbLesson) {
-          const persisted: CourseSubmodule = {
-            ...newSubmodule,
-            id: dbLesson.id,
-          };
-          setModules((prev) =>
-            prev.map((m) => {
-              if (m.id !== moduleId) return m;
-              return {
-                ...m,
-                submodules: m.submodules.map((s) => (s.id === tempId ? persisted : s)),
-              };
-            })
-          );
-          return persisted;
-        }
-      } catch (err) {
-        console.error('Error inserting Lesson to DB:', err);
+      const { data: dbLesson, error } = await supabase
+        .from('Lesson')
+        .insert({
+          id: generatedId,
+          moduleId,
+          title: title.trim(),
+          description: description.trim(),
+          durationMin,
+          videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
+          notesUrl: cleanedNotesUrl || null,
+          type,
+          order: currentSubCount,
+        })
+        .select()
+        .single();
+
+      if (error || !dbLesson) {
+        setModules(previousModules);
+        throw new Error(error?.message || 'Failed to save lecture to database.');
       }
+
+      const persisted: CourseSubmodule = {
+        ...newSubmodule,
+        id: dbLesson.id,
+      };
+      setModules((prev) =>
+        prev.map((m) => {
+          if (m.id !== moduleId) return m;
+          return {
+            ...m,
+            submodules: m.submodules.map((s) => (s.id === tempId ? persisted : s)),
+          };
+        })
+      );
+      return persisted;
     }
 
     return newSubmodule;
@@ -569,6 +591,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description,
     duration,
     videoUrl,
+    notesUrl,
     type,
     takeaways,
   }: AdminEditSubmoduleParams) => {
@@ -577,7 +600,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       videoUrl !== undefined
         ? (videoUrl.trim() ? toYouTubeEmbedUrl(videoUrl.trim()) || videoUrl.trim() : '')
         : undefined;
+    const cleanedNotesUrl = notesUrl !== undefined ? notesUrl.trim() || undefined : undefined;
 
+    const previousModules = modules;
     setModules((prev) =>
       prev.map((m) => {
         const hasSub = m.submodules.some((s) => s.id === submoduleId);
@@ -587,14 +612,24 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ...m,
           submodules: m.submodules.map((s) => {
             if (s.id !== submoduleId) return s;
+            const nextNotesUrl = notesUrl !== undefined ? cleanedNotesUrl : s.notesUrl;
+            const nextTitle = title.trim();
             return {
               ...s,
-              title: title.trim(),
+              title: nextTitle,
               description: description.trim(),
               duration: duration ? duration.trim() : s.duration,
               videoUrl: normalizedVideoUrl !== undefined ? normalizedVideoUrl : s.videoUrl,
+              notesUrl: nextNotesUrl,
               type: type || s.type,
               takeaways: takeaways || s.takeaways,
+              resources: [
+                {
+                  name: `${nextTitle.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+                  url: nextNotesUrl || '',
+                  size: nextNotesUrl ? 'Google Drive notes' : '1.8 MB',
+                },
+              ],
             };
           }),
         };
@@ -602,18 +637,19 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
 
     if (isSupabaseConfigured) {
-      try {
-        const updatePayload: Record<string, any> = {
-          title: title.trim(),
-          description: description.trim(),
-        };
-        if (durationMin !== undefined) updatePayload.durationMin = durationMin;
-        if (normalizedVideoUrl !== undefined) updatePayload.videoUrl = normalizedVideoUrl;
-        if (type !== undefined) updatePayload.type = type;
+      const updatePayload: Record<string, any> = {
+        title: title.trim(),
+        description: description.trim(),
+      };
+      if (durationMin !== undefined) updatePayload.durationMin = durationMin;
+      if (normalizedVideoUrl !== undefined) updatePayload.videoUrl = normalizedVideoUrl;
+      if (notesUrl !== undefined) updatePayload.notesUrl = cleanedNotesUrl || null;
+      if (type !== undefined) updatePayload.type = type;
 
-        await supabase.from('Lesson').update(updatePayload).eq('id', submoduleId);
-      } catch (err) {
-        console.error('Error updating Lesson in DB:', err);
+      const { error } = await supabase.from('Lesson').update(updatePayload).eq('id', submoduleId);
+      if (error) {
+        setModules(previousModules);
+        throw new Error(error.message || 'Failed to update lecture in database.');
       }
     }
   };

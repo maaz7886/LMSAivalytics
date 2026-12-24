@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '@/types';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { supabase, isSupabaseConfigured, syncSharedSessionCookieNow } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
@@ -24,15 +24,28 @@ async function resolveUserFromDb(authUser: {
   email?: string;
   user_metadata?: Record<string, unknown>;
 }): Promise<User | null> {
-  const email = authUser.email || '';
+  const email = authUser.email?.toLowerCase().trim() || '';
 
   try {
-    // Query the User table for this auth user's profile & role
-    const { data: dbUser, error } = await supabase
+    // Match `public."User".id === auth.uid()` first, falling back to exact email
+    let { data: dbUser, error } = await supabase
       .from('User')
       .select('id, email, fullName, role, avatarUrl, term, phone, location, cohort, bio, headline, department')
-      .eq('email', email.toLowerCase())
+      .eq('id', authUser.id)
       .maybeSingle();
+
+    if ((!dbUser || error) && email) {
+      const escapedEmail = email.replace(/[\\%_]/g, '\\$&');
+      const byEmail = await supabase
+        .from('User')
+        .select('id, email, fullName, role, avatarUrl, term, phone, location, cohort, bio, headline, department')
+        .ilike('email', escapedEmail)
+        .maybeSingle();
+      if (!byEmail.error && byEmail.data) {
+        dbUser = byEmail.data;
+        error = null;
+      }
+    }
 
     if (!error && dbUser) {
       // Map Prisma Role enum (ADMIN/LEARNER/INSTRUCTOR) to app UserRole (admin/learner)
@@ -62,108 +75,136 @@ async function resolveUserFromDb(authUser: {
         department: dbUser.department || undefined,
       };
     }
+
+    // Account no longer exists in LMS User table (e.g. deleted by admin)
+    if (!error && !dbUser) {
+      return null;
+    }
   } catch (err) {
     console.error('Failed to resolve user from DB:', err);
   }
 
-  // Fallback: user exists in Supabase Auth but NOT in User table.
-  // Create a minimal profile from auth metadata.
-  const fullName =
-    (authUser.user_metadata?.full_name as string) || email.split('@')[0] || 'User';
-  const initials = fullName
-    .split(' ')
-    .filter(Boolean)
-    .map((n: string) => n[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
+  return null;
+}
 
-  return {
-    id: authUser.id,
-    name: fullName,
-    email,
-    initials: initials || 'U',
-    role: 'learner', // Default to learner — admin access requires DB-level role assignment
-    term: undefined,
-  };
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs)
+    ),
+  ]);
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Start with null on both server and client to guarantee identical initial SSR render tree
+  // Start unauthenticated until Supabase verifies the active session (fail-closed)
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const router = useRouter();
 
-  // Sync user state to localStorage whenever it changes
+  // Keep user state synced for convenience display only; never used to bypass session verification
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (user) {
-        localStorage.setItem('aivalytics_active_user', JSON.stringify(user));
-      } else {
-        localStorage.removeItem('aivalytics_active_user');
-      }
+    if (typeof window === 'undefined') return;
+    if (user) {
+      localStorage.setItem('aivalytics_active_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('aivalytics_active_user');
     }
   }, [user]);
 
   useEffect(() => {
-    // Immediately read cached user from localStorage on client mount
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('aivalytics_active_user');
-        if (saved) {
-          setUser(JSON.parse(saved));
-        }
-      } catch (err) {
-        console.error('Error loading saved user from localStorage', err);
-      }
-    }
+    let cancelled = false;
 
     async function initSupabaseSession() {
       if (!isSupabaseConfigured || !supabase) {
-        setIsLoading(false);
+        if (!cancelled) {
+          setUser(null);
+          setIsLoading(false);
+        }
         return;
       }
 
       try {
-        // Query live Supabase Auth session
-        const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) {
-          console.error('Supabase session retrieval error:', error.message);
+        const {
+          data: { user: authUser },
+          error,
+        } = await withTimeout(supabase.auth.getUser(), 5000, 'Supabase getUser');
+
+        if (cancelled) return;
+
+        if (error || !authUser) {
+          if (error) {
+            await supabase.auth.signOut().catch(() => {});
+          }
           setUser(null);
-        } else if (session?.user) {
-          const resolved = await resolveUserFromDb(session.user);
+          return;
+        }
+
+        const resolved = await withTimeout(
+          resolveUserFromDb(authUser),
+          5000,
+          'User profile lookup'
+        );
+        if (!cancelled) {
+          if (!resolved) {
+            await supabase.auth.signOut().catch(() => {});
+          } else {
+            syncSharedSessionCookieNow();
+          }
           setUser(resolved);
-        } else {
-          setUser(null);
         }
       } catch (err) {
-        console.error('Failed to initialize Supabase session:', err);
-        setUser(null);
+        // Fail closed: clear user on session verification error or timeout
+        console.error('Failed to verify Supabase session:', err);
+        if (!cancelled) {
+          setUser(null);
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
 
     initSupabaseSession();
 
-    // Subscribe to live Supabase Auth state changes (sign in, sign out, token refresh)
+    // Subscribe to live Supabase Auth state changes
     if (isSupabaseConfigured && supabase) {
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
-        async (_event, session) => {
-          if (session?.user) {
-            const resolved = await resolveUserFromDb(session.user);
-            setUser(resolved);
-          } else {
-            setUser(null);
+        async (event, session) => {
+          if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+            return;
           }
-          setIsLoading(false);
+          if (event === 'SIGNED_OUT' || !session?.user) {
+            setUser(null);
+            setIsLoading(false);
+            return;
+          }
+          try {
+            const resolved = await withTimeout(
+              resolveUserFromDb(session.user),
+              5000,
+              'Auth state profile lookup'
+            );
+            setUser(resolved);
+          } catch (err) {
+            console.error('Auth state verification error:', err);
+            setUser(null);
+          } finally {
+            setIsLoading(false);
+          }
         }
       );
 
       return () => {
+        cancelled = true;
         subscription.unsubscribe();
       };
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Pure Supabase Auth signInWithPassword
@@ -187,6 +228,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (data.user) {
         const resolved = await resolveUserFromDb(data.user);
+        if (!resolved) {
+          await supabase.auth.signOut().catch(() => {});
+          setUser(null);
+          setIsLoading(false);
+          return {
+            success: false,
+            error: 'Account has been deactivated or removed. Please contact your administrator.',
+          };
+        }
+        syncSharedSessionCookieNow();
         setUser(resolved);
       }
 

@@ -80,10 +80,18 @@ export default function EnrollmentPage() {
     showToast(`Successfully registered and enrolled ${newStudents.length} students.`);
   };
 
-  const handleDelete = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to remove ${name} from enrollment records?`)) {
-      deleteStudent(id);
-      showToast(`Removed ${name} from cohort enrollment.`);
+  const handleDelete = async (id: string, name: string) => {
+    if (
+      confirm(
+        `Are you sure you want to permanently delete ${name}'s user account and enrollment records?`
+      )
+    ) {
+      const res = await deleteStudent(id);
+      if (res.success) {
+        showToast(`Deleted user account and enrollment for ${name}.`);
+      } else {
+        showToast(res.error || `Could not delete account for ${name}.`);
+      }
     }
   };
 

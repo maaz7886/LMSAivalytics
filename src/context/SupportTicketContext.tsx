@@ -96,7 +96,9 @@ function mapDbToUiTicket(row: any): SupportTicket {
 }
 
 export const SupportTicketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const userId = user?.id;
+  const isAdmin = role === 'admin' || user?.role === 'admin';
   const { sendNotification } = useNotifications();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -131,14 +133,22 @@ export const SupportTicketProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [tickets]);
 
-  // 2. Fetch and synchronize with Supabase Postgres
+  // 2. Fetch and synchronize with Supabase Postgres (scoped to learner unless admin)
   const fetchTicketsFromDb = useCallback(async () => {
+    if (!userId) {
+      setTickets([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       setIsLoading(true);
-      const { data, error } = await supabase
+      const baseQuery = supabase
         .from('SupportTicket')
         .select('*')
         .order('createdAt', { ascending: false });
+
+      const { data, error } = await (isAdmin ? baseQuery : baseQuery.eq('userId', userId));
 
       if (error) {
         console.warn('Supabase fetch SupportTicket error:', error.message);
@@ -162,11 +172,12 @@ export const SupportTicketProvider: React.FC<{ children: React.ReactNode }> = ({
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId, isAdmin]);
 
   // 3. Supabase Realtime Channel Subscription
   useEffect(() => {
     fetchTicketsFromDb();
+    if (!userId) return;
 
     const channel = supabase
       .channel('realtime:support_tickets')

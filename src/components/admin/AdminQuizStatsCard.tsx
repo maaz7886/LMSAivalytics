@@ -15,6 +15,7 @@ import {
   Search,
   Layers,
   X,
+  Trash2,
 } from 'lucide-react';
 
 interface AdminQuizStatsCardProps {
@@ -24,10 +25,25 @@ interface AdminQuizStatsCardProps {
 export const AdminQuizStatsCard: React.FC<AdminQuizStatsCardProps> = ({
   onOpenCreateModal,
 }) => {
-  const { quizzes, attempts, stats } = useTests();
+  const { quizzes, attempts, stats, deleteQuiz } = useTests();
   const [activeTab, setActiveTab] = useState<'quizzes' | 'submissions'>('quizzes');
   const [search, setSearch] = useState('');
   const [inspectQuiz, setInspectQuiz] = useState<Quiz | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDeleteQuiz = async (quizId: string) => {
+    setDeletingId(quizId);
+    try {
+      await deleteQuiz(quizId);
+      if (inspectQuiz?.id === quizId) {
+        setInspectQuiz(null);
+      }
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
+  };
 
   const filteredQuizzes = quizzes.filter(
     (q) =>
@@ -190,7 +206,21 @@ export const AdminQuizStatsCard: React.FC<AdminQuizStatsCardProps> = ({
                   </td>
                 </tr>
               ) : (
-                filteredQuizzes.map((quiz) => (
+                filteredQuizzes.map((quiz) => {
+                  const quizAttempts = attempts.filter((a) => a.quizId === quiz.id);
+                  const attemptCount = quizAttempts.length;
+                  const avgQuizScore =
+                    attemptCount > 0
+                      ? Math.round(quizAttempts.reduce((s, a) => s + a.score, 0) / attemptCount)
+                      : 0;
+                  const quizPassRate =
+                    attemptCount > 0
+                      ? Math.round(
+                          (quizAttempts.filter((a) => a.passed).length / attemptCount) * 100
+                        )
+                      : 0;
+
+                  return (
                   <tr key={quiz.id} className="hover:bg-paper/70 transition-colors">
                     <td className="py-3.5 px-6">
                       <div className="font-semibold text-ink">{quiz.title}</div>
@@ -210,34 +240,70 @@ export const AdminQuizStatsCard: React.FC<AdminQuizStatsCardProps> = ({
                       </span>
                     </td>
                     <td className="py-3.5 px-6 font-mono font-semibold text-ink num">
-                      {quiz.totalAttempts}
+                      {attemptCount}
                     </td>
                     <td className="py-3.5 px-6">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-semibold text-ink num">{quiz.avgScore}%</span>
+                        <span className="font-mono font-semibold text-ink num">{avgQuizScore}%</span>
                         <div className="w-16 h-1.5 bg-paper-3 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-brand-mint rounded-full"
-                            style={{ width: `${Math.min(100, quiz.avgScore)}%` }}
+                            style={{ width: `${Math.min(100, avgQuizScore)}%` }}
                           />
                         </div>
                       </div>
                     </td>
                     <td className="py-3.5 px-6 font-mono font-semibold text-brand-mint-text num">
-                      {quiz.passRate}%
+                      {quizPassRate}%
                     </td>
                     <td className="py-3.5 px-6 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setInspectQuiz(quiz)}
-                        className="inline-flex items-center gap-1 h-8 text-xs font-medium text-ink-2 bg-paper hover:bg-paper-3 px-2.5 rounded-[var(--radius-control)] border border-rule-2 transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <span>Submissions</span>
-                        <ExternalLink className="w-3 h-3 text-muted" />
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setInspectQuiz(quiz)}
+                          className="inline-flex items-center gap-1 h-8 text-xs font-medium text-ink-2 bg-paper hover:bg-paper-3 px-2.5 rounded-[var(--radius-control)] border border-rule-2 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <span>Submissions</span>
+                          <ExternalLink className="w-3 h-3 text-muted" />
+                        </button>
+
+                        {confirmDeleteId === quiz.id ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={deletingId === quiz.id}
+                              onClick={() => handleDeleteQuiz(quiz.id)}
+                              className="inline-flex items-center gap-1 h-8 text-xs font-semibold text-surface bg-error hover:bg-error/90 px-2.5 rounded-[var(--radius-control)] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>{deletingId === quiz.id ? 'Deleting…' : 'Confirm'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === quiz.id}
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="inline-flex items-center h-8 text-xs font-medium text-ink-2 bg-paper hover:bg-paper-3 px-2.5 rounded-[var(--radius-control)] border border-rule-2 transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(quiz.id)}
+                            className="inline-flex items-center gap-1 h-8 text-xs font-medium text-error bg-error-soft hover:bg-error/15 px-2.5 rounded-[var(--radius-control)] border border-error/25 transition-colors cursor-pointer whitespace-nowrap"
+                            aria-label={`Delete quiz ${quiz.title}`}
+                            title="Delete quiz"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -379,7 +445,38 @@ export const AdminQuizStatsCard: React.FC<AdminQuizStatsCardProps> = ({
               )}
             </div>
 
-            <div className="p-4 border-t border-rule flex items-center justify-end">
+            <div className="p-4 border-t border-rule flex items-center justify-between gap-3">
+              {confirmDeleteId === inspectQuiz.id ? (
+                <div className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={deletingId === inspectQuiz.id}
+                    onClick={() => handleDeleteQuiz(inspectQuiz.id)}
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-surface bg-error hover:bg-error/90 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{deletingId === inspectQuiz.id ? 'Deleting…' : 'Confirm delete quiz'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingId === inspectQuiz.id}
+                    onClick={() => setConfirmDeleteId(null)}
+                    className="h-9 px-3 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 bg-paper hover:bg-paper-3 border border-rule-2 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(inspectQuiz.id)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-error bg-error-soft hover:bg-error/15 border border-error/25 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete quiz</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setInspectQuiz(null)}

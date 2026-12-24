@@ -12,8 +12,10 @@ import {
 } from '@/types';
 import { calculateAttendanceMetrics } from '@/data/attendanceMockData';
 import { useNotifications } from '@/context/NotificationContext';
+import { useAuth } from '@/context/AuthContext';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { parseDbTimestamp } from '@/lib/dateUtils';
+import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface CreateLectureParams {
   title: string;
@@ -102,8 +104,13 @@ function mapDbToSession(row: any): SessionItem {
 }
 
 export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, role } = useAuth();
   const { sendNotification } = useNotifications();
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const userId = user?.id;
+  const userEmail = user?.email;
+  const userName = user?.name || 'Student';
+  const isAdmin = role === 'admin' || user?.role === 'admin';
 
   // 1. Initial State starts empty on both server and client to guarantee identical initial render tree
   const [sessions, setSessions] = useState<SessionItem[]>([]);
@@ -147,9 +154,9 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, [sessions, attendances]);
 
-  // 2. Fetch Sessions and Attendance Records from Supabase Postgres
+  // 2. Fetch Sessions and Attendance Records in parallel (scoped to learner unless admin)
   const fetchSessionsFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !userId) {
       setIsLoading(false);
       return;
     }
@@ -157,115 +164,124 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       setIsLoading(true);
 
-      // Fetch active learners
-      const { data: learners } = await supabase
-        .from('User')
-        .select('id, fullName, email')
-        .eq('role', 'LEARNER');
+      const recordsQuery = supabase.from('AttendanceRecord').select(`
+        id,
+        sessionId,
+        userId,
+        status,
+        attendedAt,
+        user:User (
+          id,
+          fullName,
+          email
+        )
+      `);
 
-      if (learners) {
-        setDbLearners(learners);
-      }
+      const [learnersRes, sessionsRes, recordsRes] = await Promise.all([
+        isAdmin
+          ? supabase.from('User').select('id, fullName, email').eq('role', 'LEARNER')
+          : Promise.resolve({
+              data: userEmail ? [{ id: userId, fullName: userName, email: userEmail }] : [],
+            }),
+        supabase.from('ClassSession').select('*').order('createdAt', { ascending: false }),
+        isAdmin ? recordsQuery : recordsQuery.eq('userId', userId),
+      ]);
 
-      // Fetch Sessions
-      const { data: sessionsData, error: sessError } = await supabase
-        .from('ClassSession')
-        .select('*')
-        .order('createdAt', { ascending: false });
+      const learners = learnersRes.data || [];
+      setDbLearners(learners);
 
-      if (sessError) {
-        console.warn('Supabase ClassSession fetch notice:', sessError.message);
+      if (sessionsRes.error) {
+        console.warn('Supabase ClassSession fetch notice:', sessionsRes.error.message);
         return;
       }
 
-      if (sessionsData && sessionsData.length > 0) {
-        const dbSessions = sessionsData.map(mapDbToSession);
-        setSessions(dbSessions);
+      const sessionsData = sessionsRes.data || [];
+      if (sessionsData.length === 0) {
+        setSessions([]);
+        setAttendances({});
+        return;
+      }
 
-        // Fetch Attendance Records
-        const { data: recordsData, error: recError } = await supabase
-          .from('AttendanceRecord')
-          .select(`
-            id,
-            sessionId,
-            userId,
-            status,
-            attendedAt,
-            user:User (
-              id,
-              fullName,
-              email
-            )
-          `);
+      const dbSessions = sessionsData.map(mapDbToSession);
+      setSessions(dbSessions);
 
-        if (!recError && recordsData) {
-          // Group records by sessionId
-          const grouped: Record<string, SessionAttendance> = {};
+      if (!recordsRes.error && recordsRes.data) {
+        const recordsBySession = new Map<string, any[]>();
+        for (const r of recordsRes.data) {
+          const list = recordsBySession.get(r.sessionId) || [];
+          list.push(r);
+          recordsBySession.set(r.sessionId, list);
+        }
 
-          dbSessions.forEach((sess) => {
-            const sessRecords: Record<string, StudentAttendanceRecord> = {};
+        const grouped: Record<string, SessionAttendance> = {};
 
-            // Find all DB attendance records for this session
-            const matching = recordsData.filter((r: any) => r.sessionId === sess.id);
+        dbSessions.forEach((sess) => {
+          const sessRecords: Record<string, StudentAttendanceRecord> = {};
+          const matching = recordsBySession.get(sess.id) || [];
 
-            matching.forEach((r: any) => {
-              const u = r.user;
-              if (u && u.email) {
-                sessRecords[u.email.toLowerCase()] = {
-                  studentId: u.id,
-                  studentName: u.fullName || 'Student',
-                  studentEmail: u.email,
-                  status: (r.status as AttendanceStatus) || 'PRESENT',
-                  markedAt: r.attendedAt ? new Date(r.attendedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Saved',
+          matching.forEach((r: any) => {
+            const u = r.user;
+            if (u && u.email) {
+              sessRecords[u.email.toLowerCase()] = {
+                studentId: u.id,
+                studentName: u.fullName || 'Student',
+                studentEmail: u.email,
+                status: (r.status as AttendanceStatus) || 'PRESENT',
+                markedAt: r.attendedAt
+                  ? new Date(r.attendedAt).toLocaleTimeString('en-US', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : 'Saved',
+              };
+            }
+          });
+
+          if (isAdmin && learners.length > 0) {
+            learners.forEach((l) => {
+              const emailKey = l.email.toLowerCase().trim();
+              if (!sessRecords[emailKey]) {
+                sessRecords[emailKey] = {
+                  studentId: l.id,
+                  studentName: l.fullName,
+                  studentEmail: l.email,
+                  status: 'PRESENT',
+                  markedAt: 'Pending confirmation',
                 };
               }
             });
+          }
 
-            // Ensure all active learners in cohort are represented without overwriting existing DB statuses
-            if (learners && learners.length > 0) {
-              learners.forEach((l) => {
-                const emailKey = l.email.toLowerCase().trim();
-                if (!sessRecords[emailKey]) {
-                  sessRecords[emailKey] = {
-                    studentId: l.id,
-                    studentName: l.fullName,
-                    studentEmail: l.email,
-                    status: 'PRESENT',
-                    markedAt: 'Pending confirmation',
-                  };
-                }
-              });
-            }
+          const metrics = calculateAttendanceMetrics(sessRecords);
 
-            const metrics = calculateAttendanceMetrics(sessRecords);
+          grouped[sess.id] = {
+            sessionId: sess.id,
+            sessionTitle: sess.title,
+            course: sess.course,
+            date: sess.date || 'Today',
+            time: sess.time || '10:00 AM',
+            lastUpdated: 'Live Database',
+            ...metrics,
+            records: sessRecords,
+          };
+        });
 
-            grouped[sess.id] = {
-              sessionId: sess.id,
-              sessionTitle: sess.title,
-              course: sess.course,
-              date: sess.date || 'Today',
-              time: sess.time || '10:00 AM',
-              lastUpdated: 'Live Database',
-              ...metrics,
-              records: sessRecords,
-            };
-          });
-
-          setAttendances(grouped);
-        }
+        setAttendances(grouped);
       }
     } catch (err) {
       console.error('Failed to load ClassSession & Attendance from DB:', err);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId, userEmail, userName, isAdmin]);
 
-  // 3. Supabase Realtime Subscriptions for sessions and attendance records
+  // 3. Supabase Realtime Subscriptions for sessions and attendance records (debounced)
   useEffect(() => {
     fetchSessionsFromDb();
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !userId) return;
+
+    const debouncedRefresh = createDebouncedTrigger(fetchSessionsFromDb, 450);
 
     const sessionChannel = supabase
       .channel('realtime:class_sessions')
@@ -273,7 +289,7 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         'postgres_changes',
         { event: '*', schema: 'public', table: 'ClassSession' },
         () => {
-          fetchSessionsFromDb();
+          debouncedRefresh.trigger();
         }
       )
       .subscribe();
@@ -323,10 +339,11 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       .subscribe();
 
     return () => {
+      debouncedRefresh.cancel();
       supabase.removeChannel(sessionChannel);
       supabase.removeChannel(attendanceChannel);
     };
-  }, [fetchSessionsFromDb]);
+  }, [fetchSessionsFromDb, userId]);
 
   // 4. Dynamic Expiration & Status Transition Engine
   useEffect(() => {
@@ -544,29 +561,32 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         [sessionId]: updated,
       }));
 
-      // 2. Persist to Supabase AttendanceRecord table
+      // 2. Persist all attendance records in a single batch upsert (eliminates N+1 round trips)
       if (isSupabaseConfigured) {
         try {
-          const recordsToUpsert = Object.values(records).map((rec) => {
-            const uid =
-              rec.studentId ||
-              dbLearnersRef.current.find(
-                (l) => l.email.toLowerCase() === rec.studentEmail.toLowerCase()
-              )?.id;
-            return {
-              userId: uid,
-              sessionId,
-              status: rec.status,
-              attendedAt: new Date().toISOString(),
-            };
-          });
+          const nowIso = new Date().toISOString();
+          const recordsToUpsert = Object.values(records)
+            .map((rec) => {
+              const uid =
+                rec.studentId ||
+                dbLearnersRef.current.find(
+                  (l) => l.email.toLowerCase() === rec.studentEmail.toLowerCase()
+                )?.id;
+              return uid
+                ? {
+                    userId: uid,
+                    sessionId,
+                    status: rec.status,
+                    attendedAt: nowIso,
+                  }
+                : null;
+            })
+            .filter((item): item is NonNullable<typeof item> => item !== null);
 
-          for (const item of recordsToUpsert) {
-            if (item.userId) {
-              await supabase
-                .from('AttendanceRecord')
-                .upsert(item, { onConflict: 'userId,sessionId' });
-            }
+          if (recordsToUpsert.length > 0) {
+            await supabase
+              .from('AttendanceRecord')
+              .upsert(recordsToUpsert, { onConflict: 'userId,sessionId' });
           }
         } catch (err) {
           console.error('Error persisting attendance records to Supabase:', err);

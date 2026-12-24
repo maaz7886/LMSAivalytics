@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 import path from 'path';
 
 const securityHeaders = [
@@ -29,6 +30,13 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  enablePrerenderSourceMaps: false,
+  images: {
+    unoptimized: true,
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },
@@ -39,8 +47,31 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      {
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'application/javascript; charset=utf-8',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'Content-Security-Policy',
+            value: "default-src 'self'; script-src 'self'",
+          },
+        ],
+      },
     ];
   },
 };
 
-export default nextConfig;
+const createNextConfig = (phase: string): NextConfig => ({
+  ...nextConfig,
+  // Exclude live Turbopack dev cache from macOS iCloud Desktop sync (.nosync)
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev.nosync' : '.next',
+});
+
+export default createNextConfig;

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { useCourses } from '@/context/CourseContext';
-import { getVideoEmbedInfo } from '@/lib/videoUtils';
+import { getVideoEmbedInfo, isHttpUrl } from '@/lib/videoUtils';
 import {
   ArrowLeft,
   CheckCircle,
@@ -353,29 +353,58 @@ export default function CourseDetailPage() {
               {activeTab === 'resources' && (
                 <div className="space-y-3">
                   {currentLesson?.resources && currentLesson.resources.length > 0 ? (
-                    currentLesson.resources.map((res, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between p-3.5 rounded-[var(--radius-control)] border border-rule hover:bg-paper transition-colors gap-3"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <FileText className="w-4 h-4 text-muted shrink-0" />
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold text-ink truncate">{res.name}</p>
-                            <p className="text-xs text-muted num">{res.size || '2.4 MB'} downloadable artifact</p>
-                          </div>
-                        </div>
+                    currentLesson.resources.map((res, i) => {
+                      const targetUrl = (res.url && isHttpUrl(res.url) ? res.url : '') ||
+                        (currentLesson?.notesUrl && isHttpUrl(currentLesson.notesUrl)
+                          ? currentLesson.notesUrl
+                          : '');
+                      const hasValidLink = Boolean(targetUrl);
+                      const isDriveLink =
+                        hasValidLink && /drive\.google\.com|docs\.google\.com/i.test(targetUrl);
 
-                        <a
-                          href={res.url}
-                          download
-                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors shrink-0 whitespace-nowrap"
+                      return (
+                        <div
+                          key={i}
+                          className="flex items-center justify-between p-3.5 rounded-[var(--radius-control)] border border-rule hover:bg-paper transition-colors gap-3"
                         >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>Download</span>
-                        </a>
-                      </div>
-                    ))
+                          <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-4 h-4 text-muted shrink-0" />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-ink truncate">{res.name}</p>
+                              <p className="text-xs text-muted num">
+                                {hasValidLink
+                                  ? isDriveLink
+                                    ? 'View & download on Google Drive'
+                                    : `${res.size || '2.4 MB'} downloadable artifact`
+                                  : 'Notes link not uploaded yet'}
+                              </p>
+                            </div>
+                          </div>
+
+                          {hasValidLink ? (
+                            <a
+                              href={targetUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 bg-surface border border-rule-2 hover:bg-paper-3 transition-colors shrink-0 whitespace-nowrap"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Download</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled
+                              title="Faculty has not uploaded a Google Drive link for this lecture yet"
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[var(--radius-control)] text-xs font-semibold text-muted bg-paper-2 border border-rule cursor-not-allowed opacity-70 shrink-0 whitespace-nowrap"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Download</span>
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })
                   ) : (
                     <div className="p-6 text-center text-muted text-xs">
                       All core frameworks are integrated in the overview.

@@ -26,7 +26,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     }
   }, [isLoading, isAuthenticated, router, pathname, isAuthRoute]);
 
-  if (isLoading) {
+  if (isAuthRoute) {
+    return <>{children}</>;
+  }
+
+  if (isLoading && !isAuthenticated) {
     return (
       <div className="min-h-dvh bg-paper flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -43,10 +47,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </div>
       </div>
     );
-  }
-
-  if (isAuthRoute) {
-    return <>{children}</>;
   }
 
   if (!isAuthenticated) {

@@ -5,6 +5,11 @@ import { useRouter } from 'next/navigation';
 import { Mail, Lock, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { Logo } from '@/components/common/Logo';
 import { useAuth } from '@/context/AuthContext';
+import {
+  buildSimulatorHandoffUrl,
+  isAllowedRedirectTarget,
+  syncSharedSessionCookieNow,
+} from '@/lib/supabase/client';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,11 +22,32 @@ export default function LoginPage() {
   const [infoMsg, setInfoMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const navigateAfterAuth = React.useCallback(async () => {
+    syncSharedSessionCookieNow();
+    if (typeof window === 'undefined') {
+      router.replace('/');
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const rawRedirect = params.get('redirect') || params.get('next');
+    const target = isAllowedRedirectTarget(rawRedirect);
+    if (target?.externalUrl) {
+      const launchUrl = await buildSimulatorHandoffUrl(target.externalUrl);
+      window.location.replace(launchUrl);
+      return;
+    }
+    if (target?.internalPath) {
+      router.replace(target.internalPath);
+      return;
+    }
+    router.replace('/');
+  }, [router]);
+
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.replace('/');
+      void navigateAfterAuth();
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, navigateAfterAuth]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +59,7 @@ export default function LoginPage() {
     setSubmitting(false);
 
     if (res.success) {
-      router.replace('/');
+      await navigateAfterAuth();
     } else {
       setErrorMsg(res.error || 'Invalid email or password');
     }

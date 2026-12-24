@@ -66,6 +66,7 @@ export interface CourseSubmodule {
   description: string;
   duration: string; // e.g. '45m'
   videoUrl?: string;
+  notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   isCompleted?: boolean;
   order: number;
@@ -138,14 +139,25 @@ export interface SupportTicket {
   studentFeedbackAt?: string | null;
 }
 
+export interface CertificateToolGroup {
+  label: string;
+  items: string;
+}
+
 export interface CertificateItem {
   id: string;
   title: string;
+  certificationLabel?: string;
   issueDate: string;
   credentialId: string;
   status: 'Issued' | 'Pending';
   grade: string;
   skills?: string[];
+  whatYouLearn?: string;
+  tools?: CertificateToolGroup[];
+  caseStudies?: string;
+  projects?: string;
+  outcome?: string;
   description?: string;
   issuer?: string;
   program?: string;
@@ -253,16 +265,26 @@ export interface SubmittedFile {
   url?: string;
 }
 
+export interface ProjectMilestoneItem {
+  id: string;
+  subpartId: string;
+  title: string;
+  description?: string;
+  order: number;
+}
+
 export interface ProjectSubpart {
   id: string;
   moduleId: string;
   subpartCode: string;
   title: string;
   description: string;
+  labUrl?: string;
   deadline: string;
   allowedFormats: SubmissionFileType[];
   maxPoints: number;
   guidelines: string[];
+  milestones?: ProjectMilestoneItem[];
 }
 
 export interface ProjectModule {

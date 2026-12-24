@@ -13,6 +13,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { GlobalSearchBar } from './GlobalSearchBar';
+import { PwaInstallButton } from '@/components/pwa/PwaRegistrar';
 
 interface HeaderProps {
   onOpenMobile?: () => void;
@@ -50,6 +51,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobile }) => {
 
       {/* Right Navigation & Profile */}
       <div className="flex items-center gap-2 sm:gap-4">
+        <PwaInstallButton />
+
         {/* Notification Bell */}
         <div className="relative">
           <button

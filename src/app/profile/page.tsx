@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useAttendance } from '@/context/AttendanceContext';
 import { useCourses } from '@/context/CourseContext';
 import { useEnrollment } from '@/context/EnrollmentContext';
-import { mockCertificates } from '@/data/mockData';
+import { buildStudentCertificates } from '@/data/certificatesData';
 import { CertificateItem } from '@/types';
 import { CertificateModal } from '@/components/profile/CertificateModal';
 import { EditProfileModal } from '@/components/profile/EditProfileModal';
@@ -78,86 +78,15 @@ export default function ProfilePage() {
   };
 
   // Dynamic user credentials based on real curriculum completion
-  const dynamicCertificates: CertificateItem[] = React.useMemo(() => {
-    const mod1Completed =
-      modules[0] &&
-      modules[0].submodules.length > 0 &&
-      modules[0].submodules.every((s) => isLessonCompleted(s.id));
-    const mod2Completed =
-      modules[1] &&
-      modules[1].submodules.length > 0 &&
-      modules[1].submodules.every((s) => isLessonCompleted(s.id));
-    const mod3Completed =
-      modules[2] &&
-      modules[2].submodules.length > 0 &&
-      modules[2].submodules.every((s) => isLessonCompleted(s.id));
-    const allCoreCompleted = Boolean(mod1Completed && mod2Completed && mod3Completed);
-
-    const studentSuffix = user?.id ? user.id.slice(0, 4).toUpperCase() : 'STD';
-
-    return [
-      {
-        id: 'cert_1',
-        title: 'AI Foundations Certified',
-        issueDate: mod1Completed ? 'Recently Issued' : 'Target: Month 1',
-        credentialId: mod1Completed
-          ? `AIV-CERT-2026-FND-${studentSuffix}`
-          : 'AIV-CERT-2026-FND-PENDING',
-        status: mod1Completed ? 'Issued' : 'Pending',
-        grade: mod1Completed ? '100% (Distinction)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Verified mastery in modern LLM reasoning, tokens, context windows, CTID & CO-STAR frameworks, SOP engineering, and single-agent architecture.',
-        skills: ['Context Engineering', 'CTID Framework', 'SOP Engineering', 'AI Builder Stack', 'Agent Architecture'],
-      },
-      {
-        id: 'cert_2',
-        title: 'AI Agents & Orchestration Certified',
-        issueDate: mod2Completed ? 'Recently Issued' : 'Target: Month 2',
-        credentialId: mod2Completed
-          ? `AIV-CERT-2026-AGN-${studentSuffix}`
-          : 'AIV-CERT-2026-AGN-PENDING',
-        status: mod2Completed ? 'Issued' : 'Pending',
-        grade: mod2Completed ? '100% (Distinction)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Design and deployment of multi-agent business automation topologies, webhook error boundaries, n8n production workflows, and enterprise RAG pipelines.',
-        skills: ['Multi-Agent Systems', 'n8n Orchestration', 'RAG Architecture', 'Webhooks', 'Memory Systems'],
-      },
-      {
-        id: 'cert_3',
-        title: 'AI-Native Project Management Certified (Executive Capstone)',
-        issueDate: mod3Completed ? 'Recently Issued' : 'Target: Month 3',
-        credentialId: mod3Completed
-          ? `AIV-CERT-2026-NPM-${studentSuffix}`
-          : 'AIV-CERT-2026-NPM-PENDING',
-        status: mod3Completed ? 'Issued' : 'Pending',
-        grade: mod3Completed ? '100% (Distinction)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Execution leadership, Tiered Autonomy Framework, Narrow-First Playbook, LLM-as-a-Judge validation, and live defense of production AI-native project.',
-        skills: ['Tiered Autonomy', 'Narrow-First Playbook', 'LLM-as-a-Judge', 'Delivery Governance', 'GTM Execution'],
-      },
-      {
-        id: 'cert_4',
-        title: 'Enterprise AI Production & Capstone Honors Certified',
-        issueDate: allCoreCompleted ? 'Recently Issued' : 'Target: Graduation',
-        credentialId: allCoreCompleted
-          ? `AIV-CERT-2026-HON-${studentSuffix}`
-          : 'AIV-CERT-2026-HON-PENDING',
-        status: allCoreCompleted ? 'Issued' : 'Pending',
-        grade: allCoreCompleted ? '100% (Honors)' : 'In Progress',
-        program: 'AI-Native Project Management Program',
-        issuer: 'AIvalytics Senate & Curriculum Board',
-        description:
-          'Full-program distinction awarded upon completing all executive curriculum modules, integrated agent workflows, and final production defense.',
-        skills: ['Production AI Systems', 'End-to-End Delivery', 'Multi-Agent Ops', 'Quality Governance', 'Capstone Honors'],
-      },
-    ];
-  }, [modules, isLessonCompleted, user]);
+  const dynamicCertificates: CertificateItem[] = React.useMemo(
+    () =>
+      buildStudentCertificates({
+        modules,
+        isLessonCompleted,
+        userId: user?.id,
+      }),
+    [modules, isLessonCompleted, user?.id]
+  );
 
   // Filtered certificates
   const filteredCertificates = dynamicCertificates.filter((cert) => {
@@ -579,6 +508,11 @@ export default function ProfilePage() {
                       <h3 className="text-base font-semibold text-ink leading-snug">
                         {cert.title}
                       </h3>
+                      {cert.certificationLabel && (
+                        <p className="text-xs font-medium text-brand-mint-text mt-1 leading-snug">
+                          {cert.certificationLabel}
+                        </p>
+                      )}
                       <p className="text-[11px] font-mono text-muted mt-1 num">
                         ID: {cert.credentialId}
                       </p>
@@ -589,23 +523,92 @@ export default function ProfilePage() {
                       <span className="font-semibold text-brand-mint-text">{cert.grade}</span>
                     </div>
 
-                    {cert.description && (
-                      <p className="text-xs text-ink-2 leading-relaxed line-clamp-3">
-                        {cert.description}
-                      </p>
-                    )}
+                    {cert.whatYouLearn ? (
+                      <div className="space-y-2.5 text-xs">
+                        <div className="bg-paper rounded-[var(--radius-control)] px-3 py-2 border border-rule space-y-1">
+                          <span className="font-semibold text-ink">What you learn:</span>{' '}
+                          <span className="text-ink-2">{cert.whatYouLearn}</span>
+                        </div>
 
-                    {cert.skills && cert.skills.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                        {cert.skills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
-                          >
-                            {skill}
-                          </span>
-                        ))}
+                        {cert.skills && cert.skills.length > 0 && (
+                          <div className="space-y-1.5">
+                            <span className="font-semibold text-ink block">Key skills:</span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              {cert.skills.map((skill) => (
+                                <span
+                                  key={skill}
+                                  className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {cert.tools && cert.tools.length > 0 && (
+                          <div className="space-y-1.5 pt-0.5">
+                            <span className="font-semibold text-ink block">Tools:</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {cert.tools.map((group) => (
+                                <div
+                                  key={group.label}
+                                  className="bg-paper rounded-[var(--radius-control)] px-2.5 py-1.5 border border-rule"
+                                >
+                                  <span className="text-[11px] font-semibold text-ink block">
+                                    {group.label}:
+                                  </span>
+                                  <span className="text-[11px] text-ink-2 leading-snug">
+                                    {group.items}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {cert.caseStudies && (
+                          <p className="text-ink-2 leading-relaxed">
+                            <span className="font-semibold text-ink">Case studies:</span>{' '}
+                            {cert.caseStudies}
+                          </p>
+                        )}
+
+                        {cert.projects && (
+                          <p className="text-ink-2 leading-relaxed">
+                            <span className="font-semibold text-ink">Projects:</span>{' '}
+                            {cert.projects}
+                          </p>
+                        )}
+
+                        {cert.outcome && (
+                          <div className="bg-brand-mint-light/55 rounded-[var(--radius-control)] px-3 py-2 border border-brand-mint/40 text-ink">
+                            <span className="font-semibold text-brand-mint-text">Outcome:</span>{' '}
+                            <span className="text-ink-2 font-medium">{cert.outcome}</span>
+                          </div>
+                        )}
                       </div>
+                    ) : (
+                      <>
+                        {cert.description && (
+                          <p className="text-xs text-ink-2 leading-relaxed line-clamp-3">
+                            {cert.description}
+                          </p>
+                        )}
+
+                        {cert.skills && cert.skills.length > 0 && (
+                          <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                            {cert.skills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="text-[11px] font-medium bg-paper text-ink-2 px-2 py-0.5 rounded-[4px] border border-rule"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
 

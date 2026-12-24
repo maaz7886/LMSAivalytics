@@ -265,7 +265,7 @@ export const LearnerCourseView: React.FC = () => {
             <Award className="w-4 h-4 text-brand-mint-text" />
             <h4 className="text-xs font-semibold text-ink">4 professional certifications</h4>
             <p className="text-xs text-muted leading-relaxed">
-              Earn verified proof-of-work in AI Foundations, Multi-Agent Systems, AI-Native PM, and Capstone Honors.
+              Earn verified proof-of-work in AI Foundations, Multi-Agent Systems, AI-Native PM Delivery, and AI-Native Product Management.
             </p>
           </div>
 

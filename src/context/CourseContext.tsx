@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Course, CurriculumModule, CourseSubmodule } from '@/types';
 import {
   flagshipCourse,
@@ -10,6 +10,7 @@ import {
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { toYouTubeEmbedUrl } from '@/lib/videoUtils';
+import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface AdminAddModuleParams {
   courseId?: string;
@@ -33,6 +34,7 @@ interface AdminAddSubmoduleParams {
   description: string;
   duration?: string;
   videoUrl?: string;
+  notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   takeaways?: string[];
 }
@@ -43,6 +45,7 @@ interface AdminEditSubmoduleParams {
   description: string;
   duration?: string;
   videoUrl?: string;
+  notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   takeaways?: string[];
 }
@@ -107,29 +110,61 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, []);
 
-  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
+  const [lessonProgress, setLessonProgress] = useState<{ ownerId: string | null; ids: string[] }>({
+    ownerId: null,
+    ids: [],
+  });
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const userLessonKey = user?.id ? `aivalytics_lms_completed_lessons_${user.id}` : null;
+  const userId = user?.id;
+  const activeUserIdRef = useRef<string | undefined>(userId);
+  activeUserIdRef.current = userId;
+  const userLessonKey = userId ? `aivalytics_lms_completed_lessons_${userId}` : null;
 
-  // Sync to localStorage
+  const completedLessonIds = useMemo(
+    () => (userId && lessonProgress.ownerId === userId ? lessonProgress.ids : []),
+    [userId, lessonProgress]
+  );
+
+  // Hydrate per-user completed lessons atomically when active user changes
+  useEffect(() => {
+    if (!userId || !userLessonKey || typeof window === 'undefined') {
+      setLessonProgress({ ownerId: null, ids: [] });
+      return;
+    }
+
+    let cachedIds: string[] = [];
+    try {
+      const stored = localStorage.getItem(userLessonKey);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) cachedIds = parsed;
+      }
+    } catch {
+      // Ignore cache read error
+    }
+    setLessonProgress({ ownerId: userId, ids: cachedIds });
+  }, [userId, userLessonKey]);
+
+  // Persist modules and per-user lesson progress only when ownerId matches the active user
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(MODULES_STORAGE_KEY, JSON.stringify(modules));
-        if (userLessonKey) {
-          localStorage.setItem(userLessonKey, JSON.stringify(completedLessonIds));
+        if (userId && userLessonKey && lessonProgress.ownerId === userId) {
+          localStorage.setItem(userLessonKey, JSON.stringify(lessonProgress.ids));
         }
       } catch (err) {
         console.error('Failed to cache course state:', err);
       }
     }
-  }, [modules, completedLessonIds, userLessonKey]);
+  }, [modules, lessonProgress, userId, userLessonKey]);
 
-  // Fetch course, modules, lessons and user progress from Supabase Postgres
+  // Fetch course, modules, lessons and user progress in parallel from Supabase Postgres
   const fetchCourseDataFromDb = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    const targetUserId = userId;
+    if (!isSupabaseConfigured || !targetUserId) {
       setIsLoading(false);
       return;
     }
@@ -137,37 +172,46 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       setIsLoading(true);
 
-      // 1. Fetch Course with modules and lessons
-      const { data: courseRows, error: courseErr } = await supabase
-        .from('Course')
-        .select(`
-          id,
-          code,
-          title,
-          description,
-          category,
-          modules:CourseModule (
-            id,
-            title,
-            subtitle,
-            weeks,
-            certificationName,
-            order,
-            courseId,
-            lessons:Lesson (
+      const [{ data: courseRows, error: courseErr }, { data: progressData, error: progErr }] =
+        await Promise.all([
+          supabase
+            .from('Course')
+            .select(`
               id,
+              code,
               title,
               description,
-              order,
-              durationMin,
-              videoUrl,
-              type,
-              moduleId
-            )
-          )
-        `)
-        .eq('code', 'AINPM-101')
-        .maybeSingle();
+              category,
+              modules:CourseModule (
+                id,
+                title,
+                subtitle,
+                weeks,
+                certificationName,
+                order,
+                courseId,
+                lessons:Lesson (
+                  id,
+                  title,
+                  description,
+                  order,
+                  durationMin,
+                  videoUrl,
+                  notesUrl,
+                  type,
+                  moduleId
+                )
+              )
+            `)
+            .eq('code', 'AINPM-101')
+            .maybeSingle(),
+          supabase
+            .from('UserLessonProgress')
+            .select('lessonId, completed')
+            .eq('userId', targetUserId),
+        ]);
+
+      if (activeUserIdRef.current !== targetUserId) return;
 
       if (courseErr) {
         console.warn('Supabase course fetch notice:', courseErr.message);
@@ -184,12 +228,17 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               description: l.description || '',
               duration: `${l.durationMin || 45}m`,
               videoUrl: (l.videoUrl && toYouTubeEmbedUrl(l.videoUrl)) || l.videoUrl || 'https://example.com/videos/module-1-lesson',
+              notesUrl: l.notesUrl || undefined,
               type: l.type || 'video',
-              isCompleted: false, // Computed below with user progress
+              isCompleted: false,
               order: l.order || lIdx + 1,
               takeaways: ['Key framework application & execution best practices.'],
               resources: [
-                { name: `${l.title.replace(/\s+/g, '_')}_Study_Guide.pdf`, url: '#', size: '1.8 MB' },
+                {
+                  name: `${l.title.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+                  url: l.notesUrl || '',
+                  size: l.notesUrl ? 'Google Drive notes' : '1.8 MB',
+                },
               ],
             }));
 
@@ -210,51 +259,41 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setModules(sortedModules);
       }
 
-      // 2. Fetch UserLessonProgress if user is logged in
-      if (user?.id) {
-        const { data: progressData, error: progErr } = await supabase
-          .from('UserLessonProgress')
-          .select('lessonId, completed')
-          .eq('userId', user.id);
-
-        if (!progErr && progressData) {
-          const completedIds = progressData
-            .filter((p: any) => p.completed)
-            .map((p: any) => p.lessonId);
-          setCompletedLessonIds(completedIds);
-        } else {
-          setCompletedLessonIds([]);
-        }
-      } else {
-        setCompletedLessonIds([]);
+      if (!progErr && progressData && activeUserIdRef.current === targetUserId) {
+        const completedIds = progressData
+          .filter((p: any) => p.completed)
+          .map((p: any) => p.lessonId);
+        setLessonProgress({ ownerId: targetUserId, ids: completedIds });
       }
     } catch (err) {
       console.error('Failed to sync course data from DB:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
-  // Realtime subscription for CourseModule and Lesson changes
+  // Realtime subscription for CourseModule and Lesson changes (debounced)
   useEffect(() => {
     fetchCourseDataFromDb();
 
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured || !userId) return;
 
+    const debouncedRefresh = createDebouncedTrigger(fetchCourseDataFromDb, 450);
     const channel = supabase
       .channel('realtime:curriculum')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'CourseModule' }, () => {
-        fetchCourseDataFromDb();
+        debouncedRefresh.trigger();
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'Lesson' }, () => {
-        fetchCourseDataFromDb();
+        debouncedRefresh.trigger();
       })
       .subscribe();
 
     return () => {
+      debouncedRefresh.cancel();
       supabase.removeChannel(channel);
     };
-  }, [fetchCourseDataFromDb]);
+  }, [fetchCourseDataFromDb, userId]);
 
   // Derived metrics
   const allSubmodules = useMemo(() => modules.flatMap((m) => m.submodules), [modules]);
@@ -300,20 +339,26 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Learner Action: Toggle lesson completion with DB persistence
   const toggleLessonComplete = async (lessonId: string) => {
+    if (!user?.id) return;
+    const targetUserId = user.id;
     const isCurrentlyDone = completedLessonIds.includes(lessonId);
     const nextCompleted = !isCurrentlyDone;
 
-    // 1. Optimistic update
-    setCompletedLessonIds((prev) =>
-      isCurrentlyDone ? prev.filter((id) => id !== lessonId) : [...prev, lessonId]
-    );
+    // 1. Optimistic update scoped to current owner
+    setLessonProgress((prev) => {
+      const currentIds = prev.ownerId === targetUserId ? prev.ids : [];
+      const nextIds = currentIds.includes(lessonId)
+        ? currentIds.filter((id) => id !== lessonId)
+        : [...currentIds, lessonId];
+      return { ownerId: targetUserId, ids: nextIds };
+    });
 
     // 2. Persist to UserLessonProgress in Supabase
-    if (isSupabaseConfigured && user?.id) {
+    if (isSupabaseConfigured) {
       try {
         await supabase.from('UserLessonProgress').upsert(
           {
-            userId: user.id,
+            userId: targetUserId,
             lessonId,
             completed: nextCompleted,
             completedAt: nextCompleted ? new Date().toISOString() : null,
@@ -446,6 +491,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description,
     duration = '45m',
     videoUrl,
+    notesUrl,
     type = 'video',
     takeaways = [],
   }: AdminAddSubmoduleParams): Promise<CourseSubmodule> => {
@@ -457,6 +503,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const normalizedVideoUrl = videoUrl?.trim()
       ? toYouTubeEmbedUrl(videoUrl.trim()) || videoUrl.trim()
       : '';
+    const cleanedNotesUrl = notesUrl?.trim() || undefined;
 
     const newSubmodule: CourseSubmodule = {
       id: tempId,
@@ -466,15 +513,21 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       description: description.trim(),
       duration: `${durationMin}m`,
       videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
+      notesUrl: cleanedNotesUrl,
       type,
       isCompleted: false,
       order: currentSubCount,
       takeaways: takeaways.length > 0 ? takeaways : ['Key framework application & execution best practices.'],
       resources: [
-        { name: `${title.replace(/\s+/g, '_')}_Study_Guide.pdf`, url: '#', size: '1.8 MB' },
+        {
+          name: `${title.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+          url: cleanedNotesUrl || '',
+          size: cleanedNotesUrl ? 'Google Drive notes' : '1.8 MB',
+        },
       ],
     };
 
+    const previousModules = modules;
     setModules((prev) =>
       prev.map((m) => {
         if (m.id !== moduleId) return m;
@@ -486,40 +539,46 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
 
     if (isSupabaseConfigured) {
-      try {
-        const { data: dbLesson, error } = await supabase
-          .from('Lesson')
-          .insert({
-            moduleId,
-            title: title.trim(),
-            description: description.trim(),
-            durationMin,
-            videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
-            type,
-            order: currentSubCount,
-          })
-          .select()
-          .single();
+      const generatedId =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : tempId;
 
-        if (!error && dbLesson) {
-          const persisted: CourseSubmodule = {
-            ...newSubmodule,
-            id: dbLesson.id,
-          };
-          setModules((prev) =>
-            prev.map((m) => {
-              if (m.id !== moduleId) return m;
-              return {
-                ...m,
-                submodules: m.submodules.map((s) => (s.id === tempId ? persisted : s)),
-              };
-            })
-          );
-          return persisted;
-        }
-      } catch (err) {
-        console.error('Error inserting Lesson to DB:', err);
+      const { data: dbLesson, error } = await supabase
+        .from('Lesson')
+        .insert({
+          id: generatedId,
+          moduleId,
+          title: title.trim(),
+          description: description.trim(),
+          durationMin,
+          videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
+          notesUrl: cleanedNotesUrl || null,
+          type,
+          order: currentSubCount,
+        })
+        .select()
+        .single();
+
+      if (error || !dbLesson) {
+        setModules(previousModules);
+        throw new Error(error?.message || 'Failed to save lecture to database.');
       }
+
+      const persisted: CourseSubmodule = {
+        ...newSubmodule,
+        id: dbLesson.id,
+      };
+      setModules((prev) =>
+        prev.map((m) => {
+          if (m.id !== moduleId) return m;
+          return {
+            ...m,
+            submodules: m.submodules.map((s) => (s.id === tempId ? persisted : s)),
+          };
+        })
+      );
+      return persisted;
     }
 
     return newSubmodule;
@@ -532,6 +591,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description,
     duration,
     videoUrl,
+    notesUrl,
     type,
     takeaways,
   }: AdminEditSubmoduleParams) => {
@@ -540,7 +600,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       videoUrl !== undefined
         ? (videoUrl.trim() ? toYouTubeEmbedUrl(videoUrl.trim()) || videoUrl.trim() : '')
         : undefined;
+    const cleanedNotesUrl = notesUrl !== undefined ? notesUrl.trim() || undefined : undefined;
 
+    const previousModules = modules;
     setModules((prev) =>
       prev.map((m) => {
         const hasSub = m.submodules.some((s) => s.id === submoduleId);
@@ -550,14 +612,24 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ...m,
           submodules: m.submodules.map((s) => {
             if (s.id !== submoduleId) return s;
+            const nextNotesUrl = notesUrl !== undefined ? cleanedNotesUrl : s.notesUrl;
+            const nextTitle = title.trim();
             return {
               ...s,
-              title: title.trim(),
+              title: nextTitle,
               description: description.trim(),
               duration: duration ? duration.trim() : s.duration,
               videoUrl: normalizedVideoUrl !== undefined ? normalizedVideoUrl : s.videoUrl,
+              notesUrl: nextNotesUrl,
               type: type || s.type,
               takeaways: takeaways || s.takeaways,
+              resources: [
+                {
+                  name: `${nextTitle.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+                  url: nextNotesUrl || '',
+                  size: nextNotesUrl ? 'Google Drive notes' : '1.8 MB',
+                },
+              ],
             };
           }),
         };
@@ -565,18 +637,19 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
 
     if (isSupabaseConfigured) {
-      try {
-        const updatePayload: Record<string, any> = {
-          title: title.trim(),
-          description: description.trim(),
-        };
-        if (durationMin !== undefined) updatePayload.durationMin = durationMin;
-        if (normalizedVideoUrl !== undefined) updatePayload.videoUrl = normalizedVideoUrl;
-        if (type !== undefined) updatePayload.type = type;
+      const updatePayload: Record<string, any> = {
+        title: title.trim(),
+        description: description.trim(),
+      };
+      if (durationMin !== undefined) updatePayload.durationMin = durationMin;
+      if (normalizedVideoUrl !== undefined) updatePayload.videoUrl = normalizedVideoUrl;
+      if (notesUrl !== undefined) updatePayload.notesUrl = cleanedNotesUrl || null;
+      if (type !== undefined) updatePayload.type = type;
 
-        await supabase.from('Lesson').update(updatePayload).eq('id', submoduleId);
-      } catch (err) {
-        console.error('Error updating Lesson in DB:', err);
+      const { error } = await supabase.from('Lesson').update(updatePayload).eq('id', submoduleId);
+      if (error) {
+        setModules(previousModules);
+        throw new Error(error.message || 'Failed to update lecture in database.');
       }
     }
   };

@@ -112,6 +112,19 @@ export function isSafeUrl(url: string | null | undefined): boolean {
 }
 
 /**
+ * Checks whether a string is a valid external http:// or https:// URL.
+ */
+export function isHttpUrl(url: string | null | undefined): boolean {
+  if (!url || typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Analyzes any video URL and generates an embeddable URL.
  */
 export function getVideoEmbedInfo(url: string | null | undefined): VideoEmbedInfo {

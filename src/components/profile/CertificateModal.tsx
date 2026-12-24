@@ -138,6 +138,11 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({
                 <h2 className="text-base sm:text-xl font-semibold text-ink mx-auto">
                   {certificate.title}
                 </h2>
+                {certificate.certificationLabel && (
+                  <p className="text-xs font-medium text-ink-2 mt-0.5">
+                    {certificate.certificationLabel}
+                  </p>
+                )}
                 <p className="text-xs font-semibold text-brand-mint-text mt-0.5">
                   {certificate.grade || 'Passed with Distinction'}
                 </p>

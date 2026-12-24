@@ -8,6 +8,7 @@ import {
   SupportTicket,
   CertificateItem,
 } from '@/types';
+import { buildCertification04Item } from '@/data/certificatesData';
 
 export const mockUser: User = {
   id: 'usr_01',
@@ -264,10 +265,10 @@ export const mockCertificates: CertificateItem[] = [
   {
     id: 'cert_1',
     title: 'AI Foundations Certified',
-    issueDate: 'Aug 25, 2026',
-    credentialId: 'AIV-2026-AIF-98214',
-    status: 'Issued',
-    grade: '96% (Distinction)',
+    issueDate: 'Target: Month 1',
+    credentialId: 'AIV-2026-AIF-PENDING',
+    status: 'Pending',
+    grade: 'In Progress',
     program: 'AI-Native Project Management Program',
     issuer: 'AIvalytics Academic Senate & Founder Office',
     description: 'Verified mastery in modern LLM reasoning, tokens, context windows, CTID & CO-STAR frameworks, SOP engineering, and single-agent architecture.',
@@ -297,16 +298,10 @@ export const mockCertificates: CertificateItem[] = [
     description: 'End-to-end execution of AI-native GTM project plans, Work Breakdown Structures (WBS) for autonomous agent teams, and organizational AI risk governance.',
     skills: ['Autonomous GTM', 'WBS for Agent Teams', 'Tiered Autonomy', 'AI Quality Validation', 'Executive Leadership'],
   },
-  {
-    id: 'cert_4',
-    title: 'Enterprise AI Production & Capstone Honors Certified',
+  buildCertification04Item({
+    issued: false,
+    credentialId: 'AIV-2026-PM-PENDING',
     issueDate: 'Target: Dec 2026',
-    credentialId: 'AIV-2026-HON-PENDING',
-    status: 'Pending',
-    grade: 'Full Program Honors Pending',
-    program: 'AI-Native Project Management Program',
-    issuer: 'AIvalytics Executive Senate & Industry Board',
-    description: 'Comprehensive mastery certification awarded upon completing all core modules, live production deployments, and final executive capstone defense.',
-    skills: ['Production AI Systems', 'LLM Evaluation', 'Cross-Module Architecture', 'Executive Delivery', 'AI Governance'],
-  },
+    grade: 'Certification 04 · Pending',
+  }),
 ];

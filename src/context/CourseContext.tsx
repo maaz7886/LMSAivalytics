@@ -10,6 +10,7 @@ import {
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { toYouTubeEmbedUrl } from '@/lib/videoUtils';
+import { parseVideoUrl } from '@/lib/video-parser';
 import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface AdminAddModuleParams {
@@ -34,6 +35,9 @@ interface AdminAddSubmoduleParams {
   description: string;
   duration?: string;
   videoUrl?: string;
+  videoProvider?: 'youtube' | 'bunny';
+  bunnyLibraryId?: string;
+  bunnyVideoId?: string;
   notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   takeaways?: string[];
@@ -45,6 +49,9 @@ interface AdminEditSubmoduleParams {
   description: string;
   duration?: string;
   videoUrl?: string;
+  videoProvider?: 'youtube' | 'bunny';
+  bunnyLibraryId?: string;
+  bunnyVideoId?: string;
   notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   takeaways?: string[];
@@ -98,7 +105,13 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               ...m,
               submodules: (m.submodules || []).map((s: CourseSubmodule) => ({
                 ...s,
-                videoUrl: s.videoUrl ? (toYouTubeEmbedUrl(s.videoUrl) || s.videoUrl) : s.videoUrl,
+                videoProvider: s.videoProvider === 'bunny' ? ('bunny' as const) : ('youtube' as const),
+                videoUrl:
+                  s.videoProvider === 'bunny'
+                    ? undefined
+                    : s.videoUrl
+                    ? toYouTubeEmbedUrl(s.videoUrl) || s.videoUrl
+                    : s.videoUrl,
               })),
             }));
             setModules(sanitized);
@@ -197,6 +210,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   order,
                   durationMin,
                   videoUrl,
+                  video_provider,
+                  bunny_library_id,
+                  bunny_video_id,
                   notesUrl,
                   type,
                   moduleId
@@ -220,27 +236,39 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           .sort((a, b) => a.order - b.order)
           .map((m, idx) => {
             const sortedLessons = (m.lessons || []).sort((a: any, b: any) => a.order - b.order);
-            const submodules: CourseSubmodule[] = sortedLessons.map((l: any, lIdx: number) => ({
-              id: l.id,
-              moduleId: m.id,
-              subpartCode: `${m.order || idx + 1}.${l.order || lIdx + 1}`,
-              title: l.title,
-              description: l.description || '',
-              duration: `${l.durationMin || 45}m`,
-              videoUrl: (l.videoUrl && toYouTubeEmbedUrl(l.videoUrl)) || l.videoUrl || 'https://example.com/videos/module-1-lesson',
-              notesUrl: l.notesUrl || undefined,
-              type: l.type || 'video',
-              isCompleted: false,
-              order: l.order || lIdx + 1,
-              takeaways: ['Key framework application & execution best practices.'],
-              resources: [
-                {
-                  name: `${l.title.replace(/\s+/g, '_')}_Study_Guide.pdf`,
-                  url: l.notesUrl || '',
-                  size: l.notesUrl ? 'Google Drive notes' : '1.8 MB',
-                },
-              ],
-            }));
+            const submodules: CourseSubmodule[] = sortedLessons.map((l: any, lIdx: number) => {
+              const provider: 'youtube' | 'bunny' =
+                l.video_provider === 'bunny' ? 'bunny' : 'youtube';
+              return {
+                id: l.id,
+                moduleId: m.id,
+                subpartCode: `${m.order || idx + 1}.${l.order || lIdx + 1}`,
+                title: l.title,
+                description: l.description || '',
+                duration: `${l.durationMin || 45}m`,
+                videoProvider: provider,
+                bunnyLibraryId: l.bunny_library_id || undefined,
+                bunnyVideoId: l.bunny_video_id || undefined,
+                videoUrl:
+                  provider === 'bunny'
+                    ? undefined
+                    : (l.videoUrl && toYouTubeEmbedUrl(l.videoUrl)) ||
+                      l.videoUrl ||
+                      'https://example.com/videos/module-1-lesson',
+                notesUrl: l.notesUrl || undefined,
+                type: l.type || 'video',
+                isCompleted: false,
+                order: l.order || lIdx + 1,
+                takeaways: ['Key framework application & execution best practices.'],
+                resources: [
+                  {
+                    name: `${l.title.replace(/\s+/g, '_')}_Study_Guide.pdf`,
+                    url: l.notesUrl || '',
+                    size: l.notesUrl ? 'Google Drive notes' : '1.8 MB',
+                  },
+                ],
+              };
+            });
 
             return {
               id: m.id,
@@ -491,6 +519,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description,
     duration = '45m',
     videoUrl,
+    videoProvider,
+    bunnyLibraryId,
+    bunnyVideoId,
     notesUrl,
     type = 'video',
     takeaways = [],
@@ -500,9 +531,34 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const currentSubCount = (targetModule?.submodules.length || 0) + 1;
     const tempId = `sub_${Date.now()}`;
     const durationMin = parseInt(duration) || 45;
-    const normalizedVideoUrl = videoUrl?.trim()
-      ? toYouTubeEmbedUrl(videoUrl.trim()) || videoUrl.trim()
-      : '';
+    const trimmedVideoInput = videoUrl?.trim() || '';
+    const parsedVideo = trimmedVideoInput ? parseVideoUrl(trimmedVideoInput) : null;
+
+    let resolvedProvider: 'youtube' | 'bunny' = 'youtube';
+    let resolvedBunnyLibraryId: string | undefined;
+    let resolvedBunnyVideoId: string | undefined;
+    let normalizedVideoUrl: string | undefined;
+
+    if (videoProvider === 'bunny' && bunnyLibraryId && bunnyVideoId) {
+      resolvedProvider = 'bunny';
+      resolvedBunnyLibraryId = bunnyLibraryId.trim();
+      resolvedBunnyVideoId = bunnyVideoId.trim();
+      normalizedVideoUrl = undefined;
+    } else if (parsedVideo?.provider === 'bunny') {
+      resolvedProvider = 'bunny';
+      resolvedBunnyLibraryId = parsedVideo.libraryId;
+      resolvedBunnyVideoId = parsedVideo.videoId;
+      // Never store a pre-signed Bunny URL in the database
+      normalizedVideoUrl = undefined;
+    } else if (parsedVideo?.provider === 'youtube') {
+      resolvedProvider = 'youtube';
+      normalizedVideoUrl =
+        toYouTubeEmbedUrl(trimmedVideoInput) || `https://www.youtube.com/embed/${parsedVideo.videoId}`;
+    } else {
+      resolvedProvider = 'youtube';
+      normalizedVideoUrl = trimmedVideoInput || 'https://example.com/videos/lecture-placeholder';
+    }
+
     const cleanedNotesUrl = notesUrl?.trim() || undefined;
 
     const newSubmodule: CourseSubmodule = {
@@ -512,7 +568,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       title: title.trim(),
       description: description.trim(),
       duration: `${durationMin}m`,
-      videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
+      videoProvider: resolvedProvider,
+      bunnyLibraryId: resolvedBunnyLibraryId,
+      bunnyVideoId: resolvedBunnyVideoId,
+      videoUrl: normalizedVideoUrl,
       notesUrl: cleanedNotesUrl,
       type,
       isCompleted: false,
@@ -552,7 +611,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           title: title.trim(),
           description: description.trim(),
           durationMin,
-          videoUrl: normalizedVideoUrl || 'https://example.com/videos/lecture-placeholder',
+          videoUrl: normalizedVideoUrl || null,
+          video_provider: resolvedProvider,
+          bunny_library_id: resolvedBunnyLibraryId || null,
+          bunny_video_id: resolvedBunnyVideoId || null,
           notesUrl: cleanedNotesUrl || null,
           type,
           order: currentSubCount,
@@ -591,15 +653,51 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description,
     duration,
     videoUrl,
+    videoProvider,
+    bunnyLibraryId,
+    bunnyVideoId,
     notesUrl,
     type,
     takeaways,
   }: AdminEditSubmoduleParams) => {
     const durationMin = duration ? parseInt(duration) || 45 : undefined;
-    const normalizedVideoUrl =
-      videoUrl !== undefined
-        ? (videoUrl.trim() ? toYouTubeEmbedUrl(videoUrl.trim()) || videoUrl.trim() : '')
-        : undefined;
+    const hasVideoChange =
+      videoUrl !== undefined || videoProvider !== undefined || bunnyLibraryId !== undefined || bunnyVideoId !== undefined;
+
+    let nextProvider: 'youtube' | 'bunny' | undefined;
+    let nextBunnyLibraryId: string | null | undefined;
+    let nextBunnyVideoId: string | null | undefined;
+    let nextVideoUrl: string | null | undefined;
+
+    if (hasVideoChange) {
+      const trimmedVideoInput = videoUrl?.trim() || '';
+      const parsedVideo = trimmedVideoInput ? parseVideoUrl(trimmedVideoInput) : null;
+
+      if (videoProvider === 'bunny' && bunnyLibraryId && bunnyVideoId) {
+        nextProvider = 'bunny';
+        nextBunnyLibraryId = bunnyLibraryId.trim();
+        nextBunnyVideoId = bunnyVideoId.trim();
+        nextVideoUrl = null;
+      } else if (parsedVideo?.provider === 'bunny') {
+        nextProvider = 'bunny';
+        nextBunnyLibraryId = parsedVideo.libraryId;
+        nextBunnyVideoId = parsedVideo.videoId;
+        // Never store a pre-signed Bunny URL in the database
+        nextVideoUrl = null;
+      } else if (parsedVideo?.provider === 'youtube') {
+        nextProvider = 'youtube';
+        nextBunnyLibraryId = null;
+        nextBunnyVideoId = null;
+        nextVideoUrl =
+          toYouTubeEmbedUrl(trimmedVideoInput) || `https://www.youtube.com/embed/${parsedVideo.videoId}`;
+      } else {
+        nextProvider = 'youtube';
+        nextBunnyLibraryId = null;
+        nextBunnyVideoId = null;
+        nextVideoUrl = trimmedVideoInput || null;
+      }
+    }
+
     const cleanedNotesUrl = notesUrl !== undefined ? notesUrl.trim() || undefined : undefined;
 
     const previousModules = modules;
@@ -619,7 +717,12 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               title: nextTitle,
               description: description.trim(),
               duration: duration ? duration.trim() : s.duration,
-              videoUrl: normalizedVideoUrl !== undefined ? normalizedVideoUrl : s.videoUrl,
+              videoProvider: nextProvider !== undefined ? nextProvider : s.videoProvider,
+              bunnyLibraryId:
+                nextBunnyLibraryId !== undefined ? nextBunnyLibraryId || undefined : s.bunnyLibraryId,
+              bunnyVideoId:
+                nextBunnyVideoId !== undefined ? nextBunnyVideoId || undefined : s.bunnyVideoId,
+              videoUrl: nextVideoUrl !== undefined ? nextVideoUrl || undefined : s.videoUrl,
               notesUrl: nextNotesUrl,
               type: type || s.type,
               takeaways: takeaways || s.takeaways,
@@ -642,7 +745,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         description: description.trim(),
       };
       if (durationMin !== undefined) updatePayload.durationMin = durationMin;
-      if (normalizedVideoUrl !== undefined) updatePayload.videoUrl = normalizedVideoUrl;
+      if (nextVideoUrl !== undefined) updatePayload.videoUrl = nextVideoUrl;
+      if (nextProvider !== undefined) updatePayload.video_provider = nextProvider;
+      if (nextBunnyLibraryId !== undefined) updatePayload.bunny_library_id = nextBunnyLibraryId;
+      if (nextBunnyVideoId !== undefined) updatePayload.bunny_video_id = nextBunnyVideoId;
       if (notesUrl !== undefined) updatePayload.notesUrl = cleanedNotesUrl || null;
       if (type !== undefined) updatePayload.type = type;
 

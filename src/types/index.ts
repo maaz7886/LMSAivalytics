@@ -66,6 +66,9 @@ export interface CourseSubmodule {
   description: string;
   duration: string; // e.g. '45m'
   videoUrl?: string;
+  videoProvider?: 'youtube' | 'bunny';
+  bunnyLibraryId?: string;
+  bunnyVideoId?: string;
   notesUrl?: string;
   type?: 'video' | 'interactive' | 'challenge' | 'reading';
   isCompleted?: boolean;

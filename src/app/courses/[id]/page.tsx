@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { useCourses } from '@/context/CourseContext';
 import { getVideoEmbedInfo, isHttpUrl } from '@/lib/videoUtils';
+import { LessonVideoPlayer } from '@/components/courses/LessonVideoPlayer';
 import {
   ArrowLeft,
   CheckCircle,
@@ -14,7 +15,6 @@ import {
   Check,
   Send,
   Video,
-  Edit2,
   ExternalLink,
 } from 'lucide-react';
 
@@ -62,7 +62,9 @@ export default function CourseDetailPage() {
     m.submodules.some((s) => s.id === currentLesson?.id)
   );
 
+  const isBunnyLesson = currentLesson?.videoProvider === 'bunny';
   const videoEmbedInfo = getVideoEmbedInfo(currentLesson?.videoUrl);
+  const showPlayerMetaBar = isBunnyLesson || videoEmbedInfo.isValid;
   const isCompleted = currentLesson ? isLessonCompleted(currentLesson.id) : false;
 
   const handleToggleComplete = () => {
@@ -145,85 +147,29 @@ export default function CourseDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
             <div className="space-y-2.5">
-              <div className="bg-brand-dark rounded-[var(--radius-card)] aspect-video w-full overflow-hidden relative border border-rule text-brand-dark-ink flex flex-col justify-between">
-                {videoEmbedInfo.isValid ? (
-                  videoEmbedInfo.provider === 'direct' ? (
-                    <video
-                      key={videoEmbedInfo.embedUrl}
-                      src={videoEmbedInfo.embedUrl}
-                      controls
-                      preload="metadata"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <iframe
-                      key={videoEmbedInfo.embedUrl}
-                      src={`${videoEmbedInfo.embedUrl}${
-                        videoEmbedInfo.embedUrl.includes('?') ? '&' : '?'
-                      }rel=0&modestbranding=1&enablejsapi=1`}
-                      title={currentLesson?.title || 'Lesson Video'}
-                      className="w-full h-full border-0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
-                  )
-                ) : (
-                  <div className="p-6 h-full flex flex-col justify-between">
-                    <div className="flex items-center justify-between text-xs text-brand-dark-ink/80 gap-3">
-                      <span className="bg-brand-dark-soft px-3 py-1 rounded-full font-medium truncate">
-                        Part {currentLesson?.subpartCode}: {currentLesson?.title}
-                      </span>
-                      <span className="bg-brand-mint/20 text-brand-mint px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 num">
-                        {currentLesson?.duration || '45m'}
-                      </span>
-                    </div>
+              <LessonVideoPlayer
+                lessonId={currentLesson?.id || ''}
+                title={currentLesson?.title || 'Lesson Video'}
+                subpartCode={currentLesson?.subpartCode}
+                moduleNumber={currentParentModule?.moduleNumber || 1}
+                duration={currentLesson?.duration || '45m'}
+                videoProvider={currentLesson?.videoProvider}
+                videoUrl={currentLesson?.videoUrl}
+                bunnyLibraryId={currentLesson?.bunnyLibraryId}
+                bunnyVideoId={currentLesson?.bunnyVideoId}
+                isCompleted={isCompleted}
+                onToggleComplete={handleToggleComplete}
+                onOpenCurriculumEditor={() => router.push('/courses')}
+              />
 
-                    <div className="flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3 my-auto">
-                      <div className="w-12 h-12 rounded-[var(--radius-card)] bg-brand-dark-soft flex items-center justify-center text-brand-mint">
-                        <Video className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <h3 className="text-base font-semibold text-brand-dark-ink">
-                          Lecture stream in production
-                        </h3>
-                        <p className="text-xs text-brand-dark-ink/70 leading-relaxed">
-                          This syllabus unit does not have a video stream linked yet. Faculty can add a video URL in the curriculum manager.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => router.push('/courses')}
-                        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-dark-soft hover:bg-brand-mint/20 text-brand-dark-ink border border-brand-dark-ink/20 transition-colors cursor-pointer"
-                      >
-                        <Edit2 className="w-3.5 h-3.5 text-brand-mint" />
-                        <span>Curriculum editor</span>
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-brand-dark-ink/70">
-                      <span className="num">Module {currentParentModule?.moduleNumber || 1}, {currentLesson?.duration || '45m'}</span>
-                      <button
-                        type="button"
-                        onClick={handleToggleComplete}
-                        className={`text-xs px-3 py-1 rounded-[6px] transition-colors cursor-pointer ${
-                          isCompleted
-                            ? 'bg-brand-mint text-brand-dark font-semibold'
-                            : 'bg-brand-dark-soft hover:bg-brand-mint/20 text-brand-dark-ink'
-                        }`}
-                      >
-                        {isCompleted ? 'Completed' : 'Mark complete'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {videoEmbedInfo.isValid && (
+              {showPlayerMetaBar && (
                 <div className="bg-surface rounded-[var(--radius-control)] border border-rule px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-mint-light text-brand-mint-text">
                       <Video className="w-3.5 h-3.5" />
-                      {videoEmbedInfo.provider === 'youtube'
+                      {isBunnyLesson
+                        ? 'Bunny Stream'
+                        : videoEmbedInfo.provider === 'youtube'
                         ? 'YouTube HD'
                         : videoEmbedInfo.provider}
                     </span>
@@ -233,17 +179,19 @@ export default function CourseDetailPage() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    {videoEmbedInfo.videoId && videoEmbedInfo.provider === 'youtube' && (
-                      <a
-                        href={`https://www.youtube.com/watch?v=${videoEmbedInfo.videoId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 hover:text-ink transition-colors"
-                      >
-                        <span>Open in YouTube</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
+                    {!isBunnyLesson &&
+                      videoEmbedInfo.videoId &&
+                      videoEmbedInfo.provider === 'youtube' && (
+                        <a
+                          href={`https://www.youtube.com/watch?v=${videoEmbedInfo.videoId}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 hover:text-ink transition-colors"
+                        >
+                          <span>Open in YouTube</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
 
                     <button
                       type="button"

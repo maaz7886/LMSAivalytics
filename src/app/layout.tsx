@@ -12,9 +12,6 @@ import { SupportTicketProvider } from '@/context/SupportTicketContext';
 import { PwaRegistrar } from '@/components/pwa/PwaRegistrar';
 
 import { CourseProvider } from '@/context/CourseContext';
-import { SituationRoomProvider } from '@/context/SituationRoomContext';
-import { WisprSimulationProvider } from '@/context/WisprSimulationContext';
-import { WisprWorkspaceProvider } from '@/context/WisprWorkspaceContext';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: '--font-plus-jakarta',
@@ -75,13 +72,7 @@ export default function RootLayout({
                   <NotificationProvider>
                     <AttendanceProvider>
                       <EnrollmentProvider>
-                        <SupportTicketProvider>
-                          <SituationRoomProvider>
-                            <WisprSimulationProvider>
-                              <WisprWorkspaceProvider>{children}</WisprWorkspaceProvider>
-                            </WisprSimulationProvider>
-                          </SituationRoomProvider>
-                        </SupportTicketProvider>
+                        <SupportTicketProvider>{children}</SupportTicketProvider>
                       </EnrollmentProvider>
                     </AttendanceProvider>
                   </NotificationProvider>

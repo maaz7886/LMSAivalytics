@@ -1,4 +1,4 @@
-# AIvalytics LMS (Learning Management System)
+## AIvalytics LMS (Learning Management System)
 
 A high-performance, responsive Learning Management System built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and architected for **Supabase (PostgreSQL, Auth, Edge Functions)** with deployment on **Vercel**.
 

@@ -73,7 +73,7 @@ export default function LoginPage() {
           <div>
             <Logo size="md" tone="light" />
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink mt-8 leading-snug">
-              AI-Native PM Portal
+              AI-Native Project Management Portal
             </h1>
             <p className="text-sm text-brand-dark-ink/75 mt-3 leading-relaxed">
               Access your cohort lectures, guided projects, attendance records, and milestone assessments in one workspace.

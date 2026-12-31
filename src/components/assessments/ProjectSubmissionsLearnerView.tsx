@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useProjectSubmissions } from '@/context/ProjectSubmissionsContext';
 import { ProjectSubpart, SubmittedFile } from '@/types';
@@ -20,7 +19,6 @@ import {
   CheckSquare,
   Square,
   ListTodo,
-  Sparkles,
 } from 'lucide-react';
 import { isSafeUrl } from '@/lib/videoUtils';
 import { resolveLocalFriendlyLabUrl } from '@/lib/supabase/client';
@@ -186,16 +184,6 @@ export const ProjectSubmissionsLearnerView: React.FC = () => {
             <p className="text-xs sm:text-sm text-brand-dark-ink/75 leading-relaxed">
               Complete each project&apos;s simulator lab, check off your milestone tasks, and share your project links or files for review.
             </p>
-            <div className="pt-2">
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-control)] bg-brand-mint hover:bg-brand-mint-hover text-brand-dark text-xs font-semibold transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Enter AIValytics Situation Room (Live PM Simulations)
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            </div>
           </div>
 
           <div className="frosted-glass-dark rounded-[var(--radius-card)] p-4 sm:p-5 flex items-center gap-4 shrink-0">

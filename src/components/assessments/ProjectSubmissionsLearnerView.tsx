@@ -20,6 +20,7 @@ import {
   CheckSquare,
   Square,
   ListTodo,
+  Sparkles,
 } from 'lucide-react';
 import { isSafeUrl } from '@/lib/videoUtils';
 import { resolveLocalFriendlyLabUrl } from '@/lib/supabase/client';

@@ -99,22 +99,26 @@ model Lesson {
   description String               @default("")
   order       Int
   durationMin Int                  @default(30)
-  videoUrl    String?
-  notesUrl    String?
-  type        String               @default("video") // "video" | "interactive" | "challenge" | "reading"
+  videoUrl       String?
+  videoProvider  String               @default("youtube") @map("video_provider") // "youtube" | "bunny"
+  bunnyLibraryId String?              @map("bunny_library_id")
+  bunnyVideoId   String?              @map("bunny_video_id")
+  notesUrl       String?
+  type           String               @default("video") // "video" | "interactive" | "challenge" | "reading"
 
   progress    UserLessonProgress[]
 }
 
 // Per-user lesson completion tracking (replaces global isCompleted on Lesson)
 model UserLessonProgress {
-  id          String    @id @default(uuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lessonId    String
-  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  completed   Boolean   @default(false)
-  completedAt DateTime?
+  id                  String    @id @default(uuid())
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId            String
+  lesson              Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completed           Boolean   @default(false)
+  completedAt         DateTime?
+  lastPositionSeconds Int       @default(0) @map("last_position_seconds")
 
   @@unique([userId, lessonId])
 }

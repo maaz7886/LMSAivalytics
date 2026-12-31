@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useCourses } from '@/context/CourseContext';
 import { CurriculumModule, CourseSubmodule } from '@/types';
 import { toYouTubeEmbedUrl, getVideoEmbedInfo, isYouTubeUrl, isHttpUrl } from '@/lib/videoUtils';
+import { parseVideoUrl, toCanonicalBunnyUrl } from '@/lib/video-parser';
 import Link from 'next/link';
 import {
   Layers,
@@ -170,8 +171,13 @@ export const AdminCurriculumView: React.FC = () => {
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
 
-    const embedUrl = newSubVideoUrl.trim()
-      ? toYouTubeEmbedUrl(newSubVideoUrl.trim()) || newSubVideoUrl.trim()
+    const trimmedVideo = newSubVideoUrl.trim();
+    const parsedVideo = trimmedVideo ? parseVideoUrl(trimmedVideo) : null;
+    const isBunnyVideo = parsedVideo?.provider === 'bunny';
+    const embedUrl = isBunnyVideo
+      ? undefined
+      : trimmedVideo
+      ? toYouTubeEmbedUrl(trimmedVideo) || trimmedVideo
       : '';
 
     try {
@@ -182,6 +188,9 @@ export const AdminCurriculumView: React.FC = () => {
         description: newSubDesc.trim(),
         duration: newSubDuration.trim() || '45m',
         videoUrl: embedUrl,
+        videoProvider: isBunnyVideo ? 'bunny' : 'youtube',
+        bunnyLibraryId: isBunnyVideo ? parsedVideo.libraryId : undefined,
+        bunnyVideoId: isBunnyVideo ? parsedVideo.videoId : undefined,
         notesUrl: trimmedNotesUrl,
         type: newSubType,
         takeaways: takeawaysArray,
@@ -203,9 +212,13 @@ export const AdminCurriculumView: React.FC = () => {
     setEditSubTitle(sub.title);
     setEditSubDesc(sub.description);
     setEditSubDuration(sub.duration);
-    // If it has a YouTube URL, ensure it is presented cleanly as embed URL
-    const embedUrl = sub.videoUrl ? toYouTubeEmbedUrl(sub.videoUrl) || sub.videoUrl : '';
-    setEditSubVideoUrl(embedUrl);
+    if (sub.videoProvider === 'bunny' && sub.bunnyLibraryId && sub.bunnyVideoId) {
+      setEditSubVideoUrl(toCanonicalBunnyUrl(sub.bunnyLibraryId, sub.bunnyVideoId));
+    } else {
+      // If it has a YouTube URL, ensure it is presented cleanly as embed URL
+      const embedUrl = sub.videoUrl ? toYouTubeEmbedUrl(sub.videoUrl) || sub.videoUrl : '';
+      setEditSubVideoUrl(embedUrl);
+    }
     setEditSubNotesUrl(sub.notesUrl || '');
     setEditSubType(sub.type || 'video');
     setEditSubTakeaways((sub.takeaways || []).join('\n'));
@@ -226,8 +239,13 @@ export const AdminCurriculumView: React.FC = () => {
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
 
-    const embedUrl = editSubVideoUrl.trim()
-      ? toYouTubeEmbedUrl(editSubVideoUrl.trim()) || editSubVideoUrl.trim()
+    const trimmedVideo = editSubVideoUrl.trim();
+    const parsedVideo = trimmedVideo ? parseVideoUrl(trimmedVideo) : null;
+    const isBunnyVideo = parsedVideo?.provider === 'bunny';
+    const embedUrl = isBunnyVideo
+      ? undefined
+      : trimmedVideo
+      ? toYouTubeEmbedUrl(trimmedVideo) || trimmedVideo
       : '';
 
     try {
@@ -238,6 +256,9 @@ export const AdminCurriculumView: React.FC = () => {
         description: editSubDesc.trim(),
         duration: editSubDuration.trim(),
         videoUrl: embedUrl,
+        videoProvider: isBunnyVideo ? 'bunny' : 'youtube',
+        bunnyLibraryId: isBunnyVideo ? parsedVideo.libraryId : undefined,
+        bunnyVideoId: isBunnyVideo ? parsedVideo.videoId : undefined,
         notesUrl: trimmedNotesUrl,
         type: editSubType,
         takeaways: takeawaysArray,
@@ -472,11 +493,21 @@ export const AdminCurriculumView: React.FC = () => {
                             {subpart.type}
                           </span>
                         )}
-                        {subpart.videoUrl && getVideoEmbedInfo(subpart.videoUrl).isValid && (
-                          <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-error-soft text-error">
+                        {subpart.videoProvider === 'bunny' && subpart.bunnyLibraryId && subpart.bunnyVideoId ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-brand-mint-light text-brand-mint-text">
                             <Video className="w-3 h-3" aria-hidden="true" />
-                            {getVideoEmbedInfo(subpart.videoUrl).provider === 'youtube' ? 'YouTube Embedded' : 'Video Linked'}
+                            Bunny Stream
                           </span>
+                        ) : (
+                          subpart.videoUrl &&
+                          getVideoEmbedInfo(subpart.videoUrl).isValid && (
+                            <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-error-soft text-error">
+                              <Video className="w-3 h-3" aria-hidden="true" />
+                              {getVideoEmbedInfo(subpart.videoUrl).provider === 'youtube'
+                                ? 'YouTube Embedded'
+                                : 'Video Linked'}
+                            </span>
+                          )
                         )}
                       </div>
 
@@ -867,7 +898,7 @@ export const AdminCurriculumView: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-ink-2 font-semibold">
-                    Video URL (YouTube, Vimeo, Loom)
+                    Video URL (YouTube or Bunny Stream)
                   </label>
                   {toYouTubeEmbedUrl(newSubVideoUrl) && newSubVideoUrl !== toYouTubeEmbedUrl(newSubVideoUrl) && (
                     <button
@@ -885,15 +916,26 @@ export const AdminCurriculumView: React.FC = () => {
                 </div>
                 <input
                   type="text"
-                  placeholder="e.g. https://youtu.be/_Xe2JAoMwIA or https://youtube.com/watch?v=..."
+                  placeholder="https://youtu.be/... or https://player.mediadelivery.net/embed/{libraryId}/{videoId}"
                   value={newSubVideoUrl}
                   onChange={(e) => setNewSubVideoUrl(e.target.value)}
                   onBlur={() => {
+                    const parsed = parseVideoUrl(newSubVideoUrl);
+                    if (parsed?.provider === 'bunny') {
+                      setNewSubVideoUrl(toCanonicalBunnyUrl(parsed.libraryId, parsed.videoId));
+                      return;
+                    }
                     const embed = toYouTubeEmbedUrl(newSubVideoUrl);
                     if (embed) setNewSubVideoUrl(embed);
                   }}
                   onPaste={(e) => {
                     const text = e.clipboardData.getData('text');
+                    const parsed = parseVideoUrl(text);
+                    if (parsed?.provider === 'bunny') {
+                      e.preventDefault();
+                      setNewSubVideoUrl(toCanonicalBunnyUrl(parsed.libraryId, parsed.videoId));
+                      return;
+                    }
                     const embed = toYouTubeEmbedUrl(text);
                     if (embed) {
                       e.preventDefault();
@@ -902,32 +944,56 @@ export const AdminCurriculumView: React.FC = () => {
                   }}
                   className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
-                {getVideoEmbedInfo(newSubVideoUrl).isValid ? (
-                  <div className="space-y-1 pt-1">
-                    <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1 rounded-[var(--radius-control)] border border-success/25">
-                      <span className="flex items-center gap-1 font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        Embed Link Created for Platform
-                      </span>
-                      <span className="text-xs text-success truncate max-w-[200px]">
-                        {getVideoEmbedInfo(newSubVideoUrl).embedUrl}
-                      </span>
-                    </div>
-                    <div className="rounded-[var(--radius-control)] overflow-hidden border border-rule bg-brand-dark aspect-video max-h-48 w-full mt-1.5">
-                      <iframe
-                        src={getVideoEmbedInfo(newSubVideoUrl).embedUrl}
-                        title="New Sub-module Video Preview"
-                        className="w-full h-full border-0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted">
-                    Paste any YouTube URL (watch, share, shorts) to automatically generate an embedded player for learners.
-                  </p>
-                )}
+                {(() => {
+                  const parsedNew = parseVideoUrl(newSubVideoUrl);
+                  if (parsedNew?.provider === 'bunny') {
+                    return (
+                      <div className="space-y-1 pt-1">
+                        <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1.5 rounded-[var(--radius-control)] border border-success/25">
+                          <span className="flex items-center gap-1 font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            Bunny Stream Detected
+                          </span>
+                          <span className="text-xs text-success truncate max-w-[210px]">
+                            Lib {parsedNew.libraryId} · {parsedNew.videoId}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted">
+                          Signed playback URLs are generated server-side automatically. Only Library ID and Video ID are saved (never pre-signed tokens).
+                        </p>
+                      </div>
+                    );
+                  }
+                  if (getVideoEmbedInfo(newSubVideoUrl).isValid) {
+                    return (
+                      <div className="space-y-1 pt-1">
+                        <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1 rounded-[var(--radius-control)] border border-success/25">
+                          <span className="flex items-center gap-1 font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            Embed Link Created for Platform
+                          </span>
+                          <span className="text-xs text-success truncate max-w-[200px]">
+                            {getVideoEmbedInfo(newSubVideoUrl).embedUrl}
+                          </span>
+                        </div>
+                        <div className="rounded-[var(--radius-control)] overflow-hidden border border-rule bg-brand-dark aspect-video max-h-48 w-full mt-1.5">
+                          <iframe
+                            src={getVideoEmbedInfo(newSubVideoUrl).embedUrl}
+                            title="New Sub-module Video Preview"
+                            className="w-full h-full border-0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      </div>
+                    );
+                  }
+                  return (
+                    <p className="text-xs text-muted">
+                      Paste a YouTube link or Bunny Stream embed/play link (`player.mediadelivery.net`).
+                    </p>
+                  );
+                })()}
               </div>
 
               <div className="space-y-1.5">
@@ -1079,7 +1145,7 @@ export const AdminCurriculumView: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-ink-2 font-semibold">
-                    Video URL (YouTube Embed / Stream)
+                    Video URL (YouTube or Bunny Stream)
                   </label>
                   {toYouTubeEmbedUrl(editSubVideoUrl) && editSubVideoUrl !== toYouTubeEmbedUrl(editSubVideoUrl) && (
                     <button
@@ -1097,15 +1163,27 @@ export const AdminCurriculumView: React.FC = () => {
                 </div>
                 <input
                   type="text"
-                  placeholder="e.g. https://youtu.be/_Xe2JAoMwIA or https://youtube.com/watch?v=..."
+                  placeholder="https://youtu.be/... or https://player.mediadelivery.net/embed/{libraryId}/{videoId}"
                   value={editSubVideoUrl}
                   onChange={(e) => setEditSubVideoUrl(e.target.value)}
                   onBlur={() => {
+                    const parsed = parseVideoUrl(editSubVideoUrl);
+                    if (parsed?.provider === 'bunny') {
+                      setEditSubVideoUrl(toCanonicalBunnyUrl(parsed.libraryId, parsed.videoId));
+                      return;
+                    }
                     const embed = toYouTubeEmbedUrl(editSubVideoUrl);
                     if (embed) setEditSubVideoUrl(embed);
                   }}
                   onPaste={(e) => {
                     const text = e.clipboardData.getData('text');
+                    const parsed = parseVideoUrl(text);
+                    if (parsed?.provider === 'bunny') {
+                      e.preventDefault();
+                      setEditSubVideoUrl(toCanonicalBunnyUrl(parsed.libraryId, parsed.videoId));
+                      showToast('Detected Bunny Stream link (unsigned IDs will be saved)!');
+                      return;
+                    }
                     const embed = toYouTubeEmbedUrl(text);
                     if (embed) {
                       e.preventDefault();
@@ -1115,33 +1193,56 @@ export const AdminCurriculumView: React.FC = () => {
                   }}
                   className="field-input w-full px-3 py-2 rounded-[var(--radius-control)]"
                 />
-                {getVideoEmbedInfo(editSubVideoUrl).isValid ? (
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1 rounded-[var(--radius-control)] border border-success/25">
-                      <span className="flex items-center gap-1.5 font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        YouTube Embed Link Created
-                      </span>
-                      <span className="text-xs text-success truncate max-w-[220px]">
-                        {getVideoEmbedInfo(editSubVideoUrl).embedUrl}
-                      </span>
-                    </div>
-                    {/* Live Preview Embed */}
-                    <div className="rounded-[var(--radius-control)] overflow-hidden border border-rule bg-brand-dark aspect-video max-h-52 w-full">
-                      <iframe
-                        src={getVideoEmbedInfo(editSubVideoUrl).embedUrl}
-                        title="Live Platform Embed Preview"
-                        className="w-full h-full border-0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted">
-                    Paste any YouTube URL (watch, share, shorts) to automatically generate an embedded player for learners.
-                  </p>
-                )}
+                {(() => {
+                  const parsedEdit = parseVideoUrl(editSubVideoUrl);
+                  if (parsedEdit?.provider === 'bunny') {
+                    return (
+                      <div className="space-y-1 pt-1">
+                        <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1.5 rounded-[var(--radius-control)] border border-success/25">
+                          <span className="flex items-center gap-1.5 font-bold">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            Bunny Stream Detected
+                          </span>
+                          <span className="text-xs text-success truncate max-w-[210px]">
+                            Lib {parsedEdit.libraryId} · {parsedEdit.videoId}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted">
+                          Signed playback URLs are generated server-side automatically. Only Library ID and Video ID are saved (never pre-signed tokens).
+                        </p>
+                      </div>
+                    );
+                  }
+                  if (getVideoEmbedInfo(editSubVideoUrl).isValid) {
+                    return (
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-center justify-between text-xs font-mono text-success bg-success-soft px-2.5 py-1 rounded-[var(--radius-control)] border border-success/25">
+                          <span className="flex items-center gap-1.5 font-bold">
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            YouTube Embed Link Created
+                          </span>
+                          <span className="text-xs text-success truncate max-w-[220px]">
+                            {getVideoEmbedInfo(editSubVideoUrl).embedUrl}
+                          </span>
+                        </div>
+                        <div className="rounded-[var(--radius-control)] overflow-hidden border border-rule bg-brand-dark aspect-video max-h-52 w-full">
+                          <iframe
+                            src={getVideoEmbedInfo(editSubVideoUrl).embedUrl}
+                            title="Live Platform Embed Preview"
+                            className="w-full h-full border-0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        </div>
+                      </div>
+                    );
+                  }
+                  return (
+                    <p className="text-xs text-muted">
+                      Paste a YouTube link or Bunny Stream embed/play link (`player.mediadelivery.net`).
+                    </p>
+                  );
+                })()}
               </div>
 
               <div className="space-y-1.5">

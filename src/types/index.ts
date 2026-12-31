@@ -45,6 +45,11 @@ export interface SessionItem {
   instructor?: string;
   recordingUrl?: string;
   meetingUrl?: string;
+  moduleId?: string;
+  description?: string;
+  notesUrl?: string;
+  lessonType?: 'video' | 'interactive' | 'challenge' | 'reading';
+  convertedLessonId?: string;
 }
 
 export interface MonthlyAttendance {
@@ -278,7 +283,6 @@ export interface ProjectMilestoneItem {
 
 export interface ProjectSubpart {
   id: string;
-  moduleId: string;
   subpartCode: string;
   title: string;
   description: string;
@@ -290,28 +294,15 @@ export interface ProjectSubpart {
   milestones?: ProjectMilestoneItem[];
 }
 
-export interface ProjectModule {
-  id: string;
-  moduleNumber: number;
-  title: string;
-  subtitle: string;
-  weeks: string;
-  miniChallenge: string;
-  deliverableBuild: string;
-  certificationName: string;
-  subparts: ProjectSubpart[];
-  status: 'active' | 'upcoming' | 'completed';
-}
-
 export type SubmissionReviewStatus =
   | 'PENDING_REVIEW'
   | 'APPROVED'
+  | 'COMPLETED'
   | 'REVISION_REQUESTED'
   | 'EXCELLENT';
 
 export interface StudentProjectSubmission {
   id: string;
-  moduleId: string;
   subpartId: string;
   studentId: string;
   studentName: string;
@@ -329,11 +320,10 @@ export interface StudentProjectSubmission {
 }
 
 export interface ProjectSubmissionStats {
-  totalSubparts: number;
+  totalProjects: number;
   totalSubmissions: number;
-  pendingReview: number;
   approvedCount: number;
-  revisionRequestedCount: number;
+  completedCount: number;
 }
 
 // Attendance Types

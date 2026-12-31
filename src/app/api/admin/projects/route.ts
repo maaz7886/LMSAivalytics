@@ -31,9 +31,17 @@ function normalizeMilestones(milestones: unknown): MilestonePayload[] {
     .filter((m) => m.title.length > 0);
 }
 
+const ALLOWED_EVALUATION_STATUSES = new Set([
+  'PENDING_REVIEW',
+  'APPROVED',
+  'COMPLETED',
+  'REVISION_REQUESTED',
+  'EXCELLENT',
+]);
+
 /**
  * POST /api/admin/projects
- * Atomically creates a ProjectModule or a ProjectSubpart (with ProjectMilestones).
+ * Atomically creates a flat Project (with optional ProjectMilestones).
  */
 export async function POST(req: NextRequest) {
   try {
@@ -46,49 +54,6 @@ export async function POST(req: NextRequest) {
     }
 
     const body = (await req.json()) as Record<string, unknown>;
-    const action = body?.action === 'create_module' ? 'create_module' : 'create_subpart';
-
-    if (action === 'create_module') {
-      const title = typeof body.title === 'string' ? body.title.trim() : '';
-      if (!title) {
-        return NextResponse.json(
-          { success: false, error: 'Module title is required.' },
-          { status: 400 }
-        );
-      }
-
-      const createdModule = await prisma.$transaction(async (tx) => {
-        const agg = await tx.projectModule.aggregate({ _max: { order: true } });
-        const nextOrder = (agg._max.order ?? 0) + 1;
-
-        return tx.projectModule.create({
-          data: {
-            title,
-            subtitle: typeof body.subtitle === 'string' ? body.subtitle.trim() : '',
-            weeks: typeof body.weeks === 'string' ? body.weeks.trim() : '',
-            miniChallenge: typeof body.miniChallenge === 'string' ? body.miniChallenge.trim() : '',
-            deliverableBuild:
-              typeof body.deliverableBuild === 'string' ? body.deliverableBuild.trim() : '',
-            certificationName:
-              typeof body.certificationName === 'string' && body.certificationName.trim()
-                ? body.certificationName.trim()
-                : `${title} Certified`,
-            order: nextOrder,
-          },
-          include: {
-            subparts: {
-              orderBy: { order: 'asc' },
-              include: { milestones: { orderBy: { order: 'asc' } } },
-            },
-          },
-        });
-      });
-
-      return NextResponse.json({ success: true, module: createdModule }, { status: 201 });
-    }
-
-    // create_subpart
-    const moduleId = typeof body.moduleId === 'string' ? body.moduleId.trim() : '';
     const title = typeof body.title === 'string' ? body.title.trim() : '';
     const description = typeof body.description === 'string' ? body.description.trim() : '';
     const rawLabUrl = typeof body.labUrl === 'string' ? body.labUrl.trim() : '';
@@ -105,9 +70,9 @@ export async function POST(req: NextRequest) {
       : [];
     const milestones = normalizeMilestones(body.milestones);
 
-    if (!moduleId || !title) {
+    if (!title) {
       return NextResponse.json(
-        { success: false, error: 'moduleId and title are required to add a project.' },
+        { success: false, error: 'Project title is required.' },
         { status: 400 }
       );
     }
@@ -119,25 +84,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const createdSubpart = await prisma.$transaction(async (tx) => {
-      const parentModule = await tx.projectModule.findUnique({
-        where: { id: moduleId },
-        include: {
-          subparts: { select: { order: true }, orderBy: { order: 'desc' } },
-        },
-      });
-
-      if (!parentModule) {
-        throw new Error(`MODULE_NOT_FOUND:${moduleId}`);
-      }
-
-      const nextOrder =
-        parentModule.subparts.length > 0 ? parentModule.subparts[0].order + 1 : 1;
-      const subpartCode = `${parentModule.order}.${parentModule.subparts.length + 1}`;
+    const createdProject = await prisma.$transaction(async (tx) => {
+      const agg = await tx.projectSubpart.aggregate({ _max: { order: true } });
+      const nextOrder = (agg._max.order ?? 0) + 1;
+      const subpartCode = `P-${nextOrder}`;
 
       return tx.projectSubpart.create({
         data: {
-          moduleId,
           subpartCode,
           title,
           description,
@@ -167,15 +120,9 @@ export async function POST(req: NextRequest) {
       });
     });
 
-    return NextResponse.json({ success: true, subpart: createdSubpart }, { status: 201 });
+    return NextResponse.json({ success: true, project: createdProject }, { status: 201 });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to save project record.';
-    if (message.startsWith('MODULE_NOT_FOUND:')) {
-      return NextResponse.json(
-        { success: false, error: 'Selected project module does not exist in database.' },
-        { status: 404 }
-      );
-    }
+    const message = err instanceof Error ? err.message : 'Failed to create project.';
     console.error('POST /api/admin/projects error:', err);
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
@@ -183,7 +130,7 @@ export async function POST(req: NextRequest) {
 
 /**
  * PATCH /api/admin/projects
- * Updates a ProjectSubpart (details, labUrl, deadline, milestones) or evaluates a submission.
+ * Updates a Project (details, labUrl, deadline, milestones) or evaluates a learner's project entry.
  */
 export async function PATCH(req: NextRequest) {
   try {
@@ -196,14 +143,14 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = (await req.json()) as Record<string, unknown>;
-    const action = typeof body?.action === 'string' ? body.action : 'update_subpart';
+    const action = typeof body?.action === 'string' ? body.action : 'update_project';
 
-    if (action === 'evaluate_submission') {
+    if (action === 'evaluate_project') {
       const submissionId = typeof body.submissionId === 'string' ? body.submissionId.trim() : '';
-      const status = typeof body.status === 'string' ? body.status.trim() : '';
-      if (!submissionId || !status) {
+      const status = typeof body.status === 'string' ? body.status.trim().toUpperCase() : '';
+      if (!submissionId || !ALLOWED_EVALUATION_STATUSES.has(status)) {
         return NextResponse.json(
-          { success: false, error: 'submissionId and status are required.' },
+          { success: false, error: 'Valid submissionId and status are required.' },
           { status: 400 }
         );
       }
@@ -228,27 +175,27 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (action === 'update_deadline') {
-      const subpartId = typeof body.subpartId === 'string' ? body.subpartId.trim() : '';
+      const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
       const deadline = typeof body.deadline === 'string' ? body.deadline.trim() : '';
-      if (!subpartId || !deadline) {
+      if (!projectId || !deadline) {
         return NextResponse.json(
-          { success: false, error: 'subpartId and deadline are required.' },
+          { success: false, error: 'projectId and deadline are required.' },
           { status: 400 }
         );
       }
 
       const updated = await prisma.projectSubpart.update({
-        where: { id: subpartId },
+        where: { id: projectId },
         data: { deadline },
       });
-      return NextResponse.json({ success: true, subpart: updated });
+      return NextResponse.json({ success: true, project: updated });
     }
 
-    // update_subpart
-    const subpartId = typeof body.subpartId === 'string' ? body.subpartId.trim() : '';
-    if (!subpartId) {
+    // update_project
+    const projectId = typeof body.projectId === 'string' ? body.projectId.trim() : '';
+    if (!projectId) {
       return NextResponse.json(
-        { success: false, error: 'subpartId is required.' },
+        { success: false, error: 'projectId is required.' },
         { status: 400 }
       );
     }
@@ -270,7 +217,7 @@ export async function PATCH(req: NextRequest) {
     const hasMilestonesField = Array.isArray(body.milestones);
     const incomingMilestones = hasMilestonesField ? normalizeMilestones(body.milestones) : [];
 
-    const updatedSubpart = await prisma.$transaction(async (tx) => {
+    const updatedProject = await prisma.$transaction(async (tx) => {
       const updateData: {
         title?: string;
         description?: string;
@@ -292,14 +239,14 @@ export async function PATCH(req: NextRequest) {
 
       if (Object.keys(updateData).length > 0) {
         await tx.projectSubpart.update({
-          where: { id: subpartId },
+          where: { id: projectId },
           data: updateData,
         });
       }
 
       if (hasMilestonesField) {
         const existing = await tx.projectMilestone.findMany({
-          where: { subpartId },
+          where: { subpartId: projectId },
           select: { id: true },
         });
         const existingIds = new Set(existing.map((e) => e.id));
@@ -313,7 +260,7 @@ export async function PATCH(req: NextRequest) {
         const toDelete = existing.filter((e) => !keptIds.has(e.id)).map((e) => e.id);
         if (toDelete.length > 0) {
           await tx.projectMilestone.deleteMany({
-            where: { id: { in: toDelete }, subpartId },
+            where: { id: { in: toDelete }, subpartId: projectId },
           });
         }
 
@@ -331,7 +278,7 @@ export async function PATCH(req: NextRequest) {
           } else {
             await tx.projectMilestone.create({
               data: {
-                subpartId,
+                subpartId: projectId,
                 title: item.title,
                 description: item.description || '',
                 order: idx + 1,
@@ -342,16 +289,16 @@ export async function PATCH(req: NextRequest) {
       }
 
       return tx.projectSubpart.findUniqueOrThrow({
-        where: { id: subpartId },
+        where: { id: projectId },
         include: {
           milestones: { orderBy: { order: 'asc' } },
         },
       });
     });
 
-    return NextResponse.json({ success: true, subpart: updatedSubpart });
+    return NextResponse.json({ success: true, project: updatedProject });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to update project record.';
+    const message = err instanceof Error ? err.message : 'Failed to update project.';
     console.error('PATCH /api/admin/projects error:', err);
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
@@ -359,7 +306,7 @@ export async function PATCH(req: NextRequest) {
 
 /**
  * DELETE /api/admin/projects
- * Deletes a ProjectSubpart (cascading milestones, progress, submissions) and renumbers siblings.
+ * Deletes a Project (cascading milestones, progress, and learner entries) and renumbers remaining projects.
  */
 export async function DELETE(req: NextRequest) {
   try {
@@ -372,54 +319,44 @@ export async function DELETE(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    let subpartId = searchParams.get('subpartId');
-    if (!subpartId) {
+    let projectId = searchParams.get('projectId');
+    if (!projectId) {
       try {
         const body = (await req.json()) as Record<string, unknown>;
-        if (typeof body?.subpartId === 'string') subpartId = body.subpartId;
+        if (typeof body?.projectId === 'string') projectId = body.projectId;
       } catch {
         // Empty body
       }
     }
 
-    if (!subpartId) {
+    if (!projectId) {
       return NextResponse.json(
-        { success: false, error: 'subpartId is required.' },
+        { success: false, error: 'projectId is required.' },
         { status: 400 }
       );
     }
 
     await prisma.$transaction(async (tx) => {
-      const target = await tx.projectSubpart.findUnique({
-        where: { id: subpartId },
-        include: { module: { select: { order: true } } },
-      });
+      const target = await tx.projectSubpart.findUnique({ where: { id: projectId } });
+      if (!target) return;
 
-      if (!target) {
-        return;
-      }
+      await tx.projectSubpart.delete({ where: { id: projectId } });
 
-      await tx.projectSubpart.delete({ where: { id: subpartId } });
-
-      const remaining = await tx.projectSubpart.findMany({
-        where: { moduleId: target.moduleId },
-        orderBy: { order: 'asc' },
-      });
-
+      const remaining = await tx.projectSubpart.findMany({ orderBy: { order: 'asc' } });
       for (let idx = 0; idx < remaining.length; idx++) {
         await tx.projectSubpart.update({
           where: { id: remaining[idx].id },
           data: {
             order: idx + 1,
-            subpartCode: `${target.module.order}.${idx + 1}`,
+            subpartCode: `P-${idx + 1}`,
           },
         });
       }
     });
 
-    return NextResponse.json({ success: true, deletedSubpartId: subpartId });
+    return NextResponse.json({ success: true, deletedProjectId: projectId });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to delete project subpart.';
+    const message = err instanceof Error ? err.message : 'Failed to delete project.';
     console.error('DELETE /api/admin/projects error:', err);
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }

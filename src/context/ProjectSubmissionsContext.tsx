@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  ProjectModule,
   ProjectSubpart,
   ProjectMilestoneItem,
   StudentProjectSubmission,
@@ -10,16 +9,11 @@ import {
   SubmissionReviewStatus,
   SubmittedFile,
 } from '@/types';
-import {
-  initialProjectModules,
-  initialProjectSubmissions,
-} from '@/data/projectSubmissionsData';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface SubmitProjectParams {
-  moduleId: string;
   subpartId: string;
   studentId: string;
   studentName: string;
@@ -35,8 +29,7 @@ interface MilestoneInput {
   description?: string;
 }
 
-interface AdminAddSubpartParams {
-  moduleId: string;
+interface AdminAddProjectParams {
   title: string;
   description: string;
   labUrl?: string;
@@ -47,8 +40,8 @@ interface AdminAddSubpartParams {
   milestones?: MilestoneInput[];
 }
 
-interface AdminUpdateSubpartParams {
-  subpartId: string;
+interface AdminUpdateProjectParams {
+  projectId: string;
   title?: string;
   description?: string;
   labUrl?: string | null;
@@ -56,7 +49,7 @@ interface AdminUpdateSubpartParams {
   milestones?: MilestoneInput[];
 }
 
-interface AdminGiveRemarkParams {
+interface AdminEvaluateProjectParams {
   submissionId: string;
   remarks: string;
   status: SubmissionReviewStatus;
@@ -65,61 +58,52 @@ interface AdminGiveRemarkParams {
 }
 
 interface ProjectSubmissionsContextType {
-  modules: ProjectModule[];
+  projects: ProjectSubpart[];
   submissions: StudentProjectSubmission[];
   completedMilestoneIds: string[];
   stats: ProjectSubmissionStats;
   isLoading: boolean;
   submitProject: (params: SubmitProjectParams) => Promise<StudentProjectSubmission>;
-  toggleMilestoneComplete: (subpartId: string, milestoneId: string) => Promise<void>;
+  toggleMilestoneComplete: (projectId: string, milestoneId: string) => Promise<void>;
   isMilestoneCompleted: (milestoneId: string) => boolean;
-  getSubpartProgress: (
-    subpart: ProjectSubpart,
+  getProjectProgress: (
+    project: ProjectSubpart,
     studentEmail?: string
   ) => { completed: number; total: number; percent: number };
-  adminAddModule: (moduleData: {
-    title: string;
-    subtitle: string;
-    weeks: string;
-    miniChallenge: string;
-    deliverableBuild: string;
-    certificationName?: string;
-  }) => Promise<ProjectModule>;
-  adminAddSubpart: (params: AdminAddSubpartParams) => Promise<ProjectSubpart>;
-  adminUpdateSubpart: (params: AdminUpdateSubpartParams) => Promise<void>;
-  adminUpdateDeadline: (subpartId: string, newDeadline: string) => Promise<void>;
-  adminDeleteSubpart: (subpartId: string) => Promise<void>;
-  adminGiveRemark: (params: AdminGiveRemarkParams) => Promise<void>;
+  adminAddProject: (params: AdminAddProjectParams) => Promise<ProjectSubpart>;
+  adminUpdateProject: (params: AdminUpdateProjectParams) => Promise<void>;
+  adminUpdateDeadline: (projectId: string, newDeadline: string) => Promise<void>;
+  adminDeleteProject: (projectId: string) => Promise<void>;
+  adminEvaluateProject: (params: AdminEvaluateProjectParams) => Promise<void>;
   getSubmissionsByStudent: (studentEmail: string) => StudentProjectSubmission[];
-  getSubmissionsBySubpart: (subpartId: string) => StudentProjectSubmission[];
-  getStudentSubpartSubmission: (
+  getSubmissionsByProject: (projectId: string) => StudentProjectSubmission[];
+  getStudentProjectSubmission: (
     studentEmail: string,
-    subpartId: string
+    projectId: string
   ) => StudentProjectSubmission | undefined;
-  getModuleById: (moduleId: string) => ProjectModule | undefined;
-  refreshSubmissions: () => Promise<void>;
+  refreshProjects: () => Promise<void>;
 }
 
 const ProjectSubmissionsContext = createContext<ProjectSubmissionsContextType | undefined>(
   undefined
 );
 
-const MODULES_STORAGE_KEY = 'aivalytics_lms_modules_v2';
-const SUBMISSIONS_STORAGE_KEY = 'aivalytics_lms_project_submissions_v2';
+const PROJECTS_STORAGE_KEY = 'aivalytics_lms_projects_v3';
+const SUBMISSIONS_STORAGE_KEY = 'aivalytics_lms_project_entries_v3';
+const LEGACY_KEYS = ['aivalytics_lms_modules_v2', 'aivalytics_lms_project_submissions_v2'];
 
-function mapDbSubpart(sp: any, moduleId: string): ProjectSubpart {
+function mapDbProject(row: any, idx = 0): ProjectSubpart {
   return {
-    id: sp.id,
-    moduleId,
-    subpartCode: sp.subpartCode || '',
-    title: sp.title,
-    description: sp.description || '',
-    labUrl: sp.labUrl || undefined,
-    deadline: sp.deadline || '',
-    allowedFormats: (sp.allowedFormats as ProjectSubpart['allowedFormats']) || ['pdf', 'link'],
-    maxPoints: sp.maxPoints || 100,
-    guidelines: (sp.guidelines as string[]) || [],
-    milestones: ((sp.milestones as ProjectMilestoneItem[]) || [])
+    id: row.id,
+    subpartCode: row.subpartCode || `P-${row.order || idx + 1}`,
+    title: row.title,
+    description: row.description || '',
+    labUrl: row.labUrl || undefined,
+    deadline: row.deadline || '',
+    allowedFormats: (row.allowedFormats as ProjectSubpart['allowedFormats']) || ['pdf', 'link'],
+    maxPoints: row.maxPoints || 100,
+    guidelines: (row.guidelines as string[]) || [],
+    milestones: ((row.milestones as ProjectMilestoneItem[]) || [])
       .slice()
       .sort((a, b) => a.order - b.order),
   };
@@ -164,7 +148,8 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
   const activeUserIdRef = useRef<string | undefined>(userId);
   activeUserIdRef.current = userId;
   const isAdmin = role === 'admin' || user?.role === 'admin';
-  const [modules, setModules] = useState<ProjectModule[]>(initialProjectModules);
+
+  const [projects, setProjects] = useState<ProjectSubpart[]>([]);
   const [submissions, setSubmissions] = useState<StudentProjectSubmission[]>([]);
   const [milestoneProgress, setMilestoneProgress] = useState<{
     ownerId: string | null;
@@ -177,32 +162,27 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     [userId, milestoneProgress]
   );
 
-  // Hydrate from localStorage on client mount
+  // Hydrate v3 cache and clear obsolete module-era localStorage keys
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem(MODULES_STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setModules(parsed);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load cached project modules', err);
+    if (typeof window === 'undefined') return;
+    try {
+      for (const legacyKey of LEGACY_KEYS) {
+        window.localStorage.removeItem(legacyKey);
       }
 
-      try {
-        const stored = localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setSubmissions(parsed);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load cached project submissions', err);
+      const storedProjects = localStorage.getItem(PROJECTS_STORAGE_KEY);
+      if (storedProjects) {
+        const parsed = JSON.parse(storedProjects);
+        if (Array.isArray(parsed)) setProjects(parsed);
       }
+
+      const storedEntries = localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
+      if (storedEntries) {
+        const parsed = JSON.parse(storedEntries);
+        if (Array.isArray(parsed)) setSubmissions(parsed);
+      }
+    } catch (err) {
+      console.error('Failed to load cached project state', err);
     }
   }, []);
 
@@ -228,22 +208,19 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Sync to localStorage (owner-verified for milestone progress)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(MODULES_STORAGE_KEY, JSON.stringify(modules));
-        localStorage.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(submissions));
-        if (userId && milestoneStorageKey && milestoneProgress.ownerId === userId) {
-          localStorage.setItem(milestoneStorageKey, JSON.stringify(milestoneProgress.ids));
-        }
-      } catch (err) {
-        console.error('Failed to cache project state', err);
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+      localStorage.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(submissions));
+      if (userId && milestoneStorageKey && milestoneProgress.ownerId === userId) {
+        localStorage.setItem(milestoneStorageKey, JSON.stringify(milestoneProgress.ids));
       }
+    } catch (err) {
+      console.error('Failed to cache project state', err);
     }
-  }, [modules, submissions, milestoneProgress, userId, milestoneStorageKey]);
+  }, [projects, submissions, milestoneProgress, userId, milestoneStorageKey]);
 
-  // Fetch project modules, milestones, progress, and submissions in parallel
   const fetchProjectsFromDb = useCallback(async () => {
     const targetUserId = userId;
     if (!isSupabaseConfigured || !targetUserId) {
@@ -254,49 +231,39 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     try {
       setIsLoading(true);
 
-      const submissionsQuery = supabase
+      const entriesQuery = supabase
         .from('ProjectSubmission')
         .select('*')
         .order('submittedAt', { ascending: false });
 
       const [
-        { data: moduleData, error: modError },
-        { data: subData, error: subError },
+        { data: projectData, error: projError },
+        { data: entryData, error: entryError },
         { data: msProgressData, error: msProgressError },
       ] = await Promise.all([
         supabase
-          .from('ProjectModule')
+          .from('ProjectSubpart')
           .select(`
             id,
+            subpartCode,
             title,
-            subtitle,
-            weeks,
-            miniChallenge,
-            deliverableBuild,
-            certificationName,
+            description,
+            labUrl,
+            deadline,
+            allowedFormats,
+            maxPoints,
+            guidelines,
             order,
-            subparts:ProjectSubpart (
+            milestones:ProjectMilestone (
               id,
-              subpartCode,
+              subpartId,
               title,
               description,
-              labUrl,
-              deadline,
-              allowedFormats,
-              maxPoints,
-              guidelines,
-              order,
-              milestones:ProjectMilestone (
-                id,
-                subpartId,
-                title,
-                description,
-                order
-              )
+              order
             )
           `)
           .order('order', { ascending: true }),
-        isAdmin ? submissionsQuery : submissionsQuery.eq('studentId', targetUserId),
+        isAdmin ? entriesQuery : entriesQuery.eq('studentId', targetUserId),
         supabase
           .from('ProjectMilestoneProgress')
           .select('milestoneId, completed')
@@ -305,30 +272,13 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
 
       if (activeUserIdRef.current !== targetUserId) return;
 
-      if (!modError && moduleData && moduleData.length > 0) {
-        const formattedModules: ProjectModule[] = moduleData.map((m: any, idx: number) => ({
-          id: m.id,
-          moduleNumber: m.order || idx + 1,
-          title: m.title,
-          subtitle: m.subtitle || '',
-          weeks: m.weeks || '',
-          miniChallenge: m.miniChallenge || '',
-          deliverableBuild: m.deliverableBuild || '',
-          certificationName: m.certificationName || `${m.title} Certified`,
-          status: idx === 0 ? ('active' as const) : ('upcoming' as const),
-          subparts: (m.subparts || [])
-            .slice()
-            .sort((a: any, b: any) => a.order - b.order)
-            .map((sp: any) => mapDbSubpart(sp, m.id)),
-        }));
-
-        setModules(formattedModules);
+      if (!projError && projectData) {
+        setProjects(projectData.map((p: any, idx: number) => mapDbProject(p, idx)));
       }
 
-      if (!subError && subData) {
-        const formattedSubmissions: StudentProjectSubmission[] = subData.map((s: any) => ({
+      if (!entryError && entryData) {
+        const formatted: StudentProjectSubmission[] = entryData.map((s: any) => ({
           id: s.id,
-          moduleId: s.moduleId,
           subpartId: s.subpartId,
           studentId: s.studentId,
           studentName: s.studentName,
@@ -341,7 +291,7 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
               })
             : 'Recent',
           status: (s.status as SubmissionReviewStatus) || 'PENDING_REVIEW',
-          score: s.score || undefined,
+          score: s.score ?? undefined,
           maxPoints: s.maxPoints || 100,
           adminEvaluatorName: s.evaluatorName || undefined,
           adminRemarks: s.evaluatorRemarks || undefined,
@@ -356,8 +306,7 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
           files: (s.filesJson as SubmittedFile[]) || [],
           links: (s.linksJson as string[]) || [],
         }));
-
-        setSubmissions(formattedSubmissions);
+        setSubmissions(formatted);
       }
 
       if (!msProgressError && msProgressData && activeUserIdRef.current === targetUserId) {
@@ -367,13 +316,12 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         setMilestoneProgress({ ownerId: targetUserId, ids: doneIds });
       }
     } catch (err) {
-      console.error('Failed to sync project modules/submissions from DB:', err);
+      console.error('Failed to sync projects from DB:', err);
     } finally {
       setIsLoading(false);
     }
   }, [userId, isAdmin]);
 
-  // Realtime subscription (debounced, including simulator lab milestones/progress updates)
   useEffect(() => {
     fetchProjectsFromDb();
 
@@ -382,9 +330,6 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     const debouncedRefresh = createDebouncedTrigger(fetchProjectsFromDb, 450);
     const channel = supabase
       .channel('realtime:projects')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'ProjectModule' }, () => {
-        debouncedRefresh.trigger();
-      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'ProjectSubpart' }, () => {
         debouncedRefresh.trigger();
       })
@@ -409,41 +354,30 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     };
   }, [fetchProjectsFromDb, userId]);
 
-  // Derived Stats
-  const totalSubparts = useMemo(
-    () => modules.reduce((acc, m) => acc + m.subparts.length, 0),
-    [modules]
-  );
-  const totalSubmissions = submissions.length;
-  const pendingReview = useMemo(
-    () => submissions.filter((s) => s.status === 'PENDING_REVIEW').length,
-    [submissions]
-  );
   const approvedCount = useMemo(
     () => submissions.filter((s) => s.status === 'APPROVED' || s.status === 'EXCELLENT').length,
     [submissions]
   );
-  const revisionRequestedCount = useMemo(
-    () => submissions.filter((s) => s.status === 'REVISION_REQUESTED').length,
+
+  const completedCount = useMemo(
+    () => submissions.filter((s) => s.status === 'COMPLETED').length,
     [submissions]
   );
 
   const stats: ProjectSubmissionStats = useMemo(
     () => ({
-      totalSubparts,
-      totalSubmissions,
-      pendingReview,
+      totalProjects: projects.length,
+      totalSubmissions: submissions.length,
       approvedCount,
-      revisionRequestedCount,
+      completedCount,
     }),
-    [totalSubparts, totalSubmissions, pendingReview, approvedCount, revisionRequestedCount]
+    [projects.length, submissions.length, approvedCount, completedCount]
   );
 
   const submitProject = async (params: SubmitProjectParams): Promise<StudentProjectSubmission> => {
-    const tempId = `subm_${Date.now()}`;
-    const newSubmission: StudentProjectSubmission = {
+    const tempId = `proj_entry_${Date.now()}`;
+    const newEntry: StudentProjectSubmission = {
       id: tempId,
-      moduleId: params.moduleId,
       subpartId: params.subpartId,
       studentId: params.studentId,
       studentName: params.studentName,
@@ -459,9 +393,13 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     const previousSubmissions = submissions;
     setSubmissions((prev) => {
       const filtered = prev.filter(
-        (s) => !(s.subpartId === params.subpartId && s.studentEmail.toLowerCase() === params.studentEmail.toLowerCase())
+        (s) =>
+          !(
+            s.subpartId === params.subpartId &&
+            s.studentEmail.toLowerCase() === params.studentEmail.toLowerCase()
+          )
       );
-      return [newSubmission, ...filtered];
+      return [newEntry, ...filtered];
     });
 
     if (isSupabaseConfigured) {
@@ -474,7 +412,6 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         .from('ProjectSubmission')
         .insert({
           id: generatedId,
-          moduleId: params.moduleId,
           subpartId: params.subpartId,
           studentId: params.studentId,
           studentEmail: params.studentEmail,
@@ -490,85 +427,25 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
 
       if (error || !dbRow) {
         setSubmissions(previousSubmissions);
-        throw new Error(error?.message || 'Failed to save project submission to database.');
+        throw new Error(error?.message || 'Failed to save project update to database.');
       }
 
-      const persisted: StudentProjectSubmission = {
-        ...newSubmission,
-        id: dbRow.id,
-      };
+      const persisted: StudentProjectSubmission = { ...newEntry, id: dbRow.id };
       setSubmissions((prev) => prev.map((s) => (s.id === tempId ? persisted : s)));
       return persisted;
     }
 
-    return newSubmission;
+    return newEntry;
   };
 
-  const adminAddModule = async (moduleData: {
-    title: string;
-    subtitle: string;
-    weeks: string;
-    miniChallenge: string;
-    deliverableBuild: string;
-    certificationName?: string;
-  }): Promise<ProjectModule> => {
-    const certName = moduleData.certificationName?.trim() || `${moduleData.title.trim()} Certified`;
-
-    if (isSupabaseConfigured) {
-      const res = await callAdminProjectsApi<{ module: any }>('POST', {
-        action: 'create_module',
-        title: moduleData.title.trim(),
-        subtitle: moduleData.subtitle.trim(),
-        weeks: moduleData.weeks.trim(),
-        miniChallenge: moduleData.miniChallenge.trim(),
-        deliverableBuild: moduleData.deliverableBuild.trim(),
-        certificationName: certName,
-      });
-
-      const dbMod = res.module;
-      const persisted: ProjectModule = {
-        id: dbMod.id,
-        moduleNumber: dbMod.order || modules.length + 1,
-        title: dbMod.title,
-        subtitle: dbMod.subtitle || '',
-        weeks: dbMod.weeks || '',
-        miniChallenge: dbMod.miniChallenge || '',
-        deliverableBuild: dbMod.deliverableBuild || '',
-        certificationName: dbMod.certificationName || certName,
-        status: 'upcoming',
-        subparts: (dbMod.subparts || []).map((sp: any) => mapDbSubpart(sp, dbMod.id)),
-      };
-      setModules((prev) => [...prev.filter((m) => m.id !== persisted.id), persisted]);
-      return persisted;
-    }
-
-    const nextNumber = modules.length + 1;
-    const newModule: ProjectModule = {
-      id: `pmod_${Date.now()}`,
-      moduleNumber: nextNumber,
-      title: moduleData.title.trim(),
-      subtitle: moduleData.subtitle.trim(),
-      weeks: moduleData.weeks.trim(),
-      miniChallenge: moduleData.miniChallenge.trim(),
-      deliverableBuild: moduleData.deliverableBuild.trim(),
-      certificationName: certName,
-      status: 'upcoming',
-      subparts: [],
-    };
-    setModules((prev) => [...prev, newModule]);
-    return newModule;
-  };
-
-  const adminAddSubpart = async (params: AdminAddSubpartParams): Promise<ProjectSubpart> => {
+  const adminAddProject = async (params: AdminAddProjectParams): Promise<ProjectSubpart> => {
     const cleanedLabUrl = params.labUrl?.trim() || undefined;
     const cleanedMilestones = (params.milestones || [])
       .map((m) => ({ title: m.title.trim(), description: m.description?.trim() || '' }))
       .filter((m) => m.title.length > 0);
 
     if (isSupabaseConfigured) {
-      const res = await callAdminProjectsApi<{ subpart: any }>('POST', {
-        action: 'create_subpart',
-        moduleId: params.moduleId,
+      const res = await callAdminProjectsApi<{ project: any }>('POST', {
         title: params.title.trim(),
         description: params.description.trim(),
         labUrl: cleanedLabUrl || null,
@@ -579,27 +456,16 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         milestones: cleanedMilestones,
       });
 
-      const persisted = mapDbSubpart(res.subpart, params.moduleId);
-      setModules((prev) =>
-        prev.map((m) => {
-          if (m.id !== params.moduleId) return m;
-          return {
-            ...m,
-            subparts: [...m.subparts.filter((sp) => sp.id !== persisted.id), persisted],
-          };
-        })
-      );
+      const persisted = mapDbProject(res.project, projects.length);
+      setProjects((prev) => [...prev.filter((p) => p.id !== persisted.id), persisted]);
       return persisted;
     }
 
-    const targetMod = modules.find((m) => m.id === params.moduleId);
-    const modNumber = targetMod?.moduleNumber || 1;
-    const currentCount = (targetMod?.subparts.length || 0) + 1;
-    const tempId = `psub_${Date.now()}`;
-    const newSubpart: ProjectSubpart = {
+    const nextIdx = projects.length + 1;
+    const tempId = `proj_${Date.now()}`;
+    const localProject: ProjectSubpart = {
       id: tempId,
-      moduleId: params.moduleId,
-      subpartCode: `${modNumber}.${currentCount}`,
+      subpartCode: `P-${nextIdx}`,
       title: params.title.trim(),
       description: params.description.trim(),
       labUrl: cleanedLabUrl,
@@ -615,17 +481,11 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         order: idx + 1,
       })),
     };
-
-    setModules((prev) =>
-      prev.map((m) => {
-        if (m.id !== params.moduleId) return m;
-        return { ...m, subparts: [...m.subparts, newSubpart] };
-      })
-    );
-    return newSubpart;
+    setProjects((prev) => [...prev, localProject]);
+    return localProject;
   };
 
-  const adminUpdateSubpart = async (params: AdminUpdateSubpartParams) => {
+  const adminUpdateProject = async (params: AdminUpdateProjectParams) => {
     const cleanedLabUrl = params.labUrl !== undefined ? params.labUrl?.trim() || null : undefined;
     const cleanedMilestones =
       params.milestones !== undefined
@@ -639,9 +499,9 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         : undefined;
 
     if (isSupabaseConfigured) {
-      const res = await callAdminProjectsApi<{ subpart: any }>('PATCH', {
-        action: 'update_subpart',
-        subpartId: params.subpartId,
+      const res = await callAdminProjectsApi<{ project: any }>('PATCH', {
+        action: 'update_project',
+        projectId: params.projectId,
         ...(params.title !== undefined ? { title: params.title.trim() } : {}),
         ...(params.description !== undefined ? { description: params.description.trim() } : {}),
         ...(cleanedLabUrl !== undefined ? { labUrl: cleanedLabUrl } : {}),
@@ -649,88 +509,71 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         ...(cleanedMilestones !== undefined ? { milestones: cleanedMilestones } : {}),
       });
 
-      const persisted = mapDbSubpart(res.subpart, res.subpart.moduleId);
-      setModules((prev) =>
-        prev.map((m) => ({
-          ...m,
-          subparts: m.subparts.map((sp) => (sp.id === params.subpartId ? persisted : sp)),
-        }))
-      );
+      const persisted = mapDbProject(res.project);
+      setProjects((prev) => prev.map((p) => (p.id === params.projectId ? persisted : p)));
       return;
     }
 
-    setModules((prev) =>
-      prev.map((m) => ({
-        ...m,
-        subparts: m.subparts.map((sp) => {
-          if (sp.id !== params.subpartId) return sp;
-          return {
-            ...sp,
-            title: params.title !== undefined ? params.title.trim() : sp.title,
-            description:
-              params.description !== undefined ? params.description.trim() : sp.description,
-            labUrl: cleanedLabUrl !== undefined ? cleanedLabUrl || undefined : sp.labUrl,
-            deadline: params.deadline !== undefined ? params.deadline.trim() : sp.deadline,
-            milestones:
-              cleanedMilestones !== undefined
-                ? cleanedMilestones.map((ms, idx) => ({
-                    id: ms.id || sp.milestones?.[idx]?.id || `ms_tmp_${Date.now()}_${idx}`,
-                    subpartId: sp.id,
-                    title: ms.title,
-                    description: ms.description,
-                    order: idx + 1,
-                  }))
-                : sp.milestones,
-          };
-        }),
-      }))
-    );
-  };
-
-  const adminUpdateDeadline = async (subpartId: string, newDeadline: string) => {
-    if (isSupabaseConfigured) {
-      await callAdminProjectsApi<{ subpart: any }>('PATCH', {
-        action: 'update_deadline',
-        subpartId,
-        deadline: newDeadline,
-      });
-    }
-
-    setModules((prev) =>
-      prev.map((m) => ({
-        ...m,
-        subparts: m.subparts.map((sp) => (sp.id === subpartId ? { ...sp, deadline: newDeadline } : sp)),
-      }))
-    );
-  };
-
-  const adminDeleteSubpart = async (subpartId: string) => {
-    if (isSupabaseConfigured) {
-      await callAdminProjectsApi<{ deletedSubpartId: string }>('DELETE', {
-        subpartId,
-      });
-    }
-
-    setModules((prev) =>
-      prev.map((m) => {
-        const has = m.subparts.some((sp) => sp.id === subpartId);
-        if (!has) return m;
-        const filtered = m.subparts.filter((sp) => sp.id !== subpartId);
+    setProjects((prev) =>
+      prev.map((p) => {
+        if (p.id !== params.projectId) return p;
         return {
-          ...m,
-          subparts: filtered.map((sp, idx) => ({
-            ...sp,
-            subpartCode: `${m.moduleNumber}.${idx + 1}`,
-          })),
+          ...p,
+          title: params.title !== undefined ? params.title.trim() : p.title,
+          description: params.description !== undefined ? params.description.trim() : p.description,
+          labUrl: cleanedLabUrl !== undefined ? cleanedLabUrl || undefined : p.labUrl,
+          deadline: params.deadline !== undefined ? params.deadline.trim() : p.deadline,
+          milestones:
+            cleanedMilestones !== undefined
+              ? cleanedMilestones.map((ms, idx) => ({
+                  id: ms.id || p.milestones?.[idx]?.id || `ms_tmp_${Date.now()}_${idx}`,
+                  subpartId: p.id,
+                  title: ms.title,
+                  description: ms.description,
+                  order: idx + 1,
+                }))
+              : p.milestones,
         };
       })
     );
   };
 
-  const adminGiveRemark = async (params: AdminGiveRemarkParams) => {
+  const adminUpdateDeadline = async (projectId: string, newDeadline: string) => {
+    if (isSupabaseConfigured) {
+      await callAdminProjectsApi<{ project: any }>('PATCH', {
+        action: 'update_deadline',
+        projectId,
+        deadline: newDeadline,
+      });
+    }
+
+    setProjects((prev) =>
+      prev.map((p) => (p.id === projectId ? { ...p, deadline: newDeadline } : p))
+    );
+  };
+
+  const adminDeleteProject = async (projectId: string) => {
+    if (isSupabaseConfigured) {
+      await callAdminProjectsApi<{ deletedProjectId: string }>('DELETE', {
+        projectId,
+      });
+    }
+
+    setProjects((prev) =>
+      prev
+        .filter((p) => p.id !== projectId)
+        .map((p, idx) => ({
+          ...p,
+          subpartCode: `P-${idx + 1}`,
+        }))
+    );
+    setSubmissions((prev) => prev.filter((s) => s.subpartId !== projectId));
+  };
+
+  const adminEvaluateProject = async (params: AdminEvaluateProjectParams) => {
     if (isSupabaseConfigured) {
       await callAdminProjectsApi<{ submission: any }>('PATCH', {
-        action: 'evaluate_submission',
+        action: 'evaluate_project',
         submissionId: params.submissionId,
         status: params.status,
         remarks: params.remarks,
@@ -754,37 +597,40 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     );
   };
 
-  const getSubmissionsByStudent = (studentEmail: string) => {
-    if (!studentEmail || !studentEmail.trim()) return [];
-    return submissions.filter(
-      (s) => s.studentEmail && s.studentEmail.toLowerCase() === studentEmail.toLowerCase().trim()
-    );
-  };
+  const getSubmissionsByStudent = useCallback(
+    (studentEmail: string) => {
+      if (!studentEmail || !studentEmail.trim()) return [];
+      return submissions.filter(
+        (s) => s.studentEmail && s.studentEmail.toLowerCase() === studentEmail.toLowerCase().trim()
+      );
+    },
+    [submissions]
+  );
 
-  const getSubmissionsBySubpart = (subpartId: string) => {
-    return submissions.filter((s) => s.subpartId === subpartId);
-  };
+  const getSubmissionsByProject = useCallback(
+    (projectId: string) => submissions.filter((s) => s.subpartId === projectId),
+    [submissions]
+  );
 
-  const getStudentSubpartSubmission = (studentEmail: string, subpartId: string) => {
-    if (!studentEmail || !studentEmail.trim()) return undefined;
-    return submissions.find(
-      (s) =>
-        s.studentEmail &&
-        s.studentEmail.toLowerCase() === studentEmail.toLowerCase().trim() &&
-        s.subpartId === subpartId
-    );
-  };
-
-  const getModuleById = (moduleId: string) => {
-    return modules.find((m) => m.id === moduleId);
-  };
+  const getStudentProjectSubmission = useCallback(
+    (studentEmail: string, projectId: string) => {
+      if (!studentEmail || !studentEmail.trim()) return undefined;
+      return submissions.find(
+        (s) =>
+          s.studentEmail &&
+          s.studentEmail.toLowerCase() === studentEmail.toLowerCase().trim() &&
+          s.subpartId === projectId
+      );
+    },
+    [submissions]
+  );
 
   const isMilestoneCompleted = useCallback(
     (milestoneId: string) => completedMilestoneIds.includes(milestoneId),
     [completedMilestoneIds]
   );
 
-  const toggleMilestoneComplete = async (subpartId: string, milestoneId: string) => {
+  const toggleMilestoneComplete = async (projectId: string, milestoneId: string) => {
     if (!user?.id) return;
     const targetUserId = user.id;
     const currentlyDone = completedMilestoneIds.includes(milestoneId);
@@ -806,7 +652,7 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
               ? crypto.randomUUID()
               : `pmp_${targetUserId}_${milestoneId}`,
           userId: targetUserId,
-          subpartId,
+          subpartId: projectId,
           milestoneId,
           completed: nextDone,
           completedAt: nextDone ? new Date().toISOString() : null,
@@ -830,9 +676,9 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
     }
   };
 
-  const getSubpartProgress = useCallback(
-    (subpart: ProjectSubpart, studentEmail?: string) => {
-      const milestones = subpart.milestones || [];
+  const getProjectProgress = useCallback(
+    (project: ProjectSubpart, studentEmail?: string) => {
+      const milestones = project.milestones || [];
       if (milestones.length > 0) {
         const completed = milestones.filter((ms) => completedMilestoneIds.includes(ms.id)).length;
         const percent = Math.round((completed / milestones.length) * 100);
@@ -840,8 +686,11 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
       }
 
       if (studentEmail) {
-        const subm = getStudentSubpartSubmission(studentEmail, subpart.id);
-        if (subm && (subm.status === 'APPROVED' || subm.status === 'EXCELLENT')) {
+        const subm = getStudentProjectSubmission(studentEmail, project.id);
+        if (
+          subm &&
+          (subm.status === 'APPROVED' || subm.status === 'COMPLETED' || subm.status === 'EXCELLENT')
+        ) {
           return { completed: 1, total: 1, percent: 100 };
         }
         if (subm) {
@@ -851,13 +700,13 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
 
       return { completed: 0, total: 0, percent: 0 };
     },
-    [completedMilestoneIds, submissions]
+    [completedMilestoneIds, getStudentProjectSubmission]
   );
 
   return (
     <ProjectSubmissionsContext.Provider
       value={{
-        modules,
+        projects,
         submissions,
         completedMilestoneIds,
         stats,
@@ -865,18 +714,16 @@ export const ProjectSubmissionsProvider: React.FC<{ children: React.ReactNode }>
         submitProject,
         toggleMilestoneComplete,
         isMilestoneCompleted,
-        getSubpartProgress,
-        adminAddModule,
-        adminAddSubpart,
-        adminUpdateSubpart,
+        getProjectProgress,
+        adminAddProject,
+        adminUpdateProject,
         adminUpdateDeadline,
-        adminDeleteSubpart,
-        adminGiveRemark,
+        adminDeleteProject,
+        adminEvaluateProject,
         getSubmissionsByStudent,
-        getSubmissionsBySubpart,
-        getStudentSubpartSubmission,
-        getModuleById,
-        refreshSubmissions: fetchProjectsFromDb,
+        getSubmissionsByProject,
+        getStudentProjectSubmission,
+        refreshProjects: fetchProjectsFromDb,
       }}
     >
       {children}

@@ -1,35 +1,28 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useProjectSubmissions } from '@/context/ProjectSubmissionsContext';
 import {
-  ProjectModule,
   ProjectSubpart,
   StudentProjectSubmission,
   SubmissionReviewStatus,
   SubmissionFileType,
 } from '@/types';
 import {
-  FolderKanban,
-  FileCheck,
   Plus,
   Users,
   Clock,
   CheckCircle2,
   AlertCircle,
-  Award,
   MessageSquare,
   Search,
-  Filter,
   ExternalLink,
   FileText,
   Trash2,
   Calendar,
   Layers,
   X,
-  Send,
   Edit2,
-  ChevronRight,
   FlaskConical,
   ListTodo,
 } from 'lucide-react';
@@ -74,7 +67,7 @@ const MilestoneListEditor: React.FC<{
         <div className="space-y-2">
           {items.map((item, idx) => (
             <div
-              key={idx}
+              key={item.id ?? idx}
               className="p-2.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule space-y-1.5"
             >
               <div className="flex items-center gap-2">
@@ -112,73 +105,47 @@ const MilestoneListEditor: React.FC<{
 
 export const ProjectSubmissionsAdminView: React.FC = () => {
   const {
-    modules,
+    projects,
     submissions,
     stats,
-    adminAddModule,
-    adminAddSubpart,
-    adminUpdateSubpart,
-    adminDeleteSubpart,
+    adminAddProject,
+    adminUpdateProject,
+    adminDeleteProject,
     adminUpdateDeadline,
-    adminGiveRemark,
+    adminEvaluateProject,
   } = useProjectSubmissions();
 
-  // Filter & Search states
-  const [activeTab, setActiveTab] = useState<'submissions' | 'curriculum'>('submissions');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | SubmissionReviewStatus>('ALL');
-  const [selectedModuleFilter, setSelectedModuleFilter] = useState<string>('ALL');
+  // Filter & Search states (status filter keeps only Approved and Completed; active pill toggles off)
+  const [activeTab, setActiveTab] = useState<'reviews' | 'projects'>('reviews');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'APPROVED' | 'COMPLETED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modals state
-  const [evaluatingSubmission, setEvaluatingSubmission] =
-    useState<StudentProjectSubmission | null>(null);
-  const [isAddModuleModalOpen, setIsAddModuleModalOpen] = useState(false);
-  const [isAddSubpartModalOpen, setIsAddSubpartModalOpen] = useState(false);
-  const [editingDeadlineSubpart, setEditingDeadlineSubpart] = useState<ProjectSubpart | null>(
-    null
-  );
-  const [editingSubpartConfig, setEditingSubpartConfig] = useState<ProjectSubpart | null>(null);
+  const [evaluatingEntry, setEvaluatingEntry] = useState<StudentProjectSubmission | null>(null);
+  const [isAddProjectModalOpen, setIsAddProjectModalOpen] = useState(false);
+  const [editingDeadlineProject, setEditingDeadlineProject] = useState<ProjectSubpart | null>(null);
+  const [editingProjectConfig, setEditingProjectConfig] = useState<ProjectSubpart | null>(null);
   const [toastState, setToastState] = useState<{ text: string; kind: 'success' | 'error' } | null>(
     null
   );
   const [isSaving, setIsSaving] = useState(false);
 
-  // New Module Form State
-  const [newModTitle, setNewModTitle] = useState('');
-  const [newModSubtitle, setNewModSubtitle] = useState('');
-  const [newModWeeks, setNewModWeeks] = useState('Weeks 13–16');
-  const [newModChallenge, setNewModChallenge] = useState('');
-  const [newModBuild, setNewModBuild] = useState('');
-
-  // New Subpart Form State
-  const [selectedModuleForSubpart, setSelectedModuleForSubpart] = useState<string>(
-    modules[0]?.id || 'mod_1'
-  );
-
-  useEffect(() => {
-    if (modules.length > 0 && !modules.some((m) => m.id === selectedModuleForSubpart)) {
-      setSelectedModuleForSubpart(modules[0].id);
-    }
-  }, [modules, selectedModuleForSubpart]);
-  const [newSubTitle, setNewSubTitle] = useState('');
-  const [newSubDescription, setNewSubDescription] = useState('');
-  const [newSubLabUrl, setNewSubLabUrl] = useState('');
-  const [newSubDeadline, setNewSubDeadline] = useState('Nov 15, 2026 • 11:59 PM');
-  const [newSubFormats, setNewSubFormats] = useState<SubmissionFileType[]>([
-    'pdf',
-    'doc',
-    'link',
-  ]);
-  const [newSubGuidelines, setNewSubGuidelines] = useState('');
-  const [newSubMilestones, setNewSubMilestones] = useState<DraftMilestone[]>([
+  // New Project Form State
+  const [newProjTitle, setNewProjTitle] = useState('');
+  const [newProjDescription, setNewProjDescription] = useState('');
+  const [newProjLabUrl, setNewProjLabUrl] = useState('');
+  const [newProjDeadline, setNewProjDeadline] = useState('Nov 15, 2026 • 11:59 PM');
+  const [newProjFormats, setNewProjFormats] = useState<SubmissionFileType[]>(['pdf', 'doc', 'link']);
+  const [newProjGuidelines, setNewProjGuidelines] = useState('');
+  const [newProjMilestones, setNewProjMilestones] = useState<DraftMilestone[]>([
     { title: '', description: '' },
   ]);
 
-  // Edit Lab URL & Milestones Form State
-  const [editSubTitle, setEditSubTitle] = useState('');
-  const [editSubDescription, setEditSubDescription] = useState('');
-  const [editSubLabUrl, setEditSubLabUrl] = useState('');
-  const [editSubMilestones, setEditSubMilestones] = useState<DraftMilestone[]>([]);
+  // Edit Project Config Form State
+  const [editProjTitle, setEditProjTitle] = useState('');
+  const [editProjDescription, setEditProjDescription] = useState('');
+  const [editProjLabUrl, setEditProjLabUrl] = useState('');
+  const [editProjMilestones, setEditProjMilestones] = useState<DraftMilestone[]>([]);
 
   // Evaluating Form State
   const [evalRemarks, setEvalRemarks] = useState('');
@@ -193,31 +160,29 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     setTimeout(() => setToastState(null), 5000);
   };
 
-  // Open evaluation modal
-  const handleOpenEvaluate = (subm: StudentProjectSubmission) => {
-    setEvaluatingSubmission(subm);
-    setEvalRemarks(subm.adminRemarks || '');
-    setEvalStatus(subm.status === 'PENDING_REVIEW' ? 'APPROVED' : subm.status);
-    setEvalScore(subm.score || 90);
+  const handleOpenEvaluate = (entry: StudentProjectSubmission) => {
+    setEvaluatingEntry(entry);
+    setEvalRemarks(entry.adminRemarks || '');
+    setEvalStatus(entry.status === 'PENDING_REVIEW' ? 'APPROVED' : entry.status);
+    setEvalScore(entry.score || 90);
   };
 
-  // Submit evaluation remark
   const handleSaveEvaluation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!evaluatingSubmission || isSaving) return;
+    if (!evaluatingEntry || isSaving) return;
 
     try {
       setIsSaving(true);
-      await adminGiveRemark({
-        submissionId: evaluatingSubmission.id,
+      await adminEvaluateProject({
+        submissionId: evaluatingEntry.id,
         remarks: evalRemarks.trim(),
         status: evalStatus,
         score: Number(evalScore),
         evaluatorName: 'Admin Faculty',
       });
 
-      showToast(`Remark saved for ${evaluatingSubmission.studentName}!`);
-      setEvaluatingSubmission(null);
+      showToast(`Project status updated for ${evaluatingEntry.studentName}!`);
+      setEvaluatingEntry(null);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to save remark.';
       showToast(msg, 'error');
@@ -226,90 +191,58 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     }
   };
 
-  // Create Module
-  const handleCreateModule = async (e: React.FormEvent) => {
+  const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newModTitle.trim() || isSaving) return;
+    if (!newProjTitle.trim() || isSaving) return;
 
-    try {
-      setIsSaving(true);
-      const created = await adminAddModule({
-        title: newModTitle.trim(),
-        subtitle: newModSubtitle.trim(),
-        weeks: newModWeeks.trim(),
-        miniChallenge: newModChallenge.trim(),
-        deliverableBuild: newModBuild.trim(),
-      });
-
-      setSelectedModuleForSubpart(created.id);
-      setNewModTitle('');
-      setNewModSubtitle('');
-      setNewModChallenge('');
-      setNewModBuild('');
-      setIsAddModuleModalOpen(false);
-      showToast('New project module saved to database!');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to create project module.';
-      showToast(msg, 'error');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // Create Subpart
-  const handleCreateSubpart = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newSubTitle.trim() || isSaving) return;
-
-    const trimmedUrl = newSubLabUrl.trim();
+    const trimmedUrl = newProjLabUrl.trim();
     if (trimmedUrl && !isSafeUrl(trimmedUrl)) {
       showToast('Please enter a valid http:// or https:// Simulator Lab URL.', 'error');
       return;
     }
 
-    const guidelinesArray = newSubGuidelines
+    const guidelinesArray = newProjGuidelines
       .split('\n')
       .map((g) => g.trim())
       .filter((g) => g.length > 0);
 
     try {
       setIsSaving(true);
-      await adminAddSubpart({
-        moduleId: selectedModuleForSubpart,
-        title: newSubTitle.trim(),
-        description: newSubDescription.trim(),
+      await adminAddProject({
+        title: newProjTitle.trim(),
+        description: newProjDescription.trim(),
         labUrl: trimmedUrl || undefined,
-        deadline: newSubDeadline.trim(),
-        allowedFormats: newSubFormats,
+        deadline: newProjDeadline.trim(),
+        allowedFormats: newProjFormats,
         maxPoints: 100,
         guidelines: guidelinesArray,
-        milestones: newSubMilestones
+        milestones: newProjMilestones
           .map((m) => ({ title: m.title.trim(), description: m.description.trim() }))
           .filter((m) => m.title.length > 0),
       });
 
-      setNewSubTitle('');
-      setNewSubDescription('');
-      setNewSubLabUrl('');
-      setNewSubGuidelines('');
-      setNewSubMilestones([{ title: '', description: '' }]);
-      setIsAddSubpartModalOpen(false);
-      showToast('New project subpart & lab configuration saved to database!');
+      setNewProjTitle('');
+      setNewProjDescription('');
+      setNewProjLabUrl('');
+      setNewProjGuidelines('');
+      setNewProjMilestones([{ title: '', description: '' }]);
+      setIsAddProjectModalOpen(false);
+      showToast('New project saved to database!');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to save project subpart.';
+      const msg = err instanceof Error ? err.message : 'Failed to create project.';
       showToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleOpenEditSubpart = (sp: ProjectSubpart) => {
-    setEditingSubpartConfig(sp);
-    setEditSubTitle(sp.title);
-    setEditSubDescription(sp.description);
-    setEditSubLabUrl(sp.labUrl || '');
-    setEditSubMilestones(
-      (sp.milestones || []).map((ms) => ({
+  const handleOpenEditProject = (project: ProjectSubpart) => {
+    setEditingProjectConfig(project);
+    setEditProjTitle(project.title);
+    setEditProjDescription(project.description);
+    setEditProjLabUrl(project.labUrl || '');
+    setEditProjMilestones(
+      (project.milestones || []).map((ms) => ({
         id: ms.id,
         title: ms.title,
         description: ms.description || '',
@@ -317,11 +250,11 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     );
   };
 
-  const handleSaveSubpartConfig = async (e: React.FormEvent) => {
+  const handleSaveProjectConfig = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingSubpartConfig || !editSubTitle.trim() || isSaving) return;
+    if (!editingProjectConfig || !editProjTitle.trim() || isSaving) return;
 
-    const trimmedUrl = editSubLabUrl.trim();
+    const trimmedUrl = editProjLabUrl.trim();
     if (trimmedUrl && !isSafeUrl(trimmedUrl)) {
       showToast('Please enter a valid http:// or https:// Simulator Lab URL.', 'error');
       return;
@@ -329,36 +262,35 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
 
     try {
       setIsSaving(true);
-      await adminUpdateSubpart({
-        subpartId: editingSubpartConfig.id,
-        title: editSubTitle.trim(),
-        description: editSubDescription.trim(),
+      await adminUpdateProject({
+        projectId: editingProjectConfig.id,
+        title: editProjTitle.trim(),
+        description: editProjDescription.trim(),
         labUrl: trimmedUrl || null,
-        milestones: editSubMilestones
+        milestones: editProjMilestones
           .map((m) => ({ id: m.id, title: m.title.trim(), description: m.description.trim() }))
           .filter((m) => m.title.length > 0),
       });
 
-      showToast(`Updated Simulator Lab & milestones for "${editSubTitle.trim()}"!`);
-      setEditingSubpartConfig(null);
+      showToast(`Updated project "${editProjTitle.trim()}"!`);
+      setEditingProjectConfig(null);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update project configuration.';
+      const msg = err instanceof Error ? err.message : 'Failed to update project.';
       showToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Update Deadline
   const handleSaveDeadline = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingDeadlineSubpart || !newDeadlineVal.trim() || isSaving) return;
+    if (!editingDeadlineProject || !newDeadlineVal.trim() || isSaving) return;
 
     try {
       setIsSaving(true);
-      await adminUpdateDeadline(editingDeadlineSubpart.id, newDeadlineVal.trim());
-      showToast(`Deadline updated for ${editingDeadlineSubpart.title}!`);
-      setEditingDeadlineSubpart(null);
+      await adminUpdateDeadline(editingDeadlineProject.id, newDeadlineVal.trim());
+      showToast(`Deadline updated for ${editingDeadlineProject.title}!`);
+      setEditingDeadlineProject(null);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to update deadline.';
       showToast(msg, 'error');
@@ -367,15 +299,17 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
     }
   };
 
-  // Filter Submissions
-  const filteredSubmissions = submissions.filter((subm) => {
-    const matchesStatus = statusFilter === 'ALL' || subm.status === statusFilter;
-    const matchesModule =
-      selectedModuleFilter === 'ALL' || subm.moduleId === selectedModuleFilter;
+  const filteredEntries = submissions.filter((entry) => {
+    const matchesStatus =
+      statusFilter === 'ALL'
+        ? true
+        : statusFilter === 'APPROVED'
+        ? entry.status === 'APPROVED' || entry.status === 'EXCELLENT'
+        : entry.status === 'COMPLETED';
     const matchesSearch =
-      subm.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      subm.studentEmail.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStatus && matchesModule && matchesSearch;
+      entry.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      entry.studentEmail.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesStatus && matchesSearch;
   });
 
   return (
@@ -410,55 +344,43 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
       <div className="forest-nano rounded-[var(--radius-card)] p-6 border border-brand-dark-border text-brand-dark-ink flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="px-2.5 py-0.5 rounded-[var(--radius-control)] text-xs font-semibold bg-brand-mint text-brand-dark">
-            Faculty Review &amp; Curriculum Desk
+            Faculty Project Desk
           </span>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-brand-dark-ink mt-1.5">
-            Project Submissions &amp; Assessment Management
+            Project Management &amp; Reviews
           </h2>
           <p className="text-xs text-brand-dark-ink/75 mt-0.5">
-            Review student deliverables, provide qualitative feedback remarks, and configure submission subparts.
+            Create projects, configure simulator labs and milestone tasks, and review learner projects.
           </p>
         </div>
 
-        {/* Global Action CTAs */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <button
-            type="button"
-            onClick={() => setIsAddSubpartModalOpen(true)}
-            id="admin-add-subpart-btn"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Add Submission Subpart</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsAddModuleModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-semibold text-brand-dark-ink frosted-glass-dark hover:border-brand-mint/45 transition-colors"
-          >
-            <FolderKanban className="w-4 h-4 text-brand-mint" aria-hidden="true" />
-            <span>New Module</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsAddProjectModalOpen(true)}
+          id="admin-add-project-btn"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover transition-colors self-start md:self-center shrink-0"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>Add Project</span>
+        </button>
       </div>
 
       {/* Unified 4-Column Hairline KPI Ledger */}
       <div className="grid grid-cols-2 lg:grid-cols-4 bg-surface rounded-[var(--radius-card)] border border-rule divide-y lg:divide-y-0 lg:divide-x divide-rule overflow-hidden">
         <div className="p-5">
           <div className="flex items-center justify-between text-ink-2 text-xs">
-            <span>Total Subparts</span>
+            <span>Total Projects</span>
             <Layers className="w-4 h-4 text-muted" aria-hidden="true" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-ink num">{stats.totalSubparts}</span>
-            <span className="text-xs text-muted">across {modules.length} modules</span>
+            <span className="text-2xl font-bold font-mono text-ink num">{stats.totalProjects}</span>
+            <span className="text-xs text-muted">active</span>
           </div>
         </div>
 
         <div className="p-5">
           <div className="flex items-center justify-between text-ink-2 text-xs">
-            <span>Total Submissions</span>
+            <span>Learner Projects</span>
             <Users className="w-4 h-4 text-muted" aria-hidden="true" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
@@ -470,26 +392,28 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         </div>
 
         <div className="p-5">
-          <div className="flex items-center justify-between text-warning text-xs">
-            <span>Awaiting Review</span>
-            <Clock className="w-4 h-4 text-warning" aria-hidden="true" />
-          </div>
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-warning num">{stats.pendingReview}</span>
-            <span className="text-xs text-warning font-medium">action required</span>
-          </div>
-        </div>
-
-        <div className="p-5">
           <div className="flex items-center justify-between text-brand-mint-text text-xs">
-            <span>Approved / Excellent</span>
-            <Award className="w-4 h-4 text-brand-mint-text" aria-hidden="true" />
+            <span>Approved</span>
+            <CheckCircle2 className="w-4 h-4 text-brand-mint-text" aria-hidden="true" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-brand-mint-text num">
               {stats.approvedCount}
             </span>
-            <span className="text-xs text-muted">graded</span>
+            <span className="text-xs text-muted">approved</span>
+          </div>
+        </div>
+
+        <div className="p-5">
+          <div className="flex items-center justify-between text-success text-xs">
+            <span>Completed</span>
+            <CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" />
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="text-2xl font-bold font-mono text-success num">
+              {stats.completedCount}
+            </span>
+            <span className="text-xs text-muted">completed</span>
           </div>
         </div>
       </div>
@@ -499,154 +423,130 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
-            onClick={() => setActiveTab('submissions')}
+            onClick={() => setActiveTab('reviews')}
             className={`px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap transition-colors ${
-              activeTab === 'submissions'
+              activeTab === 'reviews'
                 ? 'bg-brand-dark text-brand-dark-ink'
                 : 'text-ink-2 hover:text-ink bg-surface border border-rule'
             }`}
           >
-            Submissions ({submissions.length})
+            Project Reviews ({submissions.length})
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('curriculum')}
+            onClick={() => setActiveTab('projects')}
             className={`px-4 py-2 rounded-[var(--radius-control)] text-xs font-bold whitespace-nowrap transition-colors ${
-              activeTab === 'curriculum'
+              activeTab === 'projects'
                 ? 'bg-brand-dark text-brand-dark-ink'
                 : 'text-ink-2 hover:text-ink bg-surface border border-rule'
             }`}
           >
-            Curriculum Setup ({modules.length})
+            Projects ({projects.length})
           </button>
         </div>
       </div>
 
-      {/* ================= TAB 1: SUBMISSIONS AUDIT & REMARKS DESK ================= */}
-      {activeTab === 'submissions' && (
+      {/* ================= TAB 1: PROJECT REVIEWS DESK ================= */}
+      {activeTab === 'reviews' && (
         <div className="space-y-4">
-          {/* Filter Bar */}
+          {/* Filter Bar: ONLY Approved and Completed status filters, no module filter */}
           <div className="p-4 bg-surface rounded-[var(--radius-card)] border border-rule flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted font-mono mr-1">Status:</span>
-              {(['ALL', 'PENDING_REVIEW', 'APPROVED', 'REVISION_REQUESTED'] as const).map(
-                (status) => (
-                  <button
-                    type="button"
-                    key={status}
-                    onClick={() => setStatusFilter(status)}
-                    className={`px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-medium transition-colors ${
-                      statusFilter === status
-                        ? 'bg-brand-dark text-brand-dark-ink font-bold'
-                        : 'bg-paper-2 text-ink-2 hover:bg-paper-3 border border-rule'
-                    }`}
-                  >
-                    {status === 'ALL'
-                      ? 'All'
-                      : status === 'PENDING_REVIEW'
-                      ? 'Pending Review'
-                      : status === 'APPROVED'
-                      ? 'Approved'
-                      : 'Revision Needed'}
-                  </button>
-                )
-              )}
+              {(['APPROVED', 'COMPLETED'] as const).map((status) => (
+                <button
+                  type="button"
+                  key={status}
+                  aria-pressed={statusFilter === status}
+                  onClick={() => setStatusFilter((prev) => (prev === status ? 'ALL' : status))}
+                  className={`px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-medium transition-colors cursor-pointer ${
+                    statusFilter === status
+                      ? 'bg-brand-dark text-brand-dark-ink font-bold'
+                      : 'bg-paper-2 text-ink-2 hover:bg-paper-3 border border-rule'
+                  }`}
+                >
+                  {status === 'APPROVED' ? 'Approved' : 'Completed'}
+                </button>
+              ))}
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              <select
-                aria-label="Filter by module"
-                value={selectedModuleFilter}
-                onChange={(e) => setSelectedModuleFilter(e.target.value)}
-                className="field-input text-xs px-3 py-2 rounded-[var(--radius-control)] bg-surface"
-              >
-                <option value="ALL">All Modules</option>
-                {modules.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    Module {m.moduleNumber}: {m.title}
-                  </option>
-                ))}
-              </select>
-
-              <div className="relative w-48 sm:w-60">
-                <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                <input
-                  type="text"
-                  aria-label="Search student submissions"
-                  placeholder="Search student..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="field-input w-full text-xs pl-8 pr-3 py-2 rounded-[var(--radius-control)]"
-                />
-              </div>
+            <div className="relative w-full md:w-64">
+              <Search
+                className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                aria-label="Search learner projects"
+                placeholder="Search learner..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="field-input w-full text-xs pl-8 pr-3 py-2 rounded-[var(--radius-control)]"
+              />
             </div>
           </div>
 
-          {/* Submissions Table */}
+          {/* Learner Projects Table */}
           <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-rule bg-paper-2 text-muted font-mono text-xs">
-                    <th className="py-3.5 px-6 font-medium">Student</th>
-                    <th className="py-3.5 px-6 font-medium">Module &amp; Subpart</th>
-                    <th className="py-3.5 px-6 font-medium">Submitted Files &amp; Links</th>
+                    <th className="py-3.5 px-6 font-medium">Learner</th>
+                    <th className="py-3.5 px-6 font-medium">Project</th>
+                    <th className="py-3.5 px-6 font-medium">Files &amp; Links</th>
                     <th className="py-3.5 px-6 font-medium">Status</th>
                     <th className="py-3.5 px-6 font-medium">Score</th>
                     <th className="py-3.5 px-6 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-rule">
-                  {filteredSubmissions.length === 0 ? (
+                  {filteredEntries.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center text-muted text-xs">
-                        No submissions found matching this filter.
+                        No projects found matching this filter.
                       </td>
                     </tr>
                   ) : (
-                    filteredSubmissions.map((subm) => {
-                      const mod = modules.find((m) => m.id === subm.moduleId);
-                      const sub = mod?.subparts.find((s) => s.id === subm.subpartId);
+                    filteredEntries.map((entry) => {
+                      const project = projects.find((p) => p.id === entry.subpartId);
 
                       return (
-                        <tr key={subm.id} className="hover:bg-paper-2 transition-colors">
-                          {/* Student */}
+                        <tr key={entry.id} className="hover:bg-paper-2 transition-colors">
                           <td className="py-4 px-6">
-                            <div className="font-bold text-ink">{subm.studentName}</div>
-                            <div className="text-xs text-ink-2">{subm.studentEmail}</div>
+                            <div className="font-bold text-ink">{entry.studentName}</div>
+                            <div className="text-xs text-ink-2">{entry.studentEmail}</div>
                             <div className="text-xs text-muted font-mono mt-0.5">
-                              {subm.submittedAt}
+                              {entry.submittedAt}
                             </div>
                           </td>
 
-                          {/* Module & Subpart */}
                           <td className="py-4 px-6">
                             <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink num">
-                              Part {sub?.subpartCode || '1.1'}
+                              {project?.subpartCode || 'Project'}
                             </span>
                             <div className="font-medium text-ink mt-1 max-w-xs truncate">
-                              {sub?.title}
-                            </div>
-                            <div className="text-xs text-muted">
-                              Module {mod?.moduleNumber}: {mod?.title}
+                              {project?.title || 'Deleted project'}
                             </div>
                           </td>
 
-                          {/* Files & Links */}
                           <td className="py-4 px-6">
                             <div className="flex flex-col gap-1 max-w-xs">
-                              {subm.files.map((f, i) => (
+                              {entry.files.map((f, i) => (
                                 <span
                                   key={i}
                                   className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-2 truncate"
                                 >
-                                  <FileText className="w-3.5 h-3.5 text-brand-mint-text shrink-0" aria-hidden="true" />
+                                  <FileText
+                                    className="w-3.5 h-3.5 text-brand-mint-text shrink-0"
+                                    aria-hidden="true"
+                                  />
                                   <span className="truncate">{f.name}</span>
                                 </span>
                               ))}
 
-                              {subm.links.map((l, i) => {
+                              {entry.links.map((l, i) => {
                                 const safe = isSafeUrl(l);
                                 return (
                                   <a
@@ -656,7 +556,9 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                                     rel="noopener noreferrer"
                                     onClick={safe ? undefined : (e) => e.preventDefault()}
                                     className={`inline-flex items-center gap-1 text-xs font-mono truncate ${
-                                      safe ? 'text-info hover:underline' : 'text-muted cursor-not-allowed'
+                                      safe
+                                        ? 'text-info hover:underline'
+                                        : 'text-muted cursor-not-allowed'
                                     }`}
                                     title={safe ? l : 'Untrusted or unsafe link scheme blocked'}
                                   >
@@ -666,27 +568,26 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                                 );
                               })}
 
-                              {subm.studentNotes && (
+                              {entry.studentNotes && (
                                 <p className="text-xs text-muted italic line-clamp-1 mt-0.5">
-                                  Note: &ldquo;{subm.studentNotes}&rdquo;
+                                  Note: &ldquo;{entry.studentNotes}&rdquo;
                                 </p>
                               )}
                             </div>
                           </td>
 
-                          {/* Status */}
                           <td className="py-4 px-6">
-                            {subm.status === 'EXCELLENT' ? (
+                            {entry.status === 'COMPLETED' ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-success-soft text-success">
-                                <Award className="w-3 h-3" aria-hidden="true" />
-                                Excellent
+                                <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                                Completed
                               </span>
-                            ) : subm.status === 'APPROVED' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-success-soft text-success">
+                            ) : entry.status === 'APPROVED' || entry.status === 'EXCELLENT' ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-brand-mint-light text-brand-mint-text">
                                 <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                                 Approved
                               </span>
-                            ) : subm.status === 'REVISION_REQUESTED' ? (
+                            ) : entry.status === 'REVISION_REQUESTED' ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-error-soft text-error">
                                 <AlertCircle className="w-3 h-3" aria-hidden="true" />
                                 Revision Req.
@@ -699,20 +600,18 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                             )}
                           </td>
 
-                          {/* Score */}
                           <td className="py-4 px-6 font-mono font-bold text-ink num">
-                            {subm.score ? `${subm.score}/100` : '-'}
+                            {entry.score ? `${entry.score}/100` : '-'}
                           </td>
 
-                          {/* Action Button */}
                           <td className="py-4 px-6 text-right">
                             <button
                               type="button"
-                              onClick={() => handleOpenEvaluate(subm)}
+                              onClick={() => handleOpenEvaluate(entry)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-bold bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink transition-colors"
                             >
                               <MessageSquare className="w-3.5 h-3.5 text-brand-mint" aria-hidden="true" />
-                              <span>{subm.adminRemarks ? 'Edit Remark' : 'Give Remark'}</span>
+                              <span>{entry.adminRemarks ? 'Edit Remark' : 'Give Remark'}</span>
                             </button>
                           </td>
                         </tr>
@@ -726,150 +625,124 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         </div>
       )}
 
-      {/* ================= TAB 2: CURRICULUM SETUP (MODULES & SUBPARTS) ================= */}
-      {activeTab === 'curriculum' && (
-        <div className="space-y-6">
-          {modules.map((module) => (
-            <div
-              key={module.id}
-              className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden"
-            >
-              <div className="p-6 border-b border-rule flex flex-col md:flex-row md:items-center justify-between gap-4 bg-paper-2">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-semibold text-brand-mint-text bg-brand-mint-light px-2.5 py-0.5 rounded-[var(--radius-control)]">
-                      Module {module.moduleNumber} ({module.weeks})
-                    </span>
-                    <span className="text-xs text-muted font-mono">{module.certificationName}</span>
-                  </div>
-                  <h3 className="text-base font-bold text-ink">{module.title}</h3>
-                  <p className="text-xs text-ink-2">{module.subtitle}</p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedModuleForSubpart(module.id);
-                    setIsAddSubpartModalOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-bold text-ink bg-surface border border-rule hover:bg-paper-3 transition-colors shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
-                  <span>Add Subpart</span>
-                </button>
-              </div>
-
-              {/* Subparts Table */}
-              <div className="divide-y divide-rule">
-                {module.subparts.map((subpart) => (
-                  <div
-                    key={subpart.id}
-                    className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-paper-2 transition-colors"
-                  >
-                    <div className="space-y-1 max-w-xl">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold bg-paper-2 border border-rule px-2 py-0.5 rounded-[var(--radius-control)] text-ink num">
-                          Part {subpart.subpartCode}
-                        </span>
-                        <h4 className="text-xs sm:text-sm font-bold text-ink">
-                          {subpart.title}
-                        </h4>
-                      </div>
-                      <p className="text-xs text-ink-2">{subpart.description}</p>
-                      <div className="flex items-center gap-1.5 pt-1 flex-wrap">
-                        <span className="text-xs text-muted font-mono">Accepted:</span>
-                        {subpart.allowedFormats.map((fmt) => (
-                          <span
-                            key={fmt}
-                            className="text-xs font-mono px-1.5 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink-2"
-                          >
-                            {fmt}
-                          </span>
-                        ))}
-                        {subpart.milestones && subpart.milestones.length > 0 && (
-                          <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink-2 num">
-                            <ListTodo className="w-3 h-3 text-brand-mint-text" aria-hidden="true" />
-                            {subpart.milestones.length} milestones
-                          </span>
-                        )}
-                        {subpart.labUrl && isSafeUrl(subpart.labUrl) && (
-                          <a
-                            href={subpart.labUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text hover:underline"
-                          >
-                            <FlaskConical className="w-3 h-3" aria-hidden="true" />
-                            <span className="max-w-[220px] truncate">{subpart.labUrl}</span>
-                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-left md:text-right font-mono text-xs">
-                        <div className="text-muted text-xs">Deadline</div>
-                        <div className="font-semibold text-ink">{subpart.deadline}</div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditSubpart(subpart)}
-                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 cursor-pointer"
-                        title="Edit Lab URL & Milestones"
-                        aria-label={`Edit lab link and milestones for ${subpart.title}`}
-                      >
-                        <Edit2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingDeadlineSubpart(subpart);
-                          setNewDeadlineVal(subpart.deadline);
-                        }}
-                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 cursor-pointer"
-                        title="Update Deadline"
-                        aria-label={`Update deadline for ${subpart.title}`}
-                      >
-                        <Calendar className="w-4 h-4" aria-hidden="true" />
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isSaving}
-                        onClick={async () => {
-                          if (!confirm(`Remove subpart "${subpart.title}"?`)) return;
-                          try {
-                            setIsSaving(true);
-                            await adminDeleteSubpart(subpart.id);
-                            showToast('Subpart deleted from database.');
-                          } catch (err: unknown) {
-                            const msg =
-                              err instanceof Error ? err.message : 'Failed to delete subpart.';
-                            showToast(msg, 'error');
-                          } finally {
-                            setIsSaving(false);
-                          }
-                        }}
-                        className="p-2 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft disabled:opacity-50"
-                        title="Delete Subpart"
-                        aria-label={`Delete subpart ${subpart.title}`}
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+      {/* ================= TAB 2: FLAT PROJECTS LIST ================= */}
+      {activeTab === 'projects' && (
+        <div className="bg-surface rounded-[var(--radius-card)] border border-rule overflow-hidden">
+          {projects.length === 0 ? (
+            <div className="p-12 text-center space-y-3">
+              <p className="text-sm font-medium text-ink">No projects created yet.</p>
+              <p className="text-xs text-muted">
+                Click &ldquo;Add Project&rdquo; above to add your first project, simulator lab link, and milestone tasks.
+              </p>
             </div>
-          ))}
+          ) : (
+            <div className="divide-y divide-rule">
+              {projects.map((project) => (
+                <div
+                  key={project.id}
+                  className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-paper-2 transition-colors"
+                >
+                  <div className="space-y-1 max-w-xl">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-xs font-bold bg-paper-2 border border-rule px-2 py-0.5 rounded-[var(--radius-control)] text-ink num">
+                        {project.subpartCode}
+                      </span>
+                      <h4 className="text-xs sm:text-sm font-bold text-ink">{project.title}</h4>
+                    </div>
+                    <p className="text-xs text-ink-2">{project.description}</p>
+                    <div className="flex items-center gap-1.5 pt-1 flex-wrap">
+                      <span className="text-xs text-muted font-mono">Accepted:</span>
+                      {project.allowedFormats.map((fmt) => (
+                        <span
+                          key={fmt}
+                          className="text-xs font-mono px-1.5 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink-2"
+                        >
+                          {fmt}
+                        </span>
+                      ))}
+                      {project.milestones && project.milestones.length > 0 && (
+                        <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-ink-2 num">
+                          <ListTodo className="w-3 h-3 text-brand-mint-text" aria-hidden="true" />
+                          {project.milestones.length} milestones
+                        </span>
+                      )}
+                      {project.labUrl && isSafeUrl(project.labUrl) && (
+                        <a
+                          href={project.labUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text hover:underline"
+                        >
+                          <FlaskConical className="w-3 h-3" aria-hidden="true" />
+                          <span className="max-w-[220px] truncate">{project.labUrl}</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-left md:text-right font-mono text-xs">
+                      <div className="text-muted text-xs">Deadline</div>
+                      <div className="font-semibold text-ink">{project.deadline}</div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditProject(project)}
+                      className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 cursor-pointer"
+                      title="Edit Project & Milestones"
+                      aria-label={`Edit project ${project.title}`}
+                    >
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingDeadlineProject(project);
+                        setNewDeadlineVal(project.deadline);
+                      }}
+                      className="p-2 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-paper-2 cursor-pointer"
+                      title="Update Deadline"
+                      aria-label={`Update deadline for ${project.title}`}
+                    >
+                      <Calendar className="w-4 h-4" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={async () => {
+                        if (!confirm(`Remove project "${project.title}"?`)) return;
+                        try {
+                          setIsSaving(true);
+                          await adminDeleteProject(project.id);
+                          showToast('Project deleted from database.');
+                        } catch (err: unknown) {
+                          const msg =
+                            err instanceof Error ? err.message : 'Failed to delete project.';
+                          showToast(msg, 'error');
+                        } finally {
+                          setIsSaving(false);
+                        }
+                      }}
+                      className="p-2 rounded-[var(--radius-control)] text-muted hover:text-error hover:bg-error-soft disabled:opacity-50"
+                      title="Delete Project"
+                      aria-label={`Delete project ${project.title}`}
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* ================= MODAL 1: EVALUATE & GIVE REMARK ================= */}
-      {evaluatingSubmission && (
+      {/* ================= MODAL 1: EVALUATE PROJECT ================= */}
+      {evaluatingEntry && (
         <div
           role="dialog"
           aria-modal="true"
@@ -879,20 +752,17 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
           <div className="bg-surface rounded-[var(--radius-card)] max-w-xl w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
               <div>
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-[var(--radius-control)] bg-brand-mint-light text-brand-mint-text">
-                  Evaluator Desk
-                </span>
-                <h3 id="admin-eval-modal-title" className="text-base font-bold text-ink mt-1">
-                  Deliverable Review &amp; Remarks
+                <h3 id="admin-eval-modal-title" className="text-base font-bold text-ink">
+                  Evaluate Project
                 </h3>
                 <p className="text-xs text-ink-2">
-                  Student: <strong className="text-ink">{evaluatingSubmission.studentName}</strong> ({evaluatingSubmission.studentEmail})
+                  Learner: <strong>{evaluatingEntry.studentName}</strong> ({evaluatingEntry.studentEmail})
                 </p>
               </div>
               <button
                 type="button"
                 aria-label="Close evaluation dialog"
-                onClick={() => setEvaluatingSubmission(null)}
+                onClick={() => setEvaluatingEntry(null)}
                 className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -900,73 +770,62 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
             </div>
 
             <form onSubmit={handleSaveEvaluation} className="p-6 overflow-y-auto space-y-4 flex-1">
-              {/* Deliverables summary */}
               <div className="p-3.5 rounded-[var(--radius-control)] bg-paper-2 border border-rule text-xs space-y-2">
-                <span className="font-semibold text-ink">Submitted Deliverables:</span>
-                <div className="space-y-1">
-                  {evaluatingSubmission.files.map((f, i) => (
-                    <div key={i} className="flex items-center gap-1.5 text-xs font-mono text-ink-2">
-                      <FileText className="w-3.5 h-3.5 text-brand-mint-text" aria-hidden="true" />
-                      <span>{f.name}</span>
-                      <span className="text-muted">({f.size})</span>
-                    </div>
+                <span className="font-semibold text-ink">Learner Files &amp; Links:</span>
+                <div className="flex flex-wrap gap-2">
+                  {evaluatingEntry.files.map((f, i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-control)] bg-surface border border-rule font-mono text-xs text-ink"
+                    >
+                      <FileText className="w-3 h-3 text-brand-mint-text" aria-hidden="true" />
+                      {f.name}
+                    </span>
                   ))}
-
-                  {evaluatingSubmission.links.map((l, i) => {
+                  {evaluatingEntry.links.map((l, i) => {
                     const safe = isSafeUrl(l);
                     return (
                       <a
                         key={i}
                         href={safe ? l : '#'}
                         target={safe ? '_blank' : undefined}
-                        rel={safe ? 'noreferrer noopener' : undefined}
+                        rel="noopener noreferrer"
                         onClick={safe ? undefined : (e) => e.preventDefault()}
-                        title={safe ? l : 'Untrusted or invalid link blocked for security'}
-                        className={`flex items-center gap-1 text-xs font-mono ${
-                          safe ? 'text-info hover:underline' : 'text-muted cursor-not-allowed line-through'
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-control)] font-mono text-xs ${
+                          safe
+                            ? 'bg-info-soft text-info hover:underline'
+                            : 'bg-paper-2 text-muted cursor-not-allowed'
                         }`}
                       >
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{l}</span>
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        Link {i + 1}
                       </a>
                     );
                   })}
                 </div>
-
-                {evaluatingSubmission.studentNotes && (
-                  <p className="text-xs text-ink-2 italic pt-1 border-t border-rule">
-                    Student note: &ldquo;{evaluatingSubmission.studentNotes}&rdquo;
-                  </p>
-                )}
               </div>
 
-              {/* Status and Score */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink-2 mb-1">
-                    Evaluation Status *
-                  </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-ink-2">Status *</label>
                   <select
                     value={evalStatus}
                     onChange={(e) => setEvalStatus(e.target.value as SubmissionReviewStatus)}
-                    className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] bg-surface font-medium"
+                    className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] bg-surface"
                   >
-                    <option value="APPROVED">Approved (Pass)</option>
-                    <option value="EXCELLENT">Excellent (Distinction)</option>
-                    <option value="REVISION_REQUESTED">Revision Requested</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="COMPLETED">Completed</option>
                     <option value="PENDING_REVIEW">Pending Review</option>
+                    <option value="REVISION_REQUESTED">Revision Requested</option>
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-ink-2 mb-1">
-                    Points Score (Out of 100) *
-                  </label>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-ink-2">Score (out of 100)</label>
                   <input
                     type="number"
-                    min="0"
-                    max="100"
-                    required
+                    min={0}
+                    max={100}
                     value={evalScore}
                     onChange={(e) => setEvalScore(parseInt(e.target.value, 10) || 0)}
                     className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] font-mono font-bold num"
@@ -974,26 +833,24 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Remarks Textarea */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-ink-2">
-                  Faculty Remark &amp; Feedback for Student *
+                  Faculty Remark &amp; Feedback *
                 </label>
                 <textarea
                   rows={4}
                   required
-                  placeholder="Explain why this deliverable was approved or what specific revisions are required..."
+                  placeholder="Share evaluation feedback or revision guidance..."
                   value={evalRemarks}
                   onChange={(e) => setEvalRemarks(e.target.value)}
                   className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
 
-              {/* Actions */}
               <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setEvaluatingSubmission(null)}
+                  onClick={() => setEvaluatingEntry(null)}
                   className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
@@ -1011,76 +868,59 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         </div>
       )}
 
-      {/* ================= MODAL 2: ADD SUBMISSION SUBPART ================= */}
-      {isAddSubpartModalOpen && (
+      {/* ================= MODAL 2: ADD PROJECT ================= */}
+      {isAddProjectModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="admin-add-subpart-title"
+          aria-labelledby="admin-add-project-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
         >
           <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
               <div>
-                <h3 id="admin-add-subpart-title" className="text-base font-bold text-ink">
-                  Add Submission Subpart
+                <h3 id="admin-add-project-title" className="text-base font-bold text-ink">
+                  Add Project
                 </h3>
                 <p className="text-xs text-ink-2">
-                  Assign a new deliverable and deadline under a project module.
+                  Create a new project with optional simulator lab link and milestone checklist.
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close add subpart dialog"
-                onClick={() => setIsAddSubpartModalOpen(false)}
+                aria-label="Close add project dialog"
+                onClick={() => setIsAddProjectModalOpen(false)}
                 className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateSubpart} className="p-6 overflow-y-auto space-y-4 flex-1">
+            <form onSubmit={handleCreateProject} className="p-6 overflow-y-auto space-y-4 flex-1">
               <div>
                 <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Assign to Module *
-                </label>
-                <select
-                  value={selectedModuleForSubpart}
-                  onChange={(e) => setSelectedModuleForSubpart(e.target.value)}
-                  className="field-input w-full text-xs px-3 py-2.5 rounded-[var(--radius-control)] bg-surface"
-                >
-                  {modules.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      Module {m.moduleNumber}: {m.title} ({m.weeks})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Subpart Title *
+                  Project Title *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 1.4 Production Tool Deployment & Error Tracing"
-                  value={newSubTitle}
-                  onChange={(e) => setNewSubTitle(e.target.value)}
+                  placeholder="e.g. AI-Native Workflow Execution Lab"
+                  value={newProjTitle}
+                  onChange={(e) => setNewProjTitle(e.target.value)}
                   className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Description / Task Goal *
+                  Description / Goal *
                 </label>
                 <textarea
                   rows={2}
                   required
-                  placeholder="Briefly describe what students need to produce..."
-                  value={newSubDescription}
-                  onChange={(e) => setNewSubDescription(e.target.value)}
+                  placeholder="Briefly describe what learners need to complete..."
+                  value={newProjDescription}
+                  onChange={(e) => setNewProjDescription(e.target.value)}
                   className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
@@ -1091,59 +931,46 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </label>
                 <input
                   type="url"
-                  placeholder="https://demo.simulation.aivalytics.com/"
-                  value={newSubLabUrl}
-                  onChange={(e) => setNewSubLabUrl(e.target.value)}
+                  placeholder="https://simulator.aivalytics.com/"
+                  value={newProjLabUrl}
+                  onChange={(e) => setNewProjLabUrl(e.target.value)}
                   className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
                 />
-                <p className="text-[11px] text-muted mt-1">
-                  Learners see a &ldquo;Start Lab&rdquo; button linking directly to this sibling simulator workspace.
-                </p>
               </div>
 
-              <MilestoneListEditor
-                items={newSubMilestones}
-                onChange={setNewSubMilestones}
-              />
-
               <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Deadline Date &amp; Cutoff Time *
-                </label>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">Deadline *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Nov 15, 2026 at 11:59 PM"
-                  value={newSubDeadline}
-                  onChange={(e) => setNewSubDeadline(e.target.value)}
+                  value={newProjDeadline}
+                  onChange={(e) => setNewProjDeadline(e.target.value)}
                   className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
                 />
               </div>
 
+              <MilestoneListEditor items={newProjMilestones} onChange={setNewProjMilestones} />
+
               <div>
                 <label className="block text-xs font-semibold text-ink-2 mb-1.5">
-                  Allowed Submission Formats *
+                  Accepted Formats
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {(['pdf', 'doc', 'ppt', 'image', 'link'] as const).map((fmt) => {
-                    const isChecked = newSubFormats.includes(fmt);
+                    const selected = newProjFormats.includes(fmt);
                     return (
                       <button
                         type="button"
                         key={fmt}
-                        onClick={() => {
-                          if (isChecked) {
-                            if (newSubFormats.length > 1) {
-                              setNewSubFormats((prev) => prev.filter((f) => f !== fmt));
-                            }
-                          } else {
-                            setNewSubFormats((prev) => [...prev, fmt]);
-                          }
-                        }}
-                        className={`px-3 py-1.5 rounded-[var(--radius-control)] text-xs font-mono font-bold transition-colors ${
-                          isChecked
-                            ? 'bg-brand-dark text-brand-dark-ink'
-                            : 'bg-paper-2 text-ink-2 hover:bg-paper-3 border border-rule'
+                        onClick={() =>
+                          setNewProjFormats((prev) =>
+                            selected ? prev.filter((f) => f !== fmt) : [...prev, fmt]
+                          )
+                        }
+                        className={`px-3 py-1 rounded-[var(--radius-control)] text-xs font-mono border cursor-pointer ${
+                          selected
+                            ? 'bg-brand-dark text-brand-dark-ink border-brand-dark'
+                            : 'bg-surface text-ink-2 border-rule hover:bg-paper-2'
                         }`}
                       >
                         {fmt}
@@ -1159,9 +986,9 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Ensure schema adheres to Pydantic models&#10;Include video execution demo link"
-                  value={newSubGuidelines}
-                  onChange={(e) => setNewSubGuidelines(e.target.value)}
+                  placeholder="Include video execution demo link"
+                  value={newProjGuidelines}
+                  onChange={(e) => setNewProjGuidelines(e.target.value)}
                   className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
@@ -1169,7 +996,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsAddSubpartModalOpen(false)}
+                  onClick={() => setIsAddProjectModalOpen(false)}
                   className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
@@ -1179,7 +1006,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   disabled={isSaving}
                   className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover disabled:opacity-60"
                 >
-                  {isSaving ? 'Saving...' : 'Save Subpart'}
+                  {isSaving ? 'Saving...' : 'Save Project'}
                 </button>
               </div>
             </form>
@@ -1187,128 +1014,8 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         </div>
       )}
 
-      {/* ================= MODAL 3: ADD PROJECT MODULE ================= */}
-      {isAddModuleModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="admin-add-module-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
-        >
-          <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
-              <div>
-                <h3 id="admin-add-module-title" className="text-base font-bold text-ink">
-                  Add Project Module
-                </h3>
-                <p className="text-xs text-ink-2">
-                  Define a new milestone project block in the program.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close add module dialog"
-                onClick={() => setIsAddModuleModalOpen(false)}
-                className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateModule} className="p-6 overflow-y-auto space-y-4 flex-1">
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Module Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Enterprise AI Deployment & LLMOps"
-                  value={newModTitle}
-                  onChange={(e) => setNewModTitle(e.target.value)}
-                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Subtitle / Learning Theme *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Scale agent pipelines with observability, telemetry, and CI/CD."
-                  value={newModSubtitle}
-                  onChange={(e) => setNewModSubtitle(e.target.value)}
-                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Timeline / Weeks *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Weeks 13-16"
-                  value={newModWeeks}
-                  onChange={(e) => setNewModWeeks(e.target.value)}
-                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Mini Challenge Prompt *
-                </label>
-                <textarea
-                  rows={2}
-                  required
-                  placeholder="e.g. Deploy an autonomous observability agent that detects drift and triggers automated rollbacks."
-                  value={newModChallenge}
-                  onChange={(e) => setNewModChallenge(e.target.value)}
-                  className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink-2 mb-1">
-                  Deliverable Build Target *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. A production-ready LLMOps monitoring pipeline."
-                  value={newModBuild}
-                  onChange={(e) => setNewModBuild(e.target.value)}
-                  className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModuleModalOpen(false)}
-                  className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover disabled:opacity-60"
-                >
-                  {isSaving ? 'Creating...' : 'Create Module'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ================= MODAL 4: EDIT DEADLINE ================= */}
-      {editingDeadlineSubpart && (
+      {/* ================= MODAL 3: EDIT DEADLINE ================= */}
+      {editingDeadlineProject && (
         <div
           role="dialog"
           aria-modal="true"
@@ -1318,12 +1025,12 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
           <div className="bg-surface rounded-[var(--radius-card)] max-w-sm w-full shadow-lg p-6 space-y-4">
             <div>
               <span className="text-xs font-mono font-semibold bg-paper-2 border border-rule text-ink-2 px-2 py-0.5 rounded-[var(--radius-control)] num">
-                Part {editingDeadlineSubpart.subpartCode}
+                {editingDeadlineProject.subpartCode}
               </span>
               <h3 id="admin-edit-deadline-title" className="text-sm font-bold text-ink mt-1.5">
                 Update Deadline
               </h3>
-              <p className="text-xs text-ink-2">{editingDeadlineSubpart.title}</p>
+              <p className="text-xs text-ink-2">{editingDeadlineProject.title}</p>
             </div>
 
             <form onSubmit={handleSaveDeadline} className="space-y-4">
@@ -1343,7 +1050,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setEditingDeadlineSubpart(null)}
+                  onClick={() => setEditingDeadlineProject(null)}
                   className="px-3.5 py-2 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2"
                 >
                   Cancel
@@ -1361,35 +1068,35 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
         </div>
       )}
 
-      {/* ================= MODAL 5: EDIT LAB URL & MILESTONES ================= */}
-      {editingSubpartConfig && (
+      {/* ================= MODAL 4: EDIT PROJECT & MILESTONES ================= */}
+      {editingProjectConfig && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="admin-edit-lab-title"
+          aria-labelledby="admin-edit-project-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/70 animate-in fade-in duration-150"
         >
           <div className="bg-surface rounded-[var(--radius-card)] max-w-lg w-full shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-6 border-b border-rule flex items-center justify-between bg-paper-2">
               <div>
                 <span className="text-xs font-mono font-semibold bg-brand-mint-light text-brand-mint-text px-2 py-0.5 rounded-[var(--radius-control)] num">
-                  Part {editingSubpartConfig.subpartCode}
+                  {editingProjectConfig.subpartCode}
                 </span>
-                <h3 id="admin-edit-lab-title" className="text-base font-bold text-ink mt-1">
-                  Configure Simulator Lab &amp; Milestones
+                <h3 id="admin-edit-project-title" className="text-base font-bold text-ink mt-1">
+                  Configure Project &amp; Milestones
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label="Close edit lab dialog"
-                onClick={() => setEditingSubpartConfig(null)}
+                aria-label="Close edit project dialog"
+                onClick={() => setEditingProjectConfig(null)}
                 className="p-1.5 rounded-[var(--radius-control)] text-muted hover:text-ink hover:bg-surface"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveSubpartConfig} className="p-6 overflow-y-auto space-y-4 flex-1">
+            <form onSubmit={handleSaveProjectConfig} className="p-6 overflow-y-auto space-y-4 flex-1">
               <div>
                 <label className="block text-xs font-semibold text-ink-2 mb-1">
                   Project Title *
@@ -1397,8 +1104,8 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 <input
                   type="text"
                   required
-                  value={editSubTitle}
-                  onChange={(e) => setEditSubTitle(e.target.value)}
+                  value={editProjTitle}
+                  onChange={(e) => setEditProjTitle(e.target.value)}
                   className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)]"
                 />
               </div>
@@ -1410,8 +1117,8 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 <textarea
                   rows={2}
                   required
-                  value={editSubDescription}
-                  onChange={(e) => setEditSubDescription(e.target.value)}
+                  value={editProjDescription}
+                  onChange={(e) => setEditProjDescription(e.target.value)}
                   className="field-input w-full text-xs p-3 rounded-[var(--radius-control)]"
                 />
               </div>
@@ -1422,22 +1129,19 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                 </label>
                 <input
                   type="url"
-                  placeholder="https://demo.simulation.aivalytics.com/"
-                  value={editSubLabUrl}
-                  onChange={(e) => setEditSubLabUrl(e.target.value)}
+                  placeholder="https://simulator.aivalytics.com/"
+                  value={editProjLabUrl}
+                  onChange={(e) => setEditProjLabUrl(e.target.value)}
                   className="field-input w-full text-xs px-3.5 py-2.5 rounded-[var(--radius-control)] font-mono"
                 />
               </div>
 
-              <MilestoneListEditor
-                items={editSubMilestones}
-                onChange={setEditSubMilestones}
-              />
+              <MilestoneListEditor items={editProjMilestones} onChange={setEditProjMilestones} />
 
               <div className="pt-3 border-t border-rule flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setEditingSubpartConfig(null)}
+                  onClick={() => setEditingProjectConfig(null)}
                   className="px-4 py-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-ink-2 hover:bg-paper-2 cursor-pointer"
                 >
                   Cancel
@@ -1447,7 +1151,7 @@ export const ProjectSubmissionsAdminView: React.FC = () => {
                   disabled={isSaving}
                   className="px-5 py-2.5 rounded-[var(--radius-control)] text-xs font-bold text-brand-dark bg-brand-mint hover:bg-brand-mint-hover cursor-pointer disabled:opacity-60"
                 >
-                  {isSaving ? 'Saving...' : 'Save Configuration'}
+                  {isSaving ? 'Saving...' : 'Save Project'}
                 </button>
               </div>
             </form>

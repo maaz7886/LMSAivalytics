@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { SessionItem } from '@/types';
 import { useAttendance } from '@/context/AttendanceContext';
+import { useCourses } from '@/context/CourseContext';
+import { ConvertLectureModal } from '@/components/admin/ConvertLectureModal';
 import {
   Video,
   Clock,
@@ -13,6 +15,8 @@ import {
   UserCheck,
   Trash2,
   AlertTriangle,
+  ArrowRightLeft,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface AdminUpcomingEventsCardProps {
@@ -26,7 +30,9 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
   onOpenCreateModal,
 }) => {
   const { getSessionAttendance, deleteSession } = useAttendance();
+  const { activeCourse } = useCourses();
   const [eventToDelete, setEventToDelete] = React.useState<SessionItem | null>(null);
+  const [eventToConvert, setEventToConvert] = React.useState<SessionItem | null>(null);
   const [isDeleting, setIsDeleting] = React.useState(false);
 
   return (
@@ -121,6 +127,27 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
                 </div>
 
                 <div className="shrink-0 self-center flex items-center gap-1.5">
+                  {event.convertedLessonId ? (
+                    <Link
+                      href={`/courses/${activeCourse.id}?lesson=${encodeURIComponent(event.convertedLessonId)}`}
+                      className="h-8 px-2.5 rounded-[var(--radius-control)] text-xs font-semibold text-brand-mint-text bg-brand-mint-light hover:underline flex items-center gap-1 whitespace-nowrap"
+                      title="Open converted course lesson"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">In Course</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setEventToConvert(event)}
+                      className="h-8 px-2.5 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 hover:text-ink hover:bg-paper-3 border border-rule-2 transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                      title="Convert this live lecture into a permanent module lesson"
+                    >
+                      <ArrowRightLeft className="w-3.5 h-3.5 text-brand-mint-text" />
+                      <span className="hidden sm:inline">Convert</span>
+                    </button>
+                  )}
+
                   <Link
                     href={`/attendance?session=${event.id}`}
                     className="h-8 px-2.5 rounded-[var(--radius-control)] text-xs font-medium text-ink-2 hover:text-ink hover:bg-paper-3 border border-rule-2 transition-colors flex items-center gap-1.5 whitespace-nowrap"
@@ -234,6 +261,10 @@ export const AdminUpcomingEventsCard: React.FC<AdminUpcomingEventsCardProps> = (
           </div>
         </div>
       )}
+      <ConvertLectureModal
+        session={eventToConvert}
+        onClose={() => setEventToConvert(null)}
+      />
     </div>
   );
 };

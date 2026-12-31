@@ -7,6 +7,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { useAuth } from '@/context/AuthContext';
 import { useAttendance } from '@/context/AttendanceContext';
 import { AdminAttendanceModal } from '@/components/admin/AdminAttendanceModal';
+import { CreateLectureModal } from '@/components/admin/CreateLectureModal';
 import { SessionItem, AttendanceStatus } from '@/types';
 import { useEnrollment } from '@/context/EnrollmentContext';
 import {
@@ -126,36 +127,9 @@ export default function AttendancePage() {
     }
   }, [sessions]);
 
-  // New Event Schedule Form State
-  const [newTitle, setNewTitle] = useState('');
-  const [newCourse, setNewCourse] = useState('AI-Native Project Management');
-  const [newType, setNewType] = useState<'LIVE' | 'RECORDING'>('LIVE');
-  const [newDate, setNewDate] = useState('Today');
-  const [newTime, setNewTime] = useState('11:00 AM - 12:30 PM');
-  const [newInstructor, setNewInstructor] = useState('Admin Faculty');
-  const [newMeetingUrl, setNewMeetingUrl] = useState('https://meet.google.com/jye-igap-skb');
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 4000);
-  };
-
-  const handleScheduleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-
-    const newSession = await createLecture({
-      title: newTitle.trim(),
-      course: newCourse,
-      instructor: newInstructor,
-      meetingUrl: newMeetingUrl || 'https://meet.google.com/jye-igap-skb',
-      isLiveNow: newDate === 'Today' || newDate.toLowerCase().includes('now'),
-      durationMinutes: 90,
-    });
-
-    setNewTitle('');
-    setIsScheduleModalOpen(false);
-    showToast(`Lecture "${newSession.title}" launched & broadcasted to students!`);
   };
 
   // Filtered Sessions
@@ -633,128 +607,13 @@ export default function AttendancePage() {
           </div>
         )}
 
-        {/* Schedule Event Modal */}
-        {isScheduleModalOpen && (
-          <div
-            className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
-            onClick={() => setIsScheduleModalOpen(false)}
-          >
-            <div
-              className="bg-surface rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-lg border border-rule-2"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-rule">
-                <div className="flex items-center gap-2.5">
-                  <Calendar className="w-5 h-5 text-brand-mint-text shrink-0" />
-                  <div>
-                    <h3 className="text-base font-semibold text-ink">Schedule lecture session</h3>
-                    <p className="text-xs text-muted">Creates lecture and initializes attendance roster</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsScheduleModalOpen(false)}
-                  className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
-                  aria-label="Close modal"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <form onSubmit={handleScheduleSubmit} className="mt-4 space-y-3.5">
-                <div>
-                  <label htmlFor="att-new-title" className="block text-xs font-medium text-ink-2 mb-1">
-                    Session title *
-                  </label>
-                  <input
-                    id="att-new-title"
-                    type="text"
-                    required
-                    placeholder="Session 3: Neural Vector Embeddings"
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="att-new-course" className="block text-xs font-medium text-ink-2 mb-1">
-                    Course cohort
-                  </label>
-                  <select
-                    id="att-new-course"
-                    value={newCourse}
-                    onChange={(e) => setNewCourse(e.target.value)}
-                    className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
-                  >
-                    <option value="AI-Native Project Management">AI-Native Project Management (Flagship)</option>
-                    <option value="Module 1: AI Foundations">Module 1: AI Foundations</option>
-                    <option value="Module 2: AI Agents & Orchestration">Module 2: AI Agents &amp; Orchestration</option>
-                    <option value="Module 3: AI-Native Project Management">Module 3: AI-Native Project Management</option>
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="att-new-date" className="block text-xs font-medium text-ink-2 mb-1">Date</label>
-                    <input
-                      id="att-new-date"
-                      type="text"
-                      required
-                      placeholder="Oct 20, 2026"
-                      value={newDate}
-                      onChange={(e) => setNewDate(e.target.value)}
-                      className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="att-new-time" className="block text-xs font-medium text-ink-2 mb-1">Time</label>
-                    <input
-                      id="att-new-time"
-                      type="text"
-                      required
-                      placeholder="11:00 AM - 12:30 PM"
-                      value={newTime}
-                      onChange={(e) => setNewTime(e.target.value)}
-                      className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="att-new-url" className="block text-xs font-medium text-ink-2 mb-1">
-                    Virtual meeting link
-                  </label>
-                  <input
-                    id="att-new-url"
-                    type="url"
-                    placeholder="https://meet.aivalytics.com/session-…"
-                    value={newMeetingUrl}
-                    onChange={(e) => setNewMeetingUrl(e.target.value)}
-                    className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
-                  />
-                </div>
-
-                <div className="pt-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsScheduleModalOpen(false)}
-                    className="flex-1 h-9 border border-rule-2 text-ink-2 rounded-[var(--radius-control)] text-xs hover:bg-paper-3 transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="flex-1 h-9 bg-brand-mint hover:bg-brand-mint-hover text-brand-dark font-semibold rounded-[var(--radius-control)] text-xs transition-colors cursor-pointer"
-                  >
-                    Confirm &amp; publish
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
+        <CreateLectureModal
+          isOpen={isScheduleModalOpen}
+          onClose={() => setIsScheduleModalOpen(false)}
+          onSuccess={(lectureTitle) =>
+            showToast(`Lecture "${lectureTitle}" saved & broadcasted to learners!`)
+          }
+        />
 
         {/* Student History Breakdown Modal */}
         {selectedStudentForHistory && (

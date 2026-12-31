@@ -6,14 +6,17 @@ import {
   Clock,
   Calendar,
   User,
-  Sparkles,
   Link as LinkIcon,
   X,
   Radio,
   Send,
+  AlertCircle,
+  BookOpen,
 } from 'lucide-react';
 import { useAttendance } from '@/context/AttendanceContext';
 import { useAuth } from '@/context/AuthContext';
+import { useCourses } from '@/context/CourseContext';
+import { isHttpUrl } from '@/lib/videoUtils';
 
 interface CreateLectureModalProps {
   isOpen: boolean;
@@ -30,43 +33,82 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
 }) => {
   const { user } = useAuth();
   const { createLecture } = useAttendance();
+  const { modules } = useCourses();
 
   const [title, setTitle] = useState('');
-  const [course, setCourse] = useState('AI-Native Project Management');
+  const [moduleId, setModuleId] = useState<string>(modules[0]?.id || '');
+  const [description, setDescription] = useState('');
+  const [lessonType, setLessonType] = useState<'video' | 'interactive' | 'challenge' | 'reading'>('video');
+  const [notesUrl, setNotesUrl] = useState('');
   const [instructor, setInstructor] = useState(user?.name || 'Admin Faculty');
-  const [meetingUrl, setMeetingUrl] = useState(TEST_GMEET_URL);
+  const [meetingUrl, setMeetingUrl] = useState('');
   const [isLiveNow, setIsLiveNow] = useState(true);
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [scheduledDate, setScheduledDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const effectiveModuleId = modules.some((m) => m.id === moduleId)
+    ? moduleId
+    : modules[0]?.id || '';
 
   if (!isOpen) return null;
 
+  const selectedModule = modules.find((m) => m.id === effectiveModuleId);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || isSubmitting) return;
+
+    const cleanMeetingUrl = meetingUrl.trim();
+    if (!cleanMeetingUrl || !isHttpUrl(cleanMeetingUrl)) {
+      setErrorMsg('Please enter a valid http:// or https:// meeting URL.');
+      return;
+    }
+
+    const cleanNotesUrl = notesUrl.trim();
+    if (cleanNotesUrl && !isHttpUrl(cleanNotesUrl)) {
+      setErrorMsg('Google Drive notes link must start with http:// or https://.');
+      return;
+    }
+
+    if (!isLiveNow && !scheduledDate) {
+      setErrorMsg('Please choose a scheduled date and time.');
+      return;
+    }
 
     try {
+      setErrorMsg(null);
       setIsSubmitting(true);
       const created = await createLecture({
         title: title.trim(),
-        course,
-        instructor,
-        meetingUrl: meetingUrl.trim() || TEST_GMEET_URL,
+        moduleId: selectedModule?.id,
+        course: selectedModule
+          ? `Module ${selectedModule.moduleNumber}: ${selectedModule.title}`
+          : 'AI-Native Project Management',
+        description: description.trim(),
+        notesUrl: cleanNotesUrl || undefined,
+        lessonType,
+        instructor: instructor.trim() || 'Admin Faculty',
+        meetingUrl: cleanMeetingUrl,
         durationMinutes,
         isLiveNow,
-        scheduledDate: !isLiveNow && scheduledDate ? scheduledDate : undefined,
+        scheduledDate: !isLiveNow ? scheduledDate : undefined,
       });
 
+      setTitle('');
+      setDescription('');
+      setNotesUrl('');
+      setMeetingUrl('');
+      setScheduledDate('');
+      setLessonType('video');
       onClose();
       if (onSuccess) {
-        onSuccess(created.title, created.meetingUrl || TEST_GMEET_URL);
+        onSuccess(created.title, created.meetingUrl || cleanMeetingUrl);
       }
-
-      // Reset form
-      setTitle('');
-    } catch (err) {
-      console.error('Failed to create lecture:', err);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to create live lecture.';
+      setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -75,9 +117,12 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 bg-brand-dark/55 flex items-center justify-center p-4"
-      onClick={onClose}
+      onClick={() => !isSubmitting && onClose()}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-lecture-modal-title"
         className="bg-surface rounded-[var(--radius-card)] max-w-xl w-full p-6 sm:p-7 shadow-lg max-h-[92dvh] overflow-y-auto space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
@@ -85,14 +130,17 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Video className="w-5 h-5 text-brand-mint-text shrink-0" />
             <div>
-              <h3 className="text-lg font-semibold text-ink">Launch live lecture</h3>
+              <h3 id="create-lecture-modal-title" className="text-lg font-semibold text-ink">
+                Launch live lecture
+              </h3>
               <p className="text-xs text-muted">
-                Broadcasting a meeting link alerts enrolled learners immediately.
+                Saved directly to the module pipeline so it converts cleanly into a course lesson after ending.
               </p>
             </div>
           </div>
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
             className="text-muted hover:text-ink p-1.5 rounded-[8px] hover:bg-paper-3 transition-colors cursor-pointer"
             aria-label="Close modal"
@@ -101,10 +149,20 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
           </button>
         </div>
 
+        {errorMsg && (
+          <div
+            role="alert"
+            className="p-3 rounded-[var(--radius-control)] bg-error-soft border border-error/30 text-error text-xs flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="lecture-title-input" className="block text-xs font-medium text-ink-2 mb-1">
-              Lecture title
+              Lecture title *
             </label>
             <input
               type="text"
@@ -119,25 +177,65 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="lecture-course-select" className="block text-xs font-medium text-ink-2 mb-1">
-                Course
+              <label htmlFor="lecture-module-select" className="block text-xs font-medium text-ink-2 mb-1">
+                Target course module *
               </label>
-              <select
-                id="lecture-course-select"
-                value={course}
-                onChange={(e) => setCourse(e.target.value)}
-                className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
-              >
-                <option value="AI-Native Project Management">AI-Native Project Management (AINPM-101)</option>
-                <option value="Module 1: AI Foundations">Module 1: AI Foundations</option>
-                <option value="Module 2: AI Agents & Orchestration">Module 2: AI Agents &amp; Orchestration</option>
-                <option value="Module 3: AI-Native Project Management">Module 3: AI-Native Project Management</option>
-              </select>
+              <div className="relative">
+                <BookOpen className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  id="lecture-module-select"
+                  value={effectiveModuleId}
+                  onChange={(e) => setModuleId(e.target.value)}
+                  className="w-full h-9 text-xs pl-8 pr-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
+                >
+                  {modules.length === 0 && (
+                    <option value="">No modules available</option>
+                  )}
+                  {modules.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      Module {m.moduleNumber}: {m.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div>
+              <label htmlFor="lecture-type-select" className="block text-xs font-medium text-ink-2 mb-1">
+                Course lesson type
+              </label>
+              <select
+                id="lecture-type-select"
+                value={lessonType}
+                onChange={(e) => setLessonType(e.target.value as typeof lessonType)}
+                className="w-full h-9 text-xs px-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink field-input"
+              >
+                <option value="video">Video Lecture</option>
+                <option value="interactive">Interactive Build</option>
+                <option value="challenge">Mini Challenge</option>
+                <option value="reading">Reading / Documentation</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="lecture-description-input" className="block text-xs font-medium text-ink-2 mb-1">
+              Lesson description &amp; learning scope
+            </label>
+            <textarea
+              id="lecture-description-input"
+              rows={2}
+              placeholder="Carried over into the course lesson when this live session is converted."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full text-xs p-2.5 rounded-[var(--radius-control)] border border-rule-2 bg-surface text-ink placeholder:text-muted field-input"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
               <label htmlFor="lecture-instructor-input" className="block text-xs font-medium text-ink-2 mb-1">
-                Instructor
+                Instructor *
               </label>
               <div className="relative">
                 <User className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -151,12 +249,26 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
                 />
               </div>
             </div>
+
+            <div>
+              <label htmlFor="lecture-notes-url-input" className="block text-xs font-medium text-ink-2 mb-1">
+                Google Drive notes link (optional)
+              </label>
+              <input
+                type="url"
+                id="lecture-notes-url-input"
+                placeholder="https://drive.google.com/file/d/.../view"
+                value={notesUrl}
+                onChange={(e) => setNotesUrl(e.target.value)}
+                className="w-full h-9 text-xs px-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface font-mono text-ink field-input"
+              />
+            </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
               <label htmlFor="lecture-meeting-url-input" className="block text-xs font-medium text-ink-2">
-                Google Meet or conference URL
+                Google Meet or conference URL *
               </label>
               <button
                 type="button"
@@ -178,16 +290,10 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
                 className="w-full h-10 text-xs sm:text-sm pl-9 pr-3 rounded-[var(--radius-control)] border border-rule-2 bg-surface font-mono text-ink field-input"
               />
             </div>
-            <p className="text-[11px] text-muted mt-1">
-              Test link:{' '}
-              <span className="font-mono text-ink-2 font-medium">{TEST_GMEET_URL}</span>
-            </p>
           </div>
 
           <div className="bg-paper p-3.5 rounded-[var(--radius-control)] border border-rule space-y-3">
-            <span className="block text-xs font-semibold text-ink">
-              Timing mode
-            </span>
+            <span className="block text-xs font-semibold text-ink">Timing mode</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -221,7 +327,7 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
             {!isLiveNow && (
               <div className="pt-1">
                 <label htmlFor="lecture-scheduled-time-input" className="block text-xs font-medium text-ink-2 mb-1">
-                  Scheduled date &amp; time
+                  Scheduled date &amp; time *
                 </label>
                 <input
                   type="datetime-local"
@@ -265,8 +371,8 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
             <div className="mt-2.5 text-xs text-ink-2 bg-warning-soft p-3 rounded-[var(--radius-control)] border border-warning/25 flex items-start gap-2">
               <Clock className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
               <span>
-                Session stays marked as <strong className="text-brand-mint-text">Live now</strong> for {durationMinutes}{' '}
-                minutes, then transitions to <strong className="text-ink">Closed</strong>.
+                Session stays <strong className="text-brand-mint-text">Live now</strong> for {durationMinutes}{' '}
+                minutes, then transitions to <strong className="text-ink">Closed</strong> so you can convert it into a module lesson.
               </span>
             </div>
           </div>
@@ -276,15 +382,20 @@ export const CreateLectureModal: React.FC<CreateLectureModalProps> = ({
               type="submit"
               disabled={isSubmitting}
               id="submit-create-lecture-btn"
-              className="flex-1 h-10 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-semibold px-4 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 h-10 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-semibold px-4 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <Send className="w-3.5 h-3.5 text-brand-mint" />
               <span>
-                {isLiveNow ? 'Broadcast & launch live' : 'Schedule & broadcast'}
+                {isSubmitting
+                  ? 'Saving...'
+                  : isLiveNow
+                  ? 'Broadcast & launch live'
+                  : 'Schedule & broadcast'}
               </span>
             </button>
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
               className="h-10 px-5 border border-rule-2 text-ink-2 rounded-[var(--radius-control)] text-xs hover:bg-paper-3 font-medium transition-colors cursor-pointer"
             >

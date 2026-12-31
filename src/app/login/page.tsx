@@ -76,7 +76,7 @@ export default function LoginPage() {
               AI-Native PM Portal
             </h1>
             <p className="text-sm text-brand-dark-ink/75 mt-3 leading-relaxed">
-              Access your cohort lectures, guided project submissions, attendance records, and milestone assessments in one workspace.
+              Access your cohort lectures, guided projects, attendance records, and milestone assessments in one workspace.
             </p>
           </div>
 

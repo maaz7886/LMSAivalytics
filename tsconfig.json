@@ -39,6 +39,7 @@
     ".next-dev.nosync/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "simulation-v2"
   ]
 }

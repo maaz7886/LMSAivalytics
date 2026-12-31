@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { AppShell } from '@/components/layout/AppShell';
 import { useAttendance } from '@/context/AttendanceContext';
 import { useAuth } from '@/context/AuthContext';
+import { useCourses } from '@/context/CourseContext';
+import { ConvertLectureModal } from '@/components/admin/ConvertLectureModal';
 import { parseDbTimestamp } from '@/lib/dateUtils';
 import { SessionItem } from '@/types';
 import {
@@ -17,15 +20,18 @@ import {
   CheckCircle2,
   Trash2,
   AlertTriangle,
+  ArrowRightLeft,
 } from 'lucide-react';
 
 export default function EventsPage() {
   const { user, role } = useAuth();
   const isAdmin = role === 'admin' || user?.role === 'admin';
   const { sessions, activeLiveSession, deleteSession } = useAttendance();
+  const { activeCourse } = useCourses();
   const [filter, setFilter] = useState<'All' | 'Live' | 'Upcoming' | 'Past'>('All');
   const [now, setNow] = useState<number>(Date.now());
   const [sessionToDelete, setSessionToDelete] = useState<SessionItem | null>(null);
+  const [sessionToConvert, setSessionToConvert] = useState<SessionItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -256,14 +262,38 @@ export default function EventsPage() {
                       <ExternalLink className="w-3 h-3" />
                     </button>
                   ) : isClosed ? (
-                    <button
-                      type="button"
-                      onClick={() => alert(`Archived recording for: ${session.title}`)}
-                      className="flex-1 h-9 bg-paper-3 hover:bg-rule text-ink font-medium px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                    >
-                      <Play className="w-3.5 h-3.5" />
-                      <span>Watch archive</span>
-                    </button>
+                    session.convertedLessonId ? (
+                      <Link
+                        href={`/courses/${activeCourse.id}?lesson=${encodeURIComponent(session.convertedLessonId)}`}
+                        className="flex-1 h-9 bg-brand-mint-light hover:bg-brand-mint/25 text-brand-mint-text font-semibold px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>Open course lecture</span>
+                      </Link>
+                    ) : session.recordingUrl ? (
+                      <a
+                        href={session.recordingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 h-9 bg-paper-3 hover:bg-rule text-ink font-medium px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>Watch recording</span>
+                      </a>
+                    ) : isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => setSessionToConvert(session)}
+                        className="flex-1 h-9 bg-brand-dark hover:bg-brand-dark-soft text-brand-dark-ink font-semibold px-3 rounded-[var(--radius-control)] text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      >
+                        <ArrowRightLeft className="w-3.5 h-3.5 text-brand-mint" />
+                        <span>Convert to lecture</span>
+                      </button>
+                    ) : (
+                      <span className="flex-1 h-9 bg-paper-2 text-muted font-medium px-3 rounded-[var(--radius-control)] text-xs flex items-center justify-center whitespace-nowrap">
+                        Recording pending
+                      </span>
+                    )
                   ) : (
                     <button
                       type="button"
@@ -273,6 +303,18 @@ export default function EventsPage() {
                       <Video className="w-3.5 h-3.5 text-brand-mint" />
                       <span>Open meeting room</span>
                       <ExternalLink className="w-3 h-3" />
+                    </button>
+                  )}
+
+                  {isAdmin && !session.convertedLessonId && !isClosed && (
+                    <button
+                      type="button"
+                      onClick={() => setSessionToConvert(session)}
+                      className="h-9 px-2.5 rounded-[var(--radius-control)] text-brand-mint-text hover:bg-brand-mint-light transition-colors border border-brand-mint/30 shrink-0 cursor-pointer"
+                      title="Convert to course lecture"
+                      aria-label="Convert to course lecture"
+                    >
+                      <ArrowRightLeft className="w-3.5 h-3.5" />
                     </button>
                   )}
 
@@ -370,6 +412,14 @@ export default function EventsPage() {
             </div>
           </div>
         )}
+        <ConvertLectureModal
+          session={sessionToConvert}
+          onClose={() => setSessionToConvert(null)}
+          onSuccess={(_lessonId, title, moduleTitle) => {
+            setToastMessage(`Converted "${title}" into a lesson in ${moduleTitle}.`);
+            setTimeout(() => setToastMessage(null), 5000);
+          }}
+        />
       </div>
     </AppShell>
   );

@@ -87,18 +87,19 @@ model CourseModule {
   subtitle    String        @default("")
   weeks       String        @default("")
   certificationName String? 
-  order       Int
-  lessons     Lesson[]
+  order             Int
+  lessons           Lesson[]
+  classSessions     ClassSession[]
 }
 
 model Lesson {
-  id          String               @id @default(dbgenerated("(gen_random_uuid())::text"))
-  moduleId    String
-  module      CourseModule         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  title       String
-  description String               @default("")
-  order       Int
-  durationMin Int                  @default(30)
+  id             String               @id @default(dbgenerated("(gen_random_uuid())::text"))
+  moduleId       String
+  module         CourseModule         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title          String
+  description    String               @default("")
+  order          Int
+  durationMin    Int                  @default(30)
   videoUrl       String?
   videoProvider  String               @default("youtube") @map("video_provider") // "youtube" | "bunny"
   bunnyLibraryId String?              @map("bunny_library_id")
@@ -106,7 +107,8 @@ model Lesson {
   notesUrl       String?
   type           String               @default("video") // "video" | "interactive" | "challenge" | "reading"
 
-  progress    UserLessonProgress[]
+  progress       UserLessonProgress[]
+  sourceSessions ClassSession[]       @relation("ConvertedLesson")
 }
 
 // Per-user lesson completion tracking (replaces global isCompleted on Lesson)
@@ -125,21 +127,30 @@ model UserLessonProgress {
 
 // Unified session model for live lectures & recordings
 model ClassSession {
-  id              String             @id @default(uuid())
-  title           String
-  course          String             @default("AI-Native Project Management")
-  instructor      String             @default("Admin Faculty")
-  meetingUrl      String?
-  recordingUrl    String?
-  type            String             @default("LIVE") // "LIVE" | "RECORDING"
-  status          String             @default("In Progress") // "In Progress" | "Upcoming" | "Closed"
-  durationMinutes Int                @default(60)
-  startTime       DateTime           @default(now())
-  expiresAt       DateTime?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt @default(now())
+  id                String             @id @default(dbgenerated("(gen_random_uuid())::text"))
+  title             String
+  course            String             @default("AI-Native Project Management")
+  moduleId          String?            @map("module_id")
+  module            CourseModule?      @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  description       String             @default("")
+  notesUrl          String?            @map("notes_url")
+  lessonType        String             @default("video") @map("lesson_type") // "video" | "interactive" | "challenge" | "reading"
+  convertedLessonId String?            @map("converted_lesson_id")
+  convertedLesson   Lesson?            @relation("ConvertedLesson", fields: [convertedLessonId], references: [id], onDelete: SetNull)
+  instructor        String             @default("Admin Faculty")
+  meetingUrl        String?
+  recordingUrl      String?
+  type              String             @default("LIVE") // "LIVE" | "RECORDING"
+  status            String             @default("In Progress") // "In Progress" | "Upcoming" | "Closed"
+  durationMinutes   Int                @default(60)
+  startTime         DateTime           @default(now())
+  expiresAt         DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt @default(now())
 
-  attendance      AttendanceRecord[]
+  attendance        AttendanceRecord[]
+
+  @@index([moduleId])
 }
 
 model Enrollment {
@@ -156,7 +167,7 @@ model Enrollment {
 }
 
 model AttendanceRecord {
-  id          String       @id @default(uuid())
+  id          String       @id @default(dbgenerated("(gen_random_uuid())::text"))
   userId      String
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessionId   String
@@ -253,41 +264,23 @@ model QuizAttempt {
   completedAt      DateTime @default(now())
 }
 
-model ProjectModule {
-  id                String           @id @default(dbgenerated("(gen_random_uuid())::text"))
-  courseId          String?
-  title             String
-  subtitle          String           @default("")
-  weeks             String           @default("")
-  miniChallenge     String           @default("")
-  deliverableBuild  String           @default("")
-  certificationName String?
-  order             Int              @default(1)
-  createdAt         DateTime         @default(now())
-
-  subparts          ProjectSubpart[]
-  submissions       ProjectSubmission[]
-}
-
 model ProjectSubpart {
-  id             String              @id @default(dbgenerated("(gen_random_uuid())::text"))
-  moduleId       String
-  module         ProjectModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  subpartCode    String              @default("")
+  id             String                     @id @default(dbgenerated("(gen_random_uuid())::text"))
+  subpartCode    String                     @default("")
   title          String
-  description    String              @default("")
+  description    String                     @default("")
   labUrl         String?
-  deadline       String              @default("")
-  allowedFormats String[]            @default(["pdf", "link"])
-  maxPoints      Int                 @default(100)
-  guidelines     String[]            @default([])
-  order          Int                 @default(1)
+  deadline       String                     @default("")
+  allowedFormats String[]                   @default(["pdf", "link"])
+  maxPoints      Int                        @default(100)
+  guidelines     String[]                   @default([])
+  order          Int                        @default(1)
 
   milestones     ProjectMilestone[]
   progress       ProjectMilestoneProgress[]
   submissions    ProjectSubmission[]
 
-  @@index([moduleId, order])
+  @@index([order])
 }
 
 model ProjectMilestone {
@@ -320,23 +313,24 @@ model ProjectMilestoneProgress {
 }
 
 model ProjectSubmission {
-  id               String          @id @default(dbgenerated("(gen_random_uuid())::text"))
-  moduleId         String
-  module           ProjectModule   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  id               String         @id @default(dbgenerated("(gen_random_uuid())::text"))
   subpartId        String
-  subpart          ProjectSubpart  @relation(fields: [subpartId], references: [id], onDelete: Cascade)
+  subpart          ProjectSubpart @relation(fields: [subpartId], references: [id], onDelete: Cascade)
   studentId        String
   studentEmail     String
   studentName      String
-  submittedAt      DateTime        @default(now())
-  status           String          @default("Submitted")
+  submittedAt      DateTime       @default(now())
+  status           String         @default("PENDING_REVIEW")
   score            Float?
-  maxPoints        Int             @default(100)
+  maxPoints        Int            @default(100)
   evaluatorName    String?
   evaluatorRemarks String?
   evaluatedAt      DateTime?
   studentNotes     String?
   filesJson        Json?
   linksJson        Json?
+
+  @@index([subpartId])
+  @@index([studentId])
 }
 

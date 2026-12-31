@@ -20,7 +20,7 @@ function roundOneDecimal(value: number): number {
 export default function PerformancePage() {
   const { user, role } = useAuth();
   const { quizzes, attempts, stats: testStats, getAttemptsByStudent } = useTests();
-  const { modules: projectModules, submissions, getSubmissionsByStudent } = useProjectSubmissions();
+  const { projects, submissions, getSubmissionsByStudent } = useProjectSubmissions();
   const { getStudentAttendance, overallInstitutionAttendance, sessions } = useAttendance();
   const {
     modules: curriculumModules,
@@ -120,20 +120,12 @@ export default function PerformancePage() {
         quizDisplay = `${quizNumeric}%`;
       }
 
-      // Match project module
-      const matchedProjectMod =
-        projectModules.find((p) => p.id === mod.id || p.moduleNumber === modNumber) ||
-        projectModules.find((p) => p.title.toLowerCase() === normalizedTitle);
-
-      const modSubmissions = matchedProjectMod
-        ? relevantSubmissions.filter((s) => s.moduleId === matchedProjectMod.id)
-        : [];
-
-      const scoredSubs = modSubmissions.filter(
+      // Flat projects summary (modules removed from Projects)
+      const scoredSubs = relevantSubmissions.filter(
         (s) => typeof s.score === 'number' && s.maxPoints > 0
       );
 
-      let projectDisplay = matchedProjectMod ? 'Not submitted' : '—';
+      let projectDisplay = projects.length > 0 ? 'Not submitted' : '—';
       let projectNumeric: number | null = null;
       if (scoredSubs.length > 0) {
         projectNumeric = roundOneDecimal(
@@ -141,9 +133,11 @@ export default function PerformancePage() {
             scoredSubs.length
         );
         projectDisplay = `${projectNumeric}%`;
-      } else if (modSubmissions.length > 0) {
-        const latestStatus = modSubmissions[0].status;
-        if (latestStatus === 'APPROVED' || latestStatus === 'EXCELLENT') {
+      } else if (relevantSubmissions.length > 0) {
+        const latestStatus = relevantSubmissions[0].status;
+        if (latestStatus === 'COMPLETED') {
+          projectDisplay = 'Completed';
+        } else if (latestStatus === 'APPROVED' || latestStatus === 'EXCELLENT') {
           projectDisplay = 'Approved';
         } else if (latestStatus === 'REVISION_REQUESTED') {
           projectDisplay = 'Revision needed';
@@ -167,7 +161,7 @@ export default function PerformancePage() {
       } else if (lessonsDone > 0 && lessonsDone === lessonsTotal) {
         overallDisplay = 'Lessons complete';
         overallHighlight = true;
-      } else if (lessonsDone > 0 || modSubmissions.length > 0) {
+      } else if (lessonsDone > 0 || relevantSubmissions.length > 0) {
         overallDisplay = 'In progress';
       }
 
@@ -187,7 +181,7 @@ export default function PerformancePage() {
     quizzes,
     relevantAttempts,
     isAdmin,
-    projectModules,
+    projects.length,
     relevantSubmissions,
   ]);
 

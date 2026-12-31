@@ -98,12 +98,12 @@ export default function AssessmentsPage() {
               <span className="text-xs text-brand-dark-ink/70">4 certifications</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-brand-dark-ink">
-              {isAdmin ? 'Assessment & Review Desk' : 'Assessments & Deliverables'}
+              {isAdmin ? 'Projects & Assessment Desk' : 'Projects & Assessments'}
             </h1>
             <p className="text-xs sm:text-sm text-brand-dark-ink/75 mt-1">
               {isAdmin
-                ? 'Configure module subparts, inspect deliverables, and grade learner submissions.'
-                : 'Submit guided project deliverables across 3 modules and complete timed milestone quizzes.'}
+                ? 'Manage projects, simulator labs, milestones, and learner reviews.'
+                : 'Complete guided projects, simulator labs, and timed milestone quizzes.'}
             </p>
           </div>
 
@@ -121,7 +121,7 @@ export default function AssessmentsPage() {
               <FolderKanban className="w-3.5 h-3.5 text-brand-mint-text" />
               <span>Projects</span>
               <span className="px-1.5 py-0.5 rounded-full text-[11px] bg-brand-mint-light text-brand-mint-text num">
-                {projectStats.totalSubparts}
+                {projectStats.totalProjects}
               </span>
             </button>
 

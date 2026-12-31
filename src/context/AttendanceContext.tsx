@@ -19,13 +19,60 @@ import { createDebouncedTrigger } from '@/lib/realtimeDebounce';
 
 interface CreateLectureParams {
   title: string;
-  course: string;
+  course?: string;
+  moduleId?: string;
+  description?: string;
+  notesUrl?: string;
+  lessonType?: 'video' | 'interactive' | 'challenge' | 'reading';
   meetingUrl?: string;
   durationMinutes?: number;
   instructor?: string;
   isLiveNow?: boolean;
   scheduledDate?: string;
   scheduledTime?: string;
+}
+
+interface ConvertLectureParams {
+  sessionId: string;
+  moduleId: string;
+  title?: string;
+  description?: string;
+  durationMinutes?: number;
+  lessonType?: 'video' | 'interactive' | 'challenge' | 'reading';
+  recordingUrl?: string;
+  notesUrl?: string;
+}
+
+async function callAdminSessionsApi<T>(
+  method: 'POST' | 'PATCH' | 'DELETE',
+  payload?: Record<string, unknown>,
+  query?: string
+): Promise<T> {
+  const { data: authSessionData } = await supabase.auth.getSession();
+  const accessToken = authSessionData?.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Admin session expired. Please sign in again.');
+  }
+
+  const res = await fetch(`/api/admin/sessions${query ? `?${query}` : ''}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    ...(payload ? { body: JSON.stringify(payload) } : {}),
+  });
+
+  const data = (await res.json().catch(() => ({}))) as {
+    success?: boolean;
+    error?: string;
+  } & T;
+
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.error || `Server error (${res.status}) while updating live lecture.`);
+  }
+
+  return data;
 }
 
 interface AttendanceContextType {
@@ -35,6 +82,9 @@ interface AttendanceContextType {
   isLoading: boolean;
   addSession: (sessionData: Omit<SessionItem, 'id'>) => Promise<SessionItem>;
   createLecture: (lectureData: CreateLectureParams) => Promise<SessionItem>;
+  convertLectureToLesson: (
+    params: ConvertLectureParams
+  ) => Promise<{ session: SessionItem; lessonId: string }>;
   updateSessionAttendance: (
     sessionId: string,
     records: Record<string, StudentAttendanceRecord>
@@ -99,7 +149,12 @@ function mapDbToSession(row: any): SessionItem {
     expiresAt,
     instructor: row.instructor || 'Admin Faculty',
     recordingUrl: row.recordingUrl || undefined,
-    meetingUrl: row.meetingUrl || 'https://meet.google.com/jye-igap-skb',
+    meetingUrl: row.meetingUrl || undefined,
+    moduleId: row.module_id || row.moduleId || undefined,
+    description: row.description || undefined,
+    notesUrl: row.notes_url || row.notesUrl || undefined,
+    lessonType: (row.lesson_type || row.lessonType || 'video') as SessionItem['lessonType'],
+    convertedLessonId: row.converted_lesson_id || row.convertedLessonId || undefined,
   };
 }
 
@@ -431,88 +486,112 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async (params: CreateLectureParams): Promise<SessionItem> => {
       const durationMin = params.durationMinutes || 60;
       const isLive = params.isLiveNow !== false;
-      const startTime = isLive
-        ? Date.now()
-        : params.scheduledDate
-        ? new Date(params.scheduledDate).getTime()
-        : Date.now();
-      const expiresAt = startTime + durationMin * 60000;
-      const meetingUrl = params.meetingUrl?.trim() || 'https://meet.google.com/jye-igap-skb';
-      const instructor = params.instructor || 'Prof. Marcus Vance';
-      const startDate = new Date(startTime);
-      const dateStr = isLive
-        ? 'Today'
-        : startDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-      const timeStr = formatTimeRange(startDate, durationMin);
+      const meetingUrl = params.meetingUrl?.trim() || '';
+      const instructor = params.instructor?.trim() || 'Admin Faculty';
+      const cleanedTitle = params.title.trim();
 
-      const tempId = `sess_live_${Date.now()}`;
-      const newSession: SessionItem = {
-        id: tempId,
-        title: params.title.trim(),
-        course: params.course,
-        type: 'LIVE',
-        status: isLive ? 'In Progress' : 'Upcoming',
-        date: dateStr,
-        time: timeStr,
-        duration: `${durationMin} mins`,
-        durationMinutes: durationMin,
-        startTime,
-        expiresAt,
-        instructor,
-        meetingUrl,
-      };
+      let persistedSession: SessionItem;
 
-      // 1. Add optimistically
-      setSessions((prev) => [newSession, ...prev]);
-      initAttendanceForSession(tempId, newSession.title, newSession.course, dateStr, timeStr);
+      if (isSupabaseConfigured) {
+        const res = await callAdminSessionsApi<{ session: any }>('POST', {
+          action: 'create',
+          title: cleanedTitle,
+          course: params.course,
+          moduleId: params.moduleId || undefined,
+          description: params.description?.trim() || '',
+          notesUrl: params.notesUrl?.trim() || undefined,
+          lessonType: params.lessonType || 'video',
+          instructor,
+          meetingUrl,
+          durationMinutes: durationMin,
+          isLiveNow: isLive,
+          scheduledDate: !isLive ? params.scheduledDate : undefined,
+        });
 
-      // 2. Broadcast notification
+        persistedSession = mapDbToSession(res.session);
+      } else {
+        const startTime = isLive
+          ? Date.now()
+          : params.scheduledDate
+          ? new Date(params.scheduledDate).getTime()
+          : Date.now();
+        const expiresAt = startTime + durationMin * 60000;
+        const startDate = new Date(startTime);
+        persistedSession = {
+          id: `sess_live_${Date.now()}`,
+          title: cleanedTitle,
+          course: params.course || 'AI-Native Project Management',
+          moduleId: params.moduleId,
+          description: params.description?.trim() || undefined,
+          notesUrl: params.notesUrl?.trim() || undefined,
+          lessonType: params.lessonType || 'video',
+          type: 'LIVE',
+          status: isLive ? 'In Progress' : 'Upcoming',
+          date: isLive
+            ? 'Today'
+            : startDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+          time: formatTimeRange(startDate, durationMin),
+          duration: `${durationMin} mins`,
+          durationMinutes: durationMin,
+          startTime,
+          expiresAt,
+          instructor,
+          meetingUrl,
+        };
+      }
+
+      setSessions((prev) => [persistedSession, ...prev.filter((s) => s.id !== persistedSession.id)]);
+      initAttendanceForSession(
+        persistedSession.id,
+        persistedSession.title,
+        persistedSession.course,
+        persistedSession.date || 'Today',
+        persistedSession.time || ''
+      );
+
+      // Broadcast notification only after DB persistence succeeds
       sendNotification({
-        title: isLive ? `🔴 Live Lecture Started: ${newSession.title}` : `📅 New Lecture Scheduled: ${newSession.title}`,
+        title: isLive
+          ? `Live Lecture Started: ${persistedSession.title}`
+          : `New Lecture Scheduled: ${persistedSession.title}`,
         message: `${instructor} has ${
           isLive ? 'started an interactive live classroom' : 'scheduled a lecture'
-        } for ${newSession.course}. Duration: ${durationMin} mins. Click 'Join Live' to enter the Google Meet session.`,
+        } for ${persistedSession.course}. Duration: ${durationMin} mins. Open Events to join.`,
         priority: isLive ? 'Urgent' : 'Important',
         type: 'session',
         targetType: 'all',
-        actionUrl: meetingUrl,
+        actionUrl: persistedSession.meetingUrl || '/events',
       });
 
-      // 3. Persist to DB
-      if (isSupabaseConfigured) {
-        try {
-          const { data: dbRow, error } = await supabase
-            .from('ClassSession')
-            .insert([
-              {
-                title: newSession.title,
-                course: newSession.course,
-                instructor,
-                meetingUrl,
-                type: 'LIVE',
-                status: isLive ? 'In Progress' : 'Upcoming',
-                durationMinutes: durationMin,
-                startTime: new Date(startTime).toISOString(),
-                expiresAt: new Date(expiresAt).toISOString(),
-              },
-            ])
-            .select()
-            .single();
-
-          if (!error && dbRow) {
-            const persisted = mapDbToSession(dbRow);
-            setSessions((prev) => prev.map((s) => (s.id === tempId ? persisted : s)));
-            initAttendanceForSession(persisted.id, persisted.title, persisted.course, dateStr, timeStr);
-            return persisted;
-          }
-        } catch (err) {
-          console.error('Failed to persist lecture to Supabase:', err);
-        }
-      }
-
-      return newSession;
+      return persistedSession;
     },
     [sendNotification, initAttendanceForSession]
+  );
+
+  const convertLectureToLesson = useCallback(
+    async (
+      params: ConvertLectureParams
+    ): Promise<{ session: SessionItem; lessonId: string }> => {
+      const res = await callAdminSessionsApi<{ session: any; lesson: { id: string } }>('POST', {
+        action: 'convert_to_lesson',
+        sessionId: params.sessionId,
+        moduleId: params.moduleId,
+        title: params.title?.trim(),
+        description: params.description?.trim(),
+        durationMinutes: params.durationMinutes,
+        lessonType: params.lessonType,
+        recordingUrl: params.recordingUrl?.trim(),
+        notesUrl: params.notesUrl?.trim(),
+      });
+
+      const updatedSession = mapDbToSession(res.session);
+      setSessions((prev) =>
+        prev.map((s) => (s.id === params.sessionId ? updatedSession : s))
+      );
+
+      return { session: updatedSession, lessonId: res.lesson.id };
+    },
+    []
   );
 
   // Backward-compatible addSession
@@ -742,67 +821,44 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         )
       : 88;
 
-  // Delete Session (Admin Action - Permanently deletes from all platform databases and state)
+  // Delete Session (Admin Action - Permanently deletes from DB via authenticated API)
   const deleteSession = useCallback(async (sessionId: string): Promise<{ success: boolean; error?: string }> => {
-    // 1. Optimistic removal from active state
-    setSessions((prev) => {
-      const updated = prev.filter((s) => s.id !== sessionId);
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
-        } catch (e) {
-          console.error('Failed to sync updated sessions to localStorage', e);
-        }
-      }
-      return updated;
-    });
-
-    setAttendances((prev) => {
-      const copy = { ...prev };
-      delete copy[sessionId];
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(copy));
-        } catch (e) {
-          console.error('Failed to sync updated attendances to localStorage', e);
-        }
-      }
-      return copy;
-    });
-
-    // 2. Call backend Admin API route (uses Prisma superuser connection & Supabase Admin to bypass RLS)
     try {
-      const { data: authSessionData } = await supabase.auth.getSession();
-      const accessToken = authSessionData?.session?.access_token;
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (accessToken) {
-        headers['Authorization'] = `Bearer ${accessToken}`;
+      if (isSupabaseConfigured) {
+        await callAdminSessionsApi('DELETE', undefined, `id=${encodeURIComponent(sessionId)}`);
       }
 
-      const res = await fetch(`/api/admin/sessions?id=${encodeURIComponent(sessionId)}`, {
-        method: 'DELETE',
-        headers,
+      setSessions((prev) => {
+        const updated = prev.filter((s) => s.id !== sessionId);
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+          } catch (e) {
+            console.error('Failed to sync updated sessions to localStorage', e);
+          }
+        }
+        return updated;
       });
 
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        console.warn('API delete session response notice:', errorData);
-      }
-    } catch (apiErr) {
-      console.error('Error calling /api/admin/sessions DELETE:', apiErr);
-    }
+      setAttendances((prev) => {
+        const copy = { ...prev };
+        delete copy[sessionId];
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(copy));
+          } catch (e) {
+            console.error('Failed to sync updated attendances to localStorage', e);
+          }
+        }
+        return copy;
+      });
 
-    // 3. Fallback / direct Supabase trigger for Realtime subscribers
-    if (isSupabaseConfigured && supabase) {
-      try {
-        await supabase.from('AttendanceRecord').delete().eq('sessionId', sessionId);
-        await supabase.from('ClassSession').delete().eq('id', sessionId);
-      } catch (err) {
-        console.error('Error executing delete session transaction in Supabase:', err);
-      }
+      return { success: true };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to delete session.';
+      console.error('Error deleting session:', err);
+      return { success: false, error: message };
     }
-
-    return { success: true };
   }, []);
 
   return (
@@ -814,6 +870,7 @@ export const AttendanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         isLoading,
         addSession,
         createLecture,
+        convertLectureToLesson,
         updateSessionAttendance,
         markAllSessionStatus,
         getStudentAttendance,
